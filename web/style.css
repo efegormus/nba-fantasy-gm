@@ -120,18 +120,26 @@ footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1
 /* rosters, on the coach's clipboard */
 dialog { border: 0; padding: 0; background: none; width: min(680px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); color: var(--ink); overflow: visible; }
 dialog::backdrop { background: #22313a99; }
-#form { background: var(--white); border: 14px solid #b57d43; border-radius: 14px; padding: 34px clamp(14px, 4vw, 30px) 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+#clipboard { background: var(--white); border: 14px solid #b57d43; border-radius: 14px; padding: 34px clamp(14px, 4vw, 30px) 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
 .clip { position: absolute; top: -12px; left: 50%; width: 150px; height: 38px; margin-left: -75px; background: #aab5bb; border: 2px solid #7f8c94; border-radius: 20px 20px 6px 6px; }
-#form > p { margin-bottom: 12px; } #form label { font-weight: 600; font-size: 15px; }
-textarea { display: block; width: 100%; font: 16px/1.5 Print, Arial, sans-serif; color: inherit; background: #fff repeating-linear-gradient(#0000 0 23px, #dbe6ec 23px 24px) 0 12px / 100% 24px local; border: 1.5px solid #a9b8c0; border-radius: 6px; padding: 12px; margin: 4px 0 12px; resize: vertical; }
-.fix { border-top: 1.5px solid var(--line); padding: 8px 0; } .fix b { color: var(--red); } .fix small { display: block; font-size: 14px; color: var(--soft); }
-.fix button { font: 600 17px/1 Marker, cursive; color: var(--green); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px 0 0; }
-#choose { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; background: #ffe9a8; border-radius: 4px 12px 5px 9px; padding: 12px 14px; }
-#choose[hidden] { display: none; } #choose select { display: block; width: 100%; background: #fff; margin-top: 2px; }
-.yes { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; min-height: 44px; } .yes input { width: 22px; height: 22px; flex: none; accent-color: var(--blue); }
-#wrong { color: var(--red); font-weight: 600; } #wrong:empty { display: none; }
-.ends { display: flex; justify-content: flex-end; gap: 14px; margin-top: 14px; } .ends button { min-height: 44px; padding: 0 20px; }
-#go { background: var(--blue); color: #fff; font-weight: 650; border-radius: 6px 10px 7px 9px; } #go:disabled { opacity: .5; }
+#clipboard label { font-weight: 650; } #clipboard h2 { margin-bottom: 8px; }
+#clipboard input { font: 16px/1 Print, Arial, sans-serif; color: inherit; background: #fff; border: 1.5px solid #a9b8c0; border-radius: 6px 9px 7px 8px; min-height: 44px; padding: 0 12px; width: 100%; }
+#yahoo { background: #ffe9a8; border-radius: 4px 12px 5px 9px; padding: 14px 16px; margin-bottom: 18px; } #yahoo p { font-size: 15px; margin-top: 8px; }
+#yahoo-on > button { font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; padding: 0; }
+.line { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 0 !important; } .line input { flex: 1 1 220px; width: auto !important; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
+.search { position: relative; margin-top: 4px; }
+.search ul { position: absolute; z-index: 3; inset: 100% 0 auto; margin: 3px 0 0; padding: 4px; list-style: none; background: #fff; border: 1.5px solid #a9b8c0; border-radius: 6px 9px 7px 8px; box-shadow: 0 8px 0 -3px #22313a22; }
+.search li { padding: 9px 10px; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; } .search li small { color: var(--soft); font-size: 14px; }
+.search [aria-selected=true] { background: #ffe9a8; }
+.team ol { list-style: none; margin-top: 6px; }
+.team ol li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--line); min-height: 40px; font: 500 17px/1.2 Marker, cursive; }
+.team ol button { width: 44px; min-height: 40px; font-size: 20px; line-height: 1; color: var(--soft); } .team ol button:hover { color: var(--red); }
+#wrong { color: var(--red); font-weight: 600; margin-top: 12px; } #wrong:empty { display: none; }
+.ends { display: flex; justify-content: flex-end; gap: 14px; margin-top: 16px; } .ends button { min-height: 44px; padding: 0 20px; }
+#go { background: var(--blue); color: #fff; font-weight: 650; border-radius: 6px 10px 7px 9px; } .main:disabled, #go:disabled { opacity: .5; }
+
+#taken { font-size: 15px; padding: 6px 10px 0; } #taken button { color: var(--red); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
 
 /* nothing to show yet */
 .empty #court, .empty .plays, .empty #versus, .empty + .sheet { display: none; }
@@ -155,7 +163,7 @@ textarea { display: block; width: 100%; font: 16px/1.5 Print, Arial, sans-serif;
 @media (pointer: coarse) { .mark select, .mark input { min-height: 44px; font-size: 16px; } }
 @media (max-width: 560px) {
   .mark select, .mark input { max-width: 108px; }
-  #choose { grid-template-columns: 1fr; } .yes { grid-column: 1; } #form { border-width: 9px; }
+  #clipboard { border-width: 9px; } .sides { grid-template-columns: 1fr; }
   .board { border-width: 7px; }
   #court .name { font-size: 11px; } #court .odds { font-size: 14px; stroke-width: 4px; } #court .tip { font-size: 14px; }
   .tray i { display: none; }

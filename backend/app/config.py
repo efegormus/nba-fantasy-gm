@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     yahoo_league_url: str = "https://basketball.fantasysports.yahoo.com/nba/210163"
     database_url: str = "sqlite:///./data/fantasy_gm.db"
     local_api_token: str = ""
+    yahoo_client_id: str = ""
+    yahoo_client_secret: str = ""
+    yahoo_redirect_uri: str = "oob"
     ollama_enabled: bool = False
     ollama_model: str = ""
     allowed_origins: list[str] = ["http://localhost:8501", "http://127.0.0.1:8501"]

@@ -7,7 +7,6 @@ from app.agent import GMTools
 from app.api import create_app
 from app.board import board
 from app.config import Settings
-from app.rosters import as_text
 from app.schemas import Availability
 from app.storage import Base, database
 from fastapi.testclient import TestClient
@@ -70,7 +69,7 @@ def test_marks_are_saved_per_player_and_survive_a_roster_update(tmp_path):
     engine, sessions = database(settings.database_url)
     Base.metadata.create_all(engine)
     headers = {"Authorization": "Bearer " + settings.local_api_token}
-    save = {"text": as_text(league()), "team_id": "team-a", "opponent_id": "team-b"}
+    save = {"mine": [1, 2, 3, 4], "theirs": [5, 6, 7, 8]}
     with TestClient(create_app(settings, sessions, projector())) as client:
 
         def send(method, path, **body):
@@ -82,7 +81,7 @@ def test_marks_are_saved_per_player_and_survive_a_roster_update(tmp_path):
             return next(p for p in people if p["name"] == name)
 
         assert send("PUT", "/availability", player_id="espn-5", mark=None).status_code == 422
-        send("POST", "/rosters", **save, complete=True)
+        send("POST", "/matchup", **save)
         before = send("GET", "/board").json()["week"]["chance"]
         big = find("Big One")  # the opponent's players count too
         assert send("PUT", "/availability", player_id=big["id"], mark={"status": "out"}).is_success
@@ -90,7 +89,7 @@ def test_marks_are_saved_per_player_and_survive_a_roster_update(tmp_path):
         assert send("GET", "/board").json()["week"]["chance"]["REB"] >= before["REB"]
         until = {"status": "out", "back": str(date.today() + timedelta(days=3))}
         assert send("PUT", "/availability", player_id=big["id"], mark=until).is_success
-        send("POST", "/rosters", **save, complete=True)
+        send("POST", "/matchup", **save)
         assert find("Big One")["marked"] == until
         assert send("POST", "/agent/run").status_code == 422  # a question is needed
         assert send("POST", "/agent/run", question="Review").is_success

@@ -41,6 +41,7 @@ class LeagueService:
                     "managed_team_id": None,
                     "opponent_team_id": None,
                     "availability": {},
+                    "taken": [],
                     "rules": Rules(),
                 }
             )
@@ -74,7 +75,13 @@ class LeagueService:
             }
             known = {p.id for p in snapshot.players}
             marked = {key: a for key, a in config.availability.items() if key in known}
-            changed = config.model_copy(update={**kept, "availability": marked})
+            changed = config.model_copy(
+                update={
+                    **kept,
+                    "availability": marked,
+                    "taken": [i for i in config.taken if i in known],
+                }
+            )
             if changed != config:
                 config = changed
                 session.merge(Configuration(scope=mode, data=config.model_dump(mode="json")))

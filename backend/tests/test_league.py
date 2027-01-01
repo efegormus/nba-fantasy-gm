@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.api import create_app
 from app.config import Settings
 from app.demo import demo_snapshot
-from app.providers import parse_import, YahooProvider
+from app.providers import parse_import
 from app.schemas import LeagueSetup, Snapshot
 from app.service import LeagueService
 from app.storage import Base, database
@@ -153,8 +153,6 @@ def test_env_mismatch_and_rules():
         LeagueSetup(
             league_url=Settings(_env_file=None).yahoo_league_url, rules={"roster_slots": {"PG": -1}}
         )
-    with pytest.raises(RuntimeError):
-        YahooProvider().fetch()
 
 
 def test_api_authorization_preview_commit_and_validation(context):

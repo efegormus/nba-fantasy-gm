@@ -6,7 +6,7 @@ This is a local-first Python modular monolith with a Streamlit dashboard and an 
 - The default Yahoo league is 210163. Its URL does not grant private data access.
 - Never infer team count, ownership, roster rules, acquisition limits or waivers.
 - No Yahoo credential collection, session extraction, DOM scraping, transaction automation or paid AI APIs.
-- Keep the Yahoo provider disabled until an approved, user-initiated OAuth integration is implemented.
+- Yahoo is read only through its official API, after the person signs in on Yahoo's page. Without app credentials in `.env` nothing contacts Yahoo. Keep it read-only.
 - Use validated schemas, immutable import snapshots, timezone-aware timestamps and SQLite migrations.
 - Use player IDs, not names, for identity. Reject duplicates and invalid ownership. Names may link an import to NBA box scores only when exactly one player fits.
 - Missing input must remain missing, never be replaced by fictional statistics.

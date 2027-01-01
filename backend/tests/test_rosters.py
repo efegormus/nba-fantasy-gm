@@ -1,4 +1,4 @@
-"""Pasted rosters, this week's opponent and the moves suggested against him."""
+"""This week's two rosters, and the moves suggested against the opponent."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -10,68 +10,115 @@ from app.api import create_app
 from app.board import board
 from app.config import Settings
 from app.projections import Projector
-from app.rosters import as_text, build_snapshot, read_line, read_rosters, team_id
+from app.rosters import confirmed, two_teams
 from app.service import LeagueService
 from app.storage import Base, database
 from fastapi.testclient import TestClient
 from test_projections import NOW, box_scores, league, projector, tools
 
-TABLE = pd.DataFrame(
-    {"player": ["Jalen Brunson", "Jalen Williams", "Jaylin Williams", "Nikola Jokic"]},
-    index=[1, 2, 3, 4],
-)
-TEXT = "My team\nJalen Brunson NYK - PG,SG\n\nTheir team\n1. Nikola Jokić DEN - C\n"
+# Numbers of the made-up players: team a is 1 to 4, team b is 5 to 8, the free agents are 13, 14.
+PAIR = {"mine": [1, 2, 3, 4], "theirs": [5, 6, 7, 8]}
 
 
-def test_lines_from_yahoo_and_plain_names():
-    assert read_line("Jalen Brunson NYK - PG,SG") == ("Jalen Brunson", ["PG", "SG"])
-    assert read_line("  3. Karl-Anthony Towns Min - PF, C ") == ("Karl-Anthony Towns", ["PF", "C"])
-    assert read_line("Shai Gilgeous-Alexander") == ("Shai Gilgeous-Alexander", [])
+@pytest.fixture(autouse=True)
+def small_league(monkeypatch):
+    monkeypatch.setattr("app.agent.USUALLY_OWNED", 1)  # only Hurt Star in this tiny NBA
 
 
-def test_lines_split_by_a_copied_page_are_joined():
-    text = "A\nJalen Brunson\nNYK - PG,SG\nPlayer Note\nJalen Williams\n\nB\nNikola Jokic"
-    players = read_rosters(text, TABLE)[0]["players"]
-    assert [(p["name"], p["positions"]) for p in players] == [
-        ("Jalen Brunson", ["PG", "SG"]),
-        ("Jalen Williams", []),
-    ]
+@pytest.fixture
+def send(tmp_path):
+    settings = Settings(
+        _env_file=None, database_url=f"sqlite:///{tmp_path}/r.db", local_api_token="x" * 40
+    )
+    engine, sessions = database(settings.database_url)
+    Base.metadata.create_all(engine)
+    headers = {"Authorization": "Bearer " + settings.local_api_token}
+    with TestClient(create_app(settings, sessions, projector())) as client:
+
+        def call(method, path, **body):
+            return client.request(method, "/api/v1" + path, json=body or None, headers=headers)
+
+        call.client, call.service = client, LeagueService(sessions, settings)
+        yield call
+    engine.dispose()
 
 
-def test_unclear_names_are_returned_with_suggestions_not_guessed():
-    teams = read_rosters("A\nWilliams\nJalen Bronson\n\nB\nNikola Jokic", TABLE)
-    unclear, typo = teams[0]["players"]
-    assert unclear["espn_id"] is None
-    assert set(unclear["suggestions"]) == {"Jalen Williams", "Jaylin Williams"}
-    assert typo["espn_id"] is None and typo["suggestions"][0] == "Jalen Brunson"
-    assert teams[1]["players"][0]["espn_id"] == 4
+def test_a_matchup_is_two_teams_and_says_it_is_incomplete():
+    table = projector().players()
+    snapshot = two_teams([1, 2], [5], table, "210163", ("My team", "Rivals"))
+    assert [t.name for t in snapshot.teams] == ["My team", "Rivals"]
+    assert snapshot.complete is False
+    assert sum(p.availability == "free_agent" for p in snapshot.players) == len(table) - 3
 
 
 @pytest.mark.parametrize(
-    "text, problem",
+    "mine, theirs, problem",
     [
-        ("Only\nJalen Brunson", "at least two teams"),
-        ("A\nJalen Brunson\n\na\nNikola Jokic", "same name"),
-        ("A\n\nJalen Brunson\nNikola Jokic", "has no players"),
+        ([], [5], "both teams"),
+        ([1, 5], [5], "one team"),
+        ([1, 1], [5], "one team"),
+        ([1], [999], "Unknown"),
     ],
 )
-def test_text_that_cannot_be_right_is_refused(text, problem):
+def test_a_matchup_that_cannot_be_right_is_refused(mine, theirs, problem):
     with pytest.raises(ValueError, match=problem):
-        read_rosters(text, TABLE)
+        two_teams(mine, theirs, projector().players(), "210163")
 
 
-def test_everyone_else_becomes_a_free_agent_and_the_text_round_trips():
-    snapshot = build_snapshot(TEXT, TABLE, "210163")
-    free = {p.name for p in snapshot.players if p.availability == "free_agent"}
-    assert free == {"Jalen Williams", "Jaylin Williams"}
-    assert snapshot.players[0].positions == ["PG", "SG"]
-    again = build_snapshot(as_text(snapshot), TABLE, "210163", snapshot.effective_at)
-    assert again == snapshot
+def test_entering_a_matchup_fills_the_board(send):
+    assert send.client.get("/api/v1/players").status_code == 401
+    assert {"id": 1, "name": "Guard One", "team": "N1"} in send("GET", "/players").json()["players"]
+    assert send("POST", "/matchup", mine=[1], theirs=[]).status_code == 422
+    assert send("POST", "/matchup", **PAIR).is_success
+    shown = send("GET", "/board").json()
+    assert shown["status"] == "ready" and shown["opponent"] == "Opponent"
+    assert shown["complete"] is False and shown["trades"] == []
+    assert send("GET", "/rosters").json()["matchup"] == PAIR
 
 
-def test_team_ids_survive_an_update():
-    assert team_id("Team 8!") == team_id("team 8")
-    assert team_id("🏀") != team_id("🔥")
+def test_a_player_who_is_taken_is_not_suggested_again(send):
+    send("POST", "/matchup", **PAIR)
+    first = send("GET", "/board").json()["pickups"][0]["joins"]
+    assert send("PUT", "/taken", player_id=first["id"]).is_success
+    left = [p["joins"]["id"] for p in send("GET", "/board").json()["pickups"]]
+    assert first["id"] not in left
+    send("POST", "/matchup", **PAIR)  # still known after an update
+    assert first["id"] not in [p["joins"]["id"] for p in send("GET", "/board").json()["pickups"]]
+    send("PUT", "/taken", player_id=first["id"], taken=False)
+    assert send("GET", "/board").json()["pickups"][0]["joins"]["id"] == first["id"]
+
+
+def test_stars_are_not_taken_for_free_agents_when_other_teams_are_unknown(send):
+    send("POST", "/matchup", mine=[1, 2, 4], theirs=PAIR["theirs"])  # nobody entered Hurt Star
+    star = next(p["id"] for p in send("GET", "/players").json()["players"] if "Star" in p["name"])
+    send("PUT", "/availability", player_id=f"espn-{star}", mark={"status": "playing"})
+    joins = [p["joins"]["name"] for p in send("GET", "/board").json()["pickups"]]
+    assert joins and "Hurt Star" not in joins
+
+
+def test_old_rosters_need_one_yes(send):
+    assert send("POST", "/rosters/confirm").status_code == 409
+    send("POST", "/matchup", **PAIR)
+    old = confirmed(
+        two_teams(PAIR["mine"], PAIR["theirs"], projector().players(), "210163"),
+        datetime.now(timezone.utc) - timedelta(days=3),
+    )
+    send.service.import_snapshot("real", old)
+    blocked = send("GET", "/board").json()
+    assert blocked["status"] == "blocked" and blocked["confirm"] is True
+    assert send("POST", "/rosters/confirm").is_success
+    assert send("GET", "/board").json()["status"] == "ready"
+
+
+def test_without_box_scores_the_names_are_missing(send, tmp_path):
+    settings = Settings(
+        _env_file=None, database_url=f"sqlite:///{tmp_path}/r.db", local_api_token="x" * 40
+    )
+    _, sessions = database(settings.database_url)
+    empty = Projector(load=box_scores, ready=lambda: False)
+    with TestClient(create_app(settings, sessions, empty)) as client:
+        reply = client.get("/api/v1/players", headers={"Authorization": "Bearer " + "x" * 40})
+        assert reply.status_code == 409 and "Update NBA data" in reply.json()["detail"]
 
 
 def against(opponent, **options):
@@ -117,51 +164,3 @@ def test_a_good_player_is_not_dropped_for_one_week():
     result = t.waiver_scout()
     assert {"Hurt Star", "Guard One", "Guard Two"} == set(result["too_good_to_drop"])
     assert all(c["drop_name"] == "Bench Guy" for c in result["candidates"])
-
-
-def test_roster_endpoints(tmp_path):
-    settings = Settings(
-        _env_file=None, database_url=f"sqlite:///{tmp_path}/r.db", local_api_token="x" * 40
-    )
-    engine, sessions = database(settings.database_url)
-    Base.metadata.create_all(engine)
-    headers = {"Authorization": "Bearer " + settings.local_api_token}
-    text = as_text(league())
-    with TestClient(create_app(settings, sessions, projector())) as client:
-
-        def send(method, path, **body):
-            return client.request(method, "/api/v1" + path, json=body or None, headers=headers)
-
-        assert client.get("/api/v1/rosters").status_code == 401
-        assert send("POST", "/rosters/confirm").status_code == 409
-        teams = send("POST", "/rosters/check", text=text).json()["teams"]
-        assert [t["id"] for t in teams] == ["team-a", "team-b", "team-c"]
-        save = {"text": text, "team_id": "team-a", "opponent_id": "team-b"}
-        assert send("POST", "/rosters", **save, complete=False).status_code == 422
-        assert (
-            send("POST", "/rosters", **{**save, "opponent_id": "team-a"}, complete=True).status_code
-            == 422
-        )
-        assert send("GET", "/rosters").json()["text"] == ""  # a refused import changes nothing
-        assert send("POST", "/rosters", **save, complete=True).json() == {"saved": 3}
-        assert send("GET", "/board").json()["opponent"] == "b"
-        assert send("PUT", "/opponent", team_id="team-c").status_code == 200
-        assert send("GET", "/board").json()["opponent"] == "c"
-        assert send("PUT", "/opponent", team_id="nobody").status_code == 422
-        assert send("PUT", "/opponent", team_id=None).status_code == 200
-
-        service = LeagueService(sessions, settings)
-        old = build_snapshot(
-            text, projector().players(), "210163", datetime.now(timezone.utc) - timedelta(days=3)
-        )
-        service.import_snapshot("real", old)
-        blocked = send("GET", "/board").json()
-        assert blocked["status"] == "blocked" and blocked["confirm"] is True
-        assert send("POST", "/rosters/confirm").status_code == 200
-        assert send("GET", "/board").json()["status"] == "ready"
-    with TestClient(
-        create_app(settings, sessions, Projector(load=box_scores, ready=lambda: False))
-    ) as client:
-        reply = client.post("/api/v1/rosters/check", json={"text": text}, headers=headers)
-        assert reply.status_code == 409 and "Update NBA data" in reply.json()["detail"]
-    engine.dispose()

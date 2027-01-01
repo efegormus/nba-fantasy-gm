@@ -20,6 +20,8 @@ HORIZONS = {"week": 7, "month": 28}
 GAMES_PER_WEEK = 3.5
 MIN_MATCHED = 0.75  # below this share of rostered players, team totals mean little
 STALE_DAYS = 3
+# What Yahoo says about a player who will not play. GTD and the like stay with the model.
+REPORTED_OUT = {"INJ", "O", "OFS", "SUSP", "NA"}
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
 # Names of the box score columns in an imported Stats object.
 NAMES = {"3ptm": "threes", "st": "stl", "to": "turnovers"}
@@ -120,7 +122,7 @@ class Projector:
             return None
         games, _ = tables
         season = games[games["season"] == games["season"].max()].sort_values("date")
-        return season.groupby("player_id").agg(player=("player", "last"))
+        return season.groupby("player_id").agg(player=("player", "last"), team=("team", "last"))
 
     def for_snapshot(
         self,
@@ -185,6 +187,7 @@ class Projector:
         played = games[(games["date"] >= monday) & (games["date"] < today)]
         played = played.groupby("player_id")[list(data.STATS)].sum()
         nothing = pd.Series(0.0, index=list(data.STATS))
+        people = {p.id: p for p in snapshot.players}
         windows = {**HORIZONS, "matchup": days_left}
         players = {}
         for player_id, box_id in linked.items():
@@ -192,7 +195,11 @@ class Projector:
             matchup = projected["matchup"].loc[box_id]
             team_days = busy.get(week["team"], set())
             first_day = None
-            if marked := (availability or {}).get(player_id):
+            marked = (availability or {}).get(player_id)
+            reported = people[player_id].reported_status
+            if marked is None and reported in REPORTED_OUT:
+                first_day = pd.Timestamp.max
+            if marked:
                 first_day = expected_from(marked, today, week["last_played"])
             if first_day is not None:
                 # The person's word replaces the chance read from recent games.
@@ -207,6 +214,7 @@ class Projector:
             healthy = pd.DataFrame([{s: week[f"{s}_pg"] * GAMES_PER_WEEK for s in data.STATS}])
             players[player_id] = {
                 "nba_team": week["team"],
+                "reported": reported,
                 "marked": marked.model_dump(mode="json") if marked else None,
                 "last_played": str(week["last_played"].date()),
                 "week": {

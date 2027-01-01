@@ -19,7 +19,9 @@ API routes:
 - `GET /api/v1/agent/runs/{id}?mode=real|demo`: historical report and its original evidence, with scoped lookup
 - `GET /api/v1/projections?mode=real|demo`: projection status, unmatched players and the managed roster's next 7 days
 - `GET /api/v1/board?mode=real|demo`: everything the website shows, or the reason it cannot
-- `GET /api/v1/rosters`, `POST /api/v1/rosters/check`, `POST /api/v1/rosters`, `POST /api/v1/rosters/confirm`: pasted rosters for the real league. Saving needs the person's word that every team is included
+- `GET /api/v1/rosters`, `POST /api/v1/rosters/confirm`: what is saved, and that it is still right
+- `GET /api/v1/players`, `POST /api/v1/matchup`, `PUT /api/v1/taken`: names to choose from, this week's two teams, and who is not free after all
+- `/api/v1/yahoo`, `/start`, `/finish`, `/leagues`, `/sync`: sign in with Yahoo and read one league
 - `PUT /api/v1/availability`: mark a player as out, out until a date, or playing, or leave him to the model. Kept per league and dropped when he leaves the rosters
 - `PUT /api/v1/opponent`: this week's opponent, or none for the league average
 - `POST /api/v1/projections/refresh`: download the latest box scores and schedule
@@ -31,6 +33,6 @@ All data endpoints require a random local bearer token. Origin headers, when pre
 
 The website in `web/` is plain HTML, CSS and JavaScript without a build step, served from `/`. The files are public and hold only a sample league. `scripts/open_site.py` passes the local token after `#` in the address, a part that browsers never send to a server; the page keeps it in session storage for that tab and removes it from the address. Names from imports are escaped before they reach the page.
 
-No Yahoo network calls, private API interception, session access or account mutations are implemented. An approved future provider must use user-initiated secure OAuth and permitted read-only scopes. OAuth approval alone must not be assumed to grant API entitlement.
+Yahoo is contacted only after the person connects it: `app.yahoo` uses the official read-only API with a token kept in a private file. There is no page scraping, session access or account change.
 
 Migration 0002 adds `agent_run`. Each record preserves the original question, report, setup, workflow version and nullable foreign key to an immutable import snapshot. The execution scope is captured before inference, so a later configuration change cannot reassign a report to another league. History is append-only through the API. Listing returns summaries; detail includes private evidence and requires the same local authorization.

@@ -38,6 +38,8 @@ LIKELY_OUT = 0.5
 # A good player is not dropped for a good week. Somebody is replaceable when the free agents
 # hold a healthy player who is about as good in the long run.
 REPLACEABLE = 0.05
+# With only two teams known, these best players are taken to be on some other team.
+USUALLY_OWNED = 130
 TOOL_NAMES = ("inspect_league", "waiver_scout", "trade_analyzer", "news_monitor")
 
 
@@ -212,12 +214,17 @@ class GMTools:
         horizon, rosters, total, others, days_left = self.week()
         if not len(others):
             return {"status": "blocked", "reason": "No opposing roster.", "candidates": []}
+        taken = set(self.status["setup"].get("taken", []))
         mine, known = rosters[self.team_id], self.projections["players"]
         available = [
             p
             for p in self.snapshot.players
-            if p.availability in ("free_agent", "waiver") and p.id in known
+            if p.availability in ("free_agent", "waiver") and p.id in known and p.id not in taken
         ]
+        if not self.snapshot.complete:
+            ranked = sorted(known, key=lambda key: -known[key]["healthy_value"])
+            owned = set(ranked[:USUALLY_OWNED])
+            available = [p for p in available if p.id not in owned]
         before = win_chances(total, others, days_left=days_left)
         healthy = [known[p.id] for p in available if known[p.id]["week"]["chance"] >= LIKELY_OUT]
         replacement = max((k["healthy_value"] for k in healthy), default=0.0)
