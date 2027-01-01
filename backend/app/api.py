@@ -3,9 +3,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from .analytics import category_totals
 from .agent import GMTools, run_workflow
+from .board import board
 from .config import Settings, get_settings
 from .demo import demo_snapshot
 from .projections import Projector, public
@@ -14,6 +16,9 @@ from .schemas import LeagueSetup, Mode, Snapshot
 from .service import LeagueService
 from .storage import database
 from .run_history import RunHistory
+
+
+WEB = Path(__file__).resolve().parents[2] / "web"
 
 
 class AgentRequest(BaseModel):
@@ -57,10 +62,9 @@ def create_app(
     )
 
     def authorized(request: Request, authorization: str = Header(default="")):
-        if (
-            request.headers.get("origin")
-            and request.headers["origin"] not in settings.allowed_origins
-        ):
+        # The website is served from here, so its own address counts as allowed.
+        allowed = [*settings.allowed_origins, str(request.base_url).rstrip("/")]
+        if request.headers.get("origin") and request.headers["origin"] not in allowed:
             raise HTTPException(403, "Origin not allowed")
         if len(settings.local_api_token) < 32 or not secrets.compare_digest(
             authorization, "Bearer " + settings.local_api_token
@@ -138,6 +142,13 @@ def create_app(
             roster = tools.projected_roster()
         return {**public(result), "roster": roster}
 
+    @app.get("/api/v1/board", dependencies=[Depends(authorized)])
+    def board_view(mode: Mode = "real"):
+        record = service.latest(mode)
+        snapshot = Snapshot.model_validate(record.data) if record else None
+        status = service.status(mode, record=record)
+        return board(GMTools(status, snapshot, projector.for_snapshot(snapshot)))
+
     @app.post("/api/v1/projections/refresh", dependencies=[Depends(authorized)])
     def refresh_projections():
         try:
@@ -168,6 +179,8 @@ def create_app(
             "message": "Run the GM Workspace workflow to inspect provisional waiver/trade ideas and imported news.",
         }
 
+    if WEB.is_dir():
+        app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
     return app
 
 

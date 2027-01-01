@@ -130,6 +130,7 @@ class Projector:
             if p.id in unmatched
         ]
         about = {
+            "starts": str(today.date()),
             "data_through": str(through.date()),
             "stale": bool((today - through).days > STALE_DAYS),
             "matched_rostered": found,
@@ -140,6 +141,8 @@ class Projector:
             return unavailable(
                 "Too few rostered players could be matched to NBA players by name.", **about
             )
+        dates = pd.date_range(today, periods=HORIZONS["week"])
+        busy = schedule[schedule["date"].isin(dates)].groupby("team")["date"].agg(set)
         players = {}
         for player_id, box_id in linked.items():
             week, month = projected["week"].loc[box_id], projected["month"].loc[box_id]
@@ -150,6 +153,7 @@ class Projector:
                 "week": {
                     "games": int(week["games"]),
                     "chance": float(week["chance"]),
+                    "days": [day in busy.get(week["team"], ()) for day in dates],
                     "stats": as_stats(week),
                 },
                 "month": {
