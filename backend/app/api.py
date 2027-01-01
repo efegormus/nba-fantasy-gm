@@ -15,6 +15,7 @@ from .providers import parse_import
 from .schemas import LeagueSetup, Mode, Snapshot
 from .service import LeagueService
 from .storage import database
+from .rosters import as_text, build_snapshot, confirmed, read_rosters
 from .run_history import RunHistory
 
 
@@ -26,6 +27,20 @@ class AgentRequest(BaseModel):
         default="Review my waiver, trade and news opportunities", min_length=1, max_length=2000
     )
     use_local_ai: bool = False
+
+
+class RosterText(BaseModel):
+    text: str = Field(max_length=60_000)
+
+
+class RosterImport(RosterText):
+    team_id: str
+    opponent_id: str | None = None
+    complete: bool = Field(description="The person confirmed that every team is included")
+
+
+class Opponent(BaseModel):
+    team_id: str | None
 
 
 class ImportRequest(BaseModel):
@@ -148,6 +163,63 @@ def create_app(
         snapshot = Snapshot.model_validate(record.data) if record else None
         status = service.status(mode, record=record)
         return board(GMTools(status, snapshot, projector.for_snapshot(snapshot)))
+
+    def nba_players():
+        table = projector.players()
+        if table is None:
+            raise HTTPException(409, "Update NBA data first. Names are checked against it.")
+        return table
+
+    def latest_snapshot():
+        record = service.latest("real")
+        return Snapshot.model_validate(record.data) if record else None
+
+    @app.get("/api/v1/rosters", dependencies=[Depends(authorized)])
+    def rosters():
+        setup, snapshot = service.setup("real"), latest_snapshot()
+        return {
+            "text": as_text(snapshot) if snapshot else "",
+            "teams": [t.model_dump(include={"id", "name"}) for t in snapshot.teams]
+            if snapshot
+            else [],
+            "team_id": setup.managed_team_id,
+            "opponent_id": setup.opponent_team_id,
+        }
+
+    @app.post("/api/v1/rosters/check", dependencies=[Depends(authorized)])
+    def check_rosters(payload: RosterText):
+        return {"teams": read_rosters(payload.text, nba_players())}
+
+    @app.post("/api/v1/rosters", dependencies=[Depends(authorized)])
+    def save_rosters(payload: RosterImport):
+        if not payload.complete:
+            raise ValueError("Confirm that every team is included. Everyone else is a free agent.")
+        league_id = service.status("real")["league_id"]
+        snapshot = build_snapshot(payload.text, nba_players(), league_id)
+        teams = {team.id for team in snapshot.teams}
+        chosen = {payload.team_id, payload.opponent_id} - {None}
+        if not chosen <= teams or payload.team_id == payload.opponent_id:
+            raise ValueError("Choose your team, and an opponent other than yourself.")
+        service.import_snapshot("real", snapshot)
+        setup = service.setup("real").model_copy(
+            update={"managed_team_id": payload.team_id, "opponent_team_id": payload.opponent_id}
+        )
+        service.save_setup("real", setup)
+        return {"saved": len(snapshot.teams)}
+
+    @app.post("/api/v1/rosters/confirm", dependencies=[Depends(authorized)])
+    def confirm_rosters():
+        snapshot = latest_snapshot()
+        if snapshot is None:
+            raise HTTPException(409, "There are no rosters to confirm yet.")
+        service.import_snapshot("real", confirmed(snapshot))
+        return {"confirmed": True}
+
+    @app.put("/api/v1/opponent", dependencies=[Depends(authorized)])
+    def set_opponent(payload: Opponent):
+        setup = service.setup("real").model_copy(update={"opponent_team_id": payload.team_id})
+        service.save_setup("real", setup)
+        return {"opponent_id": payload.team_id}
 
     @app.post("/api/v1/projections/refresh", dependencies=[Depends(authorized)])
     def refresh_projections():
