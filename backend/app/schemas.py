@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 from .config import league_id_from_url
@@ -27,7 +27,21 @@ class Rules(StrictModel):
         return slots
 
 
+class Availability(StrictModel):
+    """What the person knows about a player that box scores do not show yet."""
+
+    status: Literal["out", "playing"]
+    back: date | None = None
+
+    @model_validator(mode="after")
+    def date_only_when_out(self):
+        if self.status == "playing" and self.back is not None:
+            raise ValueError("A return date only makes sense for a player who is out")
+        return self
+
+
 class LeagueSetup(StrictModel):
+    availability: dict[str, Availability] = Field(default_factory=dict, max_length=500)
     league_url: str
     scoring_format: Literal["Head-to-Head 9 Categories", "Head-to-Head Points", "Rotisserie"] = (
         "Head-to-Head 9 Categories"

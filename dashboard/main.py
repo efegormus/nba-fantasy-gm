@@ -355,6 +355,7 @@ with st.form("setup"):
                         "waiver_settings": waivers or None,
                     },
                     "managed_team_id": selected,
+                    "availability": config.get("availability", {}),
                     "opponent_team_id": config.get("opponent_team_id")
                     if config.get("opponent_team_id") != selected
                     else None,
