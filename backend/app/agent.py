@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import httpx
 import numpy as np
 from fantasy_gm.categories import CATEGORIES as MODEL_CATEGORIES
-from fantasy_gm.matchup import win_chances
+from fantasy_gm.matchup import lines, win_chances
 from .analytics import category_totals
 from .schemas import CATEGORIES, Rules, Snapshot
 from .legality import acquisition_check, roster_check
@@ -35,6 +35,11 @@ MIN_GAIN = 0.02  # categories per week; smaller gains are noise
 # small is far inside the week-to-week noise, and is reported as about even for the partner.
 ABOUT_EVEN = 0.05
 LIKELY_OUT = 0.5
+# A category is close while both sides have a real chance. A move for it has to be felt.
+CLOSE = (0.25, 0.75)
+WORTH_IT = 0.03
+TRADE_WORTH_IT = 0.05
+MAX_IDEAS = 8
 # A good player is not dropped for a good week. Somebody is replaceable when the free agents
 # hold a healthy player who is about as good in the long run.
 REPLACEABLE = 0.05
@@ -270,9 +275,29 @@ class GMTools:
                 if gain >= MIN_GAIN:
                     ideas.append((gain, add, drop, chances))
         ideas.sort(key=lambda idea: (-idea[0], idea[1].id, idea[2].id))
+
+        def move(gain, add, drop, chances, fit):
+            change = self.line(add, horizon) - self.line(drop, horizon)
+            return {
+                "add": add.id,
+                "drop": drop.id,
+                "add_name": add.name,
+                "drop_name": drop.name,
+                "availability_at_import": add.availability,
+                "checks": {"roster": fit, "acquisitions": acquisitions},
+                "category_gain": round(gain, 3),
+                "win_chance_changes": self.chance_changes(before, chances),
+                "stat_changes": dict(zip(STAT_ORDER, change.round(1).tolist(), strict=True)),
+                "outlook": {
+                    "add": self.outlook(add, horizon),
+                    "drop": self.outlook(drop, horizon),
+                },
+                "provisional": True,
+            }
+
         results, rejected, used = [], 0, set()
         for gain, add, drop, chances in ideas:
-            if len(results) == 5:
+            if len(results) == MAX_IDEAS:
                 break
             if add.id in used:  # the best drop for each name is enough
                 continue
@@ -281,25 +306,7 @@ class GMTools:
                 rejected += 1
                 continue
             used.add(add.id)
-            change = self.line(add, horizon) - self.line(drop, horizon)
-            results.append(
-                {
-                    "add": add.id,
-                    "drop": drop.id,
-                    "add_name": add.name,
-                    "drop_name": drop.name,
-                    "availability_at_import": add.availability,
-                    "checks": {"roster": fit, "acquisitions": acquisitions},
-                    "category_gain": round(gain, 3),
-                    "win_chance_changes": self.chance_changes(before, chances),
-                    "stat_changes": dict(zip(STAT_ORDER, change.round(1).tolist(), strict=True)),
-                    "outlook": {
-                        "add": self.outlook(add, horizon),
-                        "drop": self.outlook(drop, horizon),
-                    },
-                    "provisional": True,
-                }
-            )
+            results.append(move(gain, add, drop, chances, fit))
         return {
             "status": "evaluated",
             "basis": "projection",
@@ -307,6 +314,7 @@ class GMTools:
             "expected_categories": round(float(before.sum()), 2),
             "win_chances": dict(zip(ORDER, before.round(3).tolist(), strict=True)),
             "target_categories": [ORDER[i] for i in np.argsort(before)[:3]],
+            "advice": self.advice(before, ideas, mine, rules, move),
             "held_injured": sorted(held),
             "too_good_to_drop": sorted(kept),
             "rejected_roster_pairs": rejected,
@@ -319,6 +327,67 @@ class GMTools:
             else "Change in the expected number of categories won over the next 7 days, averaged over every other team in the league.",
             "risk": "Alternatives, not a combined plan. Every rostered player's games count, so daily lineup limits can shrink a gain. Injury news, schedule locks, pending transactions and waiver priority are not evaluated; confirm in Yahoo.",
         }
+
+    def advice(self, before, ideas, mine, rules, move):
+        """For every category that is still close, the one move that helps it most.
+
+        Only moves that also help the matchup as a whole are considered, so that winning points
+        never costs two other categories.
+        """
+        found = []
+        close = [n for n in range(len(ORDER)) if CLOSE[0] <= before[n] <= CLOSE[1]]
+        for n in sorted(close, key=lambda n: abs(before[n] - 0.5)):
+            for gain, add, drop, chances in sorted(ideas, key=lambda idea: before[n] - idea[3][n]):
+                if chances[n] - before[n] < WORTH_IT:
+                    break
+                fit = roster_check([p for p in mine if p.id != drop.id] + [add], rules)
+                if fit["status"] != "infeasible":
+                    found.append({"category": ORDER[n], **move(gain, add, drop, chances, fit)})
+                    break
+        return found
+
+    def trade_advice(self, totals, ideas, proposal):
+        """For my weakest categories, the swap that repairs each, and what the partner gets.
+
+        A partner listens when the swap helps a category he is weak in, so those come first.
+        """
+        teams = list(totals)
+        strength = lines(np.array([totals[team] for team in teams]))
+        places = 1 + (np.nan_to_num(strength)[:, None] < np.nan_to_num(strength)[None]).sum(axis=1)
+        place = {
+            team: dict(zip(ORDER, row.tolist(), strict=True))
+            for team, row in zip(teams, places, strict=True)
+        }
+        half = len(teams) / 2
+        weak = [c for c in ORDER if place[self.team_id][c] > half]
+        found, used = [], set()
+        for category in sorted(weak, key=lambda c: -place[self.team_id][c])[:4]:
+            options = []
+            for idea in ideas:
+                mine, theirs = idea["changes"]
+                if mine[category] < TRADE_WORTH_IT:
+                    continue
+                need = max(
+                    ORDER, key=lambda c: (theirs[c] > 0, place[idea["team"]][c] > half, theirs[c])
+                )
+                listens = theirs[need] >= WORTH_IT and place[idea["team"]][need] > half
+                options.append((listens, idea["gains"][0], mine[category], need, idea))
+            for listens, _, _, need, idea in sorted(options, key=lambda o: o[:3], reverse=True):
+                key = (idea["offer"].id, idea["request"].id)
+                if key in used or (full := proposal(idea)) is None:
+                    continue
+                used.add(key)
+                found.append(
+                    {
+                        "category": category,
+                        "place": place[self.team_id][category],
+                        "partner_category": need if listens else None,
+                        "partner_place": place[idea["team"]][need] if listens else None,
+                        **full,
+                    }
+                )
+                break
+        return sorted(found, key=lambda tip: -tip["your_category_gain"])[:3]
 
     def projected_trades(self, rules):
         rosters, totals = self.projected_teams("month")
@@ -361,9 +430,9 @@ class GMTools:
                 idea["request"].id,
             )
         )
-        for idea in ideas:
-            if len(results) == 5:
-                break
+
+        def proposal(idea):
+            """The idea in full, or None when a roster could not hold it."""
             offer, request, team = idea["offer"], idea["request"], idea["team"]
             my_fit = roster_check(
                 [p for p in rosters[self.team_id] if p.id != offer.id] + [request], rules
@@ -372,33 +441,40 @@ class GMTools:
                 [p for p in rosters[team] if p.id != request.id] + [offer], rules
             )
             if "infeasible" in (my_fit["status"], their_fit["status"]):
+                return None
+            return {
+                "partner_team_id": team,
+                "checks": {"your_roster": my_fit, "partner_roster": their_fit},
+                "offer": offer.id,
+                "request": request.id,
+                "offer_name": offer.name,
+                "request_name": request.name,
+                "your_category_gain": round(idea["gains"][0], 3),
+                "partner_category_gain": round(idea["gains"][1], 3),
+                "fairness": "helps both" if idea["gains"][1] >= 0 else "about even for partner",
+                "your_win_chance_changes": idea["changes"][0],
+                "partner_win_chance_changes": idea["changes"][1],
+                "outlook": {
+                    "offer": self.outlook(offer, "month"),
+                    "request": self.outlook(request, "month"),
+                },
+                "provisional": True,
+            }
+
+        for idea in ideas:
+            if len(results) == MAX_IDEAS:
+                break
+            found = proposal(idea)
+            if found is None:
                 rejected += 1
-                continue
-            results.append(
-                {
-                    "partner_team_id": team,
-                    "checks": {"your_roster": my_fit, "partner_roster": their_fit},
-                    "offer": offer.id,
-                    "request": request.id,
-                    "offer_name": offer.name,
-                    "request_name": request.name,
-                    "your_category_gain": round(idea["gains"][0], 3),
-                    "partner_category_gain": round(idea["gains"][1], 3),
-                    "fairness": "helps both" if idea["gains"][1] >= 0 else "about even for partner",
-                    "your_win_chance_changes": idea["changes"][0],
-                    "partner_win_chance_changes": idea["changes"][1],
-                    "outlook": {
-                        "offer": self.outlook(offer, "month"),
-                        "request": self.outlook(request, "month"),
-                    },
-                    "provisional": True,
-                }
-            )
+            else:
+                results.append(found)
         return {
             "status": "evaluated",
             "basis": "projection",
             "data_through": self.projections["data_through"],
             "candidates": results,
+            "advice": self.trade_advice(totals, ideas, proposal),
             "pairs_examined": examined,
             "rejected_roster_pairs": rejected,
             "search_truncated": False,

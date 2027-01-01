@@ -6,56 +6,57 @@
  "new_week": false,
  "old": false,
  "taken": [],
- "team": "Team 5",
+ "marked_free": [],
+ "team": "Night Shift",
  "complete": true,
  "teams": [
   {
    "id": "t1",
-   "name": "Team 1"
+   "name": "Glass Cleaners"
   },
   {
    "id": "t2",
-   "name": "Team 2"
+   "name": "Brick City"
   },
   {
    "id": "t3",
-   "name": "Team 3"
+   "name": "Corner Threes"
   },
   {
    "id": "t4",
-   "name": "Team 4"
+   "name": "Paint Patrol"
   },
   {
    "id": "t6",
-   "name": "Team 6"
+   "name": "Istanbul Rim Runners"
   },
   {
    "id": "t7",
-   "name": "Team 7"
+   "name": "Free Throw Merchants"
   },
   {
    "id": "t8",
-   "name": "Team 8"
+   "name": "Triple Doubters"
   },
   {
    "id": "t9",
-   "name": "Team 9"
+   "name": "Pick and Troll"
   },
   {
    "id": "t10",
-   "name": "Team 10"
+   "name": "Sixth Man Energy"
   },
   {
    "id": "t11",
-   "name": "Team 11"
+   "name": "The Benchwarmers"
   },
   {
    "id": "t12",
-   "name": "Team 12"
+   "name": "Buzzer Beaters"
   }
  ],
  "opponent_id": "t10",
- "opponent": "Team 10",
+ "opponent": "Sixth Man Energy",
  "days_left": 3,
  "categories": [
   "FG%",
@@ -632,6 +633,124 @@
    "TO": 0.3421
   }
  },
+ "advice": [
+  {
+   "category": "BLK",
+   "joins": {
+    "id": "4576060",
+    "name": "Ryan Kalkbrenner",
+    "nba_team": "CHA",
+    "days": [
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592829",
+   "gain": 0.318,
+   "after": {
+    "you": {
+     "FG%": 0.4356,
+     "FT%": 0.7782,
+     "3PM": 76.5987,
+     "PTS": 605.4894,
+     "REB": 183.466,
+     "AST": 170.0817,
+     "STL": 37.6901,
+     "BLK": 23.2659,
+     "TO": 81.0152
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1348,
+     "FT%": 0.0031,
+     "3PM": 0.9146,
+     "PTS": 0.9736,
+     "REB": 0.9712,
+     "AST": 0.9996,
+     "STL": 0.2998,
+     "BLK": 0.7258,
+     "TO": 0.0
+    }
+   }
+  },
+  {
+   "category": "STL",
+   "joins": {
+    "id": "4432165",
+    "name": "Jalen Suggs",
+    "nba_team": "ORL",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.378,
+   "after": {
+    "you": {
+     "FG%": 0.431,
+     "FT%": 0.779,
+     "3PM": 80.0007,
+     "PTS": 620.2513,
+     "REB": 182.4452,
+     "AST": 177.8478,
+     "STL": 40.2219,
+     "BLK": 21.7517,
+     "TO": 85.0264
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.0938,
+     "FT%": 0.0034,
+     "3PM": 0.9596,
+     "PTS": 0.9848,
+     "REB": 0.9681,
+     "AST": 0.9999,
+     "STL": 0.4597,
+     "BLK": 0.6137,
+     "TO": 0.0
+    }
+   }
+  }
+ ],
  "pickups": [
   {
    "joins": {
@@ -917,6 +1036,177 @@
      "TO": 0.0
     }
    }
+  },
+  {
+   "joins": {
+    "id": "4397140",
+    "name": "Kevin Porter Jr.",
+    "nba_team": "ORL",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.315,
+   "after": {
+    "you": {
+     "FG%": 0.4338,
+     "FT%": 0.7814,
+     "3PM": 78.7291,
+     "PTS": 621.9193,
+     "REB": 181.3125,
+     "AST": 176.2229,
+     "STL": 39.536,
+     "BLK": 21.4269,
+     "TO": 83.7078
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1174,
+     "FT%": 0.0041,
+     "3PM": 0.9458,
+     "PTS": 0.9857,
+     "REB": 0.9645,
+     "AST": 0.9999,
+     "STL": 0.4145,
+     "BLK": 0.5879,
+     "TO": 0.0
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4066372",
+    "name": "Kevin Huerter",
+    "nba_team": "DET",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-30"
+   },
+   "leaves": "4592829",
+   "gain": 0.303,
+   "after": {
+    "you": {
+     "FG%": 0.4332,
+     "FT%": 0.7783,
+     "3PM": 79.4053,
+     "PTS": 614.8789,
+     "REB": 179.3571,
+     "AST": 173.5046,
+     "STL": 38.738,
+     "BLK": 22.0511,
+     "TO": 82.1357
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1119,
+     "FT%": 0.0031,
+     "3PM": 0.9535,
+     "PTS": 0.9813,
+     "REB": 0.9573,
+     "AST": 0.9998,
+     "STL": 0.3633,
+     "BLK": 0.637,
+     "TO": 0.0
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4593125",
+    "name": "Santi Aldama",
+    "nba_team": "DAL",
+    "days": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-29"
+   },
+   "leaves": "4592829",
+   "gain": 0.258,
+   "after": {
+    "you": {
+     "FG%": 0.4342,
+     "FT%": 0.777,
+     "3PM": 79.0701,
+     "PTS": 614.9032,
+     "REB": 182.3274,
+     "AST": 171.4044,
+     "STL": 38.2792,
+     "BLK": 21.6462,
+     "TO": 81.5758
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1212,
+     "FT%": 0.0028,
+     "3PM": 0.9498,
+     "PTS": 0.9813,
+     "REB": 0.9678,
+     "AST": 0.9997,
+     "STL": 0.3349,
+     "BLK": 0.6054,
+     "TO": 0.0
+    }
+   }
   }
  ],
  "trades": [
@@ -940,9 +1230,20 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4277905",
-   "partner": "Team 8",
+   "partner": "Triple Doubters",
    "gain": 0.043,
    "partner_gain": 0.006,
+   "partner_changes": {
+    "FG%": 0.018,
+    "FT%": 0.035,
+    "3PM": -0.009,
+    "PTS": -0.083,
+    "REB": -0.017,
+    "AST": 0.048,
+    "STL": 0.026,
+    "BLK": -0.006,
+    "TO": -0.005
+   },
    "before": {
     "you": {
      "FG%": 0.4456,
@@ -1034,9 +1335,20 @@
     "last_played": "2026-12-31"
    },
    "leaves": "2991230",
-   "partner": "Team 10",
+   "partner": "Sixth Man Energy",
    "gain": 0.03,
    "partner_gain": 0.005,
+   "partner_changes": {
+    "FG%": -0.038,
+    "FT%": -0.019,
+    "3PM": 0.032,
+    "PTS": -0.011,
+    "REB": -0.04,
+    "AST": 0.065,
+    "STL": 0.026,
+    "BLK": -0.007,
+    "TO": -0.004
+   },
    "before": {
     "you": {
      "FG%": 0.4456,
@@ -1128,9 +1440,20 @@
     "last_played": "2026-12-30"
    },
    "leaves": "4065648",
-   "partner": "Team 1",
+   "partner": "Glass Cleaners",
    "gain": 0.027,
    "partner_gain": 0.0,
+   "partner_changes": {
+    "FG%": -0.075,
+    "FT%": 0.05,
+    "3PM": 0.073,
+    "PTS": 0.083,
+    "REB": 0.007,
+    "AST": 0.115,
+    "STL": 0.03,
+    "BLK": -0.181,
+    "TO": -0.103
+   },
    "before": {
     "you": {
      "FG%": 0.4456,
@@ -1222,9 +1545,20 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4065648",
-   "partner": "Team 3",
+   "partner": "Corner Threes",
    "gain": 0.025,
    "partner_gain": 0.002,
+   "partner_changes": {
+    "FG%": 0.023,
+    "FT%": -0.057,
+    "3PM": -0.026,
+    "PTS": 0.004,
+    "REB": 0.095,
+    "AST": 0.068,
+    "STL": -0.012,
+    "BLK": -0.022,
+    "TO": -0.07
+   },
    "before": {
     "you": {
      "FG%": 0.4456,
@@ -1316,9 +1650,20 @@
     "last_played": "2026-12-30"
    },
    "leaves": "3157465",
-   "partner": "Team 7",
+   "partner": "Free Throw Merchants",
    "gain": 0.025,
    "partner_gain": 0.002,
+   "partner_changes": {
+    "FG%": -0.035,
+    "FT%": 0.063,
+    "3PM": 0.114,
+    "PTS": -0.069,
+    "REB": -0.086,
+    "AST": -0.04,
+    "STL": -0.032,
+    "BLK": -0.01,
+    "TO": 0.096
+   },
    "before": {
     "you": {
      "FG%": 0.4456,
@@ -1389,6 +1734,650 @@
      "TO": 0.2591
     }
    }
+  },
+  {
+   "joins": {
+    "id": "4869780",
+    "name": "Derik Queen",
+    "nba_team": "NO",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "2991230",
+   "partner": "Free Throw Merchants",
+   "gain": 0.023,
+   "partner_gain": 0.007,
+   "partner_changes": {
+    "FG%": -0.042,
+    "FT%": 0.031,
+    "3PM": 0.09,
+    "PTS": -0.01,
+    "REB": -0.115,
+    "AST": 0.04,
+    "STL": 0.008,
+    "BLK": -0.072,
+    "TO": 0.077
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.1832,
+     "FT%": 0.6096,
+     "3PM": 0.8572,
+     "PTS": 0.6361,
+     "REB": 0.3053,
+     "AST": 0.7668,
+     "STL": 0.5494,
+     "BLK": 0.352,
+     "TO": 0.3431
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4496,
+     "FT%": 0.8123,
+     "3PM": 74.7293,
+     "PTS": 586.7553,
+     "REB": 179.7827,
+     "AST": 145.9258,
+     "STL": 36.9762,
+     "BLK": 20.3698,
+     "TO": 73.6358
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.2116,
+     "FT%": 0.5781,
+     "3PM": 0.7975,
+     "PTS": 0.6458,
+     "REB": 0.4146,
+     "AST": 0.7346,
+     "STL": 0.5408,
+     "BLK": 0.4273,
+     "TO": 0.2748
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4396909",
+    "name": "Aaron Nesmith",
+    "nba_team": "IND",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true
+    ],
+    "chance": 0.6666666666666666,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "1966",
+   "partner": "Triple Doubters",
+   "gain": 0.022,
+   "partner_gain": 0.003,
+   "partner_changes": {
+    "FG%": 0.051,
+    "FT%": -0.045,
+    "3PM": -0.035,
+    "PTS": -0.015,
+    "REB": 0.011,
+    "AST": 0.051,
+    "STL": -0.002,
+    "BLK": 0.0,
+    "TO": -0.013
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4806,
+     "FT%": 0.7972,
+     "3PM": 59.893,
+     "PTS": 547.2658,
+     "REB": 188.3629,
+     "AST": 122.2156,
+     "STL": 35.5591,
+     "BLK": 22.5438,
+     "TO": 63.5955
+    },
+    "chance": {
+     "FG%": 0.1864,
+     "FT%": 0.6127,
+     "3PM": 0.8496,
+     "PTS": 0.6143,
+     "REB": 0.3109,
+     "AST": 0.7797,
+     "STL": 0.5566,
+     "BLK": 0.3263,
+     "TO": 0.3581
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.442,
+     "FT%": 0.8241,
+     "3PM": 81.7158,
+     "PTS": 589.0848,
+     "REB": 165.517,
+     "AST": 144.7252,
+     "STL": 37.2828,
+     "BLK": 18.5177,
+     "TO": 69.4883
+    },
+    "them": {
+     "FG%": 0.4806,
+     "FT%": 0.7972,
+     "3PM": 59.893,
+     "PTS": 547.2658,
+     "REB": 188.3629,
+     "AST": 122.2156,
+     "STL": 35.5591,
+     "BLK": 22.5438,
+     "TO": 63.5955
+    },
+    "chance": {
+     "FG%": 0.1628,
+     "FT%": 0.646,
+     "3PM": 0.88,
+     "PTS": 0.6316,
+     "REB": 0.3015,
+     "AST": 0.7384,
+     "STL": 0.5587,
+     "BLK": 0.326,
+     "TO": 0.3717
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "3995",
+    "name": "Jrue Holiday",
+    "nba_team": "POR",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-29"
+   },
+   "leaves": "3157465",
+   "partner": "Istanbul Rim Runners",
+   "gain": 0.085,
+   "partner_gain": -0.049,
+   "partner_changes": {
+    "FG%": 0.008,
+    "FT%": -0.008,
+    "3PM": 0.034,
+    "PTS": -0.01,
+    "REB": -0.042,
+    "AST": -0.064,
+    "STL": -0.069,
+    "BLK": 0.011,
+    "TO": 0.091
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4802,
+     "FT%": 0.7963,
+     "3PM": 57.402,
+     "PTS": 531.2532,
+     "REB": 185.3595,
+     "AST": 119.1319,
+     "STL": 35.6584,
+     "BLK": 21.8251,
+     "TO": 61.6686
+    },
+    "chance": {
+     "FG%": 0.1896,
+     "FT%": 0.6184,
+     "3PM": 0.8742,
+     "PTS": 0.6653,
+     "REB": 0.3279,
+     "AST": 0.8189,
+     "STL": 0.5531,
+     "BLK": 0.3591,
+     "TO": 0.3131
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4454,
+     "FT%": 0.8195,
+     "3PM": 77.1454,
+     "PTS": 587.7871,
+     "REB": 172.9121,
+     "AST": 159.1438,
+     "STL": 39.3032,
+     "BLK": 18.275,
+     "TO": 75.0664
+    },
+    "them": {
+     "FG%": 0.4802,
+     "FT%": 0.7963,
+     "3PM": 57.402,
+     "PTS": 531.2532,
+     "REB": 185.3595,
+     "AST": 119.1319,
+     "STL": 35.6584,
+     "BLK": 21.8251,
+     "TO": 61.6686
+    },
+    "chance": {
+     "FG%": 0.1882,
+     "FT%": 0.6269,
+     "3PM": 0.8507,
+     "PTS": 0.6781,
+     "REB": 0.3815,
+     "AST": 0.8849,
+     "STL": 0.6249,
+     "BLK": 0.3492,
+     "TO": 0.2208
+    }
+   }
+  }
+ ],
+ "trade_advice": [
+  {
+   "category": "REB",
+   "place": 10,
+   "partner_category": "TO",
+   "partner_place": 11,
+   "joins": {
+    "id": "3995",
+    "name": "Jrue Holiday",
+    "nba_team": "POR",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-29"
+   },
+   "leaves": "3157465",
+   "partner": "Istanbul Rim Runners",
+   "gain": 0.085,
+   "partner_gain": -0.049,
+   "partner_changes": {
+    "FG%": 0.008,
+    "FT%": -0.008,
+    "3PM": 0.034,
+    "PTS": -0.01,
+    "REB": -0.042,
+    "AST": -0.064,
+    "STL": -0.069,
+    "BLK": 0.011,
+    "TO": 0.091
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4802,
+     "FT%": 0.7963,
+     "3PM": 57.402,
+     "PTS": 531.2532,
+     "REB": 185.3595,
+     "AST": 119.1319,
+     "STL": 35.6584,
+     "BLK": 21.8251,
+     "TO": 61.6686
+    },
+    "chance": {
+     "FG%": 0.1896,
+     "FT%": 0.6184,
+     "3PM": 0.8742,
+     "PTS": 0.6653,
+     "REB": 0.3279,
+     "AST": 0.8189,
+     "STL": 0.5531,
+     "BLK": 0.3591,
+     "TO": 0.3131
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4454,
+     "FT%": 0.8195,
+     "3PM": 77.1454,
+     "PTS": 587.7871,
+     "REB": 172.9121,
+     "AST": 159.1438,
+     "STL": 39.3032,
+     "BLK": 18.275,
+     "TO": 75.0664
+    },
+    "them": {
+     "FG%": 0.4802,
+     "FT%": 0.7963,
+     "3PM": 57.402,
+     "PTS": 531.2532,
+     "REB": 185.3595,
+     "AST": 119.1319,
+     "STL": 35.6584,
+     "BLK": 21.8251,
+     "TO": 61.6686
+    },
+    "chance": {
+     "FG%": 0.1882,
+     "FT%": 0.6269,
+     "3PM": 0.8507,
+     "PTS": 0.6781,
+     "REB": 0.3815,
+     "AST": 0.8849,
+     "STL": 0.6249,
+     "BLK": 0.3492,
+     "TO": 0.2208
+    }
+   }
+  },
+  {
+   "category": "BLK",
+   "place": 10,
+   "partner_category": "AST",
+   "partner_place": 7,
+   "joins": {
+    "id": "4066211",
+    "name": "Robert Williams III",
+    "nba_team": "POR",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true
+    ],
+    "chance": 0.6666666666666666,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-29"
+   },
+   "leaves": "1966",
+   "partner": "Sixth Man Energy",
+   "gain": 0.078,
+   "partner_gain": -0.036,
+   "partner_changes": {
+    "FG%": -0.029,
+    "FT%": -0.015,
+    "3PM": 0.047,
+    "PTS": 0.041,
+    "REB": -0.041,
+    "AST": 0.092,
+    "STL": 0.015,
+    "BLK": -0.109,
+    "TO": -0.036
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4815,
+     "FT%": 0.792,
+     "3PM": 57.4939,
+     "PTS": 544.8391,
+     "REB": 192.9237,
+     "AST": 123.1989,
+     "STL": 35.7494,
+     "BLK": 21.656,
+     "TO": 64.0413
+    },
+    "chance": {
+     "FG%": 0.1793,
+     "FT%": 0.6447,
+     "3PM": 0.8724,
+     "PTS": 0.6202,
+     "REB": 0.2678,
+     "AST": 0.7705,
+     "STL": 0.5497,
+     "BLK": 0.3666,
+     "TO": 0.3647
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4476,
+     "FT%": 0.8197,
+     "3PM": 76.4095,
+     "PTS": 569.905,
+     "REB": 175.1489,
+     "AST": 141.2323,
+     "STL": 36.7759,
+     "BLK": 21.1075,
+     "TO": 68.1588
+    },
+    "them": {
+     "FG%": 0.4815,
+     "FT%": 0.792,
+     "3PM": 57.4939,
+     "PTS": 544.8391,
+     "REB": 192.9237,
+     "AST": 123.1989,
+     "STL": 35.7494,
+     "BLK": 21.656,
+     "TO": 64.0413
+    },
+    "chance": {
+     "FG%": 0.1932,
+     "FT%": 0.6544,
+     "3PM": 0.8394,
+     "PTS": 0.5788,
+     "REB": 0.3376,
+     "AST": 0.695,
+     "STL": 0.5341,
+     "BLK": 0.4737,
+     "TO": 0.4078
+    }
+   }
+  },
+  {
+   "category": "TO",
+   "place": 10,
+   "partner_category": "PTS",
+   "partner_place": 7,
+   "joins": {
+    "id": "5124612",
+    "name": "VJ Edgecombe",
+    "nba_team": "PHI",
+    "days": [
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-30"
+   },
+   "leaves": "4065648",
+   "partner": "Free Throw Merchants",
+   "gain": 0.064,
+   "partner_gain": -0.039,
+   "partner_changes": {
+    "FG%": -0.035,
+    "FT%": 0.013,
+    "3PM": 0.049,
+    "PTS": 0.063,
+    "REB": 0.027,
+    "AST": 0.026,
+    "STL": -0.085,
+    "BLK": -0.017,
+    "TO": -0.078
+   },
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.1832,
+     "FT%": 0.6096,
+     "3PM": 0.8572,
+     "PTS": 0.6361,
+     "REB": 0.3053,
+     "AST": 0.7668,
+     "STL": 0.5494,
+     "BLK": 0.352,
+     "TO": 0.3431
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4483,
+     "FT%": 0.8185,
+     "3PM": 76.7724,
+     "PTS": 563.009,
+     "REB": 163.7611,
+     "AST": 147.2137,
+     "STL": 39.7248,
+     "BLK": 18.9547,
+     "TO": 66.5771
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.2025,
+     "FT%": 0.6126,
+     "3PM": 0.8266,
+     "PTS": 0.5744,
+     "REB": 0.2825,
+     "AST": 0.7462,
+     "STL": 0.6352,
+     "BLK": 0.369,
+     "TO": 0.418
+    }
+   }
   }
  ],
  "sample": true,
@@ -1409,7 +2398,7 @@
   "teams": [
    {
     "id": "t6",
-    "name": "Team 6",
+    "name": "Istanbul Rim Runners",
     "mine": false,
     "values": {
      "FG%": 0.4832,
@@ -1437,7 +2426,7 @@
    },
    {
     "id": "t3",
-    "name": "Team 3",
+    "name": "Corner Threes",
     "mine": false,
     "values": {
      "FG%": 0.4746,
@@ -1465,7 +2454,7 @@
    },
    {
     "id": "t1",
-    "name": "Team 1",
+    "name": "Glass Cleaners",
     "mine": false,
     "values": {
      "FG%": 0.4744,
@@ -1493,7 +2482,7 @@
    },
    {
     "id": "t10",
-    "name": "Team 10",
+    "name": "Sixth Man Energy",
     "mine": false,
     "values": {
      "FG%": 0.4695,
@@ -1521,7 +2510,7 @@
    },
    {
     "id": "t2",
-    "name": "Team 2",
+    "name": "Brick City",
     "mine": false,
     "values": {
      "FG%": 0.4708,
@@ -1549,7 +2538,7 @@
    },
    {
     "id": "t5",
-    "name": "Team 5",
+    "name": "Night Shift",
     "mine": true,
     "values": {
      "FG%": 0.4456,
@@ -1577,7 +2566,7 @@
    },
    {
     "id": "t12",
-    "name": "Team 12",
+    "name": "Buzzer Beaters",
     "mine": false,
     "values": {
      "FG%": 0.4894,
@@ -1605,7 +2594,7 @@
    },
    {
     "id": "t4",
-    "name": "Team 4",
+    "name": "Paint Patrol",
     "mine": false,
     "values": {
      "FG%": 0.4953,
@@ -1633,7 +2622,7 @@
    },
    {
     "id": "t8",
-    "name": "Team 8",
+    "name": "Triple Doubters",
     "mine": false,
     "values": {
      "FG%": 0.4785,
@@ -1661,7 +2650,7 @@
    },
    {
     "id": "t7",
-    "name": "Team 7",
+    "name": "Free Throw Merchants",
     "mine": false,
     "values": {
      "FG%": 0.4742,
@@ -1689,7 +2678,7 @@
    },
    {
     "id": "t11",
-    "name": "Team 11",
+    "name": "The Benchwarmers",
     "mine": false,
     "values": {
      "FG%": 0.4716,
@@ -1717,7 +2706,7 @@
    },
    {
     "id": "t9",
-    "name": "Team 9",
+    "name": "Pick and Troll",
     "mine": false,
     "values": {
      "FG%": 0.5035,
@@ -1751,7 +2740,7 @@
    "table": [
     {
      "id": "t6",
-     "name": "Team 6",
+     "name": "Istanbul Rim Runners",
      "mine": false,
      "place": 1,
      "now": [
@@ -1766,7 +2755,7 @@
     },
     {
      "id": "t1",
-     "name": "Team 1",
+     "name": "Glass Cleaners",
      "mine": false,
      "place": 2,
      "now": [
@@ -1781,7 +2770,7 @@
     },
     {
      "id": "t2",
-     "name": "Team 2",
+     "name": "Brick City",
      "mine": false,
      "place": 3,
      "now": [
@@ -1796,7 +2785,7 @@
     },
     {
      "id": "t3",
-     "name": "Team 3",
+     "name": "Corner Threes",
      "mine": false,
      "place": 4,
      "now": [
@@ -1811,7 +2800,7 @@
     },
     {
      "id": "t4",
-     "name": "Team 4",
+     "name": "Paint Patrol",
      "mine": false,
      "place": 5,
      "now": [
@@ -1826,7 +2815,7 @@
     },
     {
      "id": "t5",
-     "name": "Team 5",
+     "name": "Night Shift",
      "mine": true,
      "place": 6,
      "now": [
@@ -1841,7 +2830,7 @@
     },
     {
      "id": "t12",
-     "name": "Team 12",
+     "name": "Buzzer Beaters",
      "mine": false,
      "place": 7,
      "now": [
@@ -1856,7 +2845,7 @@
     },
     {
      "id": "t7",
-     "name": "Team 7",
+     "name": "Free Throw Merchants",
      "mine": false,
      "place": 8,
      "now": [
@@ -1871,7 +2860,7 @@
     },
     {
      "id": "t11",
-     "name": "Team 11",
+     "name": "The Benchwarmers",
      "mine": false,
      "place": 9,
      "now": [
@@ -1886,7 +2875,7 @@
     },
     {
      "id": "t10",
-     "name": "Team 10",
+     "name": "Sixth Man Energy",
      "mine": false,
      "place": 10,
      "now": [
@@ -1901,7 +2890,7 @@
     },
     {
      "id": "t8",
-     "name": "Team 8",
+     "name": "Triple Doubters",
      "mine": false,
      "place": 11,
      "now": [
@@ -1916,7 +2905,7 @@
     },
     {
      "id": "t9",
-     "name": "Team 9",
+     "name": "Pick and Troll",
      "mine": false,
      "place": 12,
      "now": [
@@ -1935,12 +2924,12 @@
      "teams": [
       {
        "id": "t1",
-       "name": "Team 1",
+       "name": "Glass Cleaners",
        "mine": false
       },
       {
        "id": "t2",
-       "name": "Team 2",
+       "name": "Brick City",
        "mine": false
       }
      ],
@@ -1954,12 +2943,12 @@
      "teams": [
       {
        "id": "t3",
-       "name": "Team 3",
+       "name": "Corner Threes",
        "mine": false
       },
       {
        "id": "t12",
-       "name": "Team 12",
+       "name": "Buzzer Beaters",
        "mine": false
       }
      ],
@@ -1973,12 +2962,12 @@
      "teams": [
       {
        "id": "t4",
-       "name": "Team 4",
+       "name": "Paint Patrol",
        "mine": false
       },
       {
        "id": "t11",
-       "name": "Team 11",
+       "name": "The Benchwarmers",
        "mine": false
       }
      ],
@@ -1992,12 +2981,12 @@
      "teams": [
       {
        "id": "t5",
-       "name": "Team 5",
+       "name": "Night Shift",
        "mine": true
       },
       {
        "id": "t10",
-       "name": "Team 10",
+       "name": "Sixth Man Energy",
        "mine": false
       }
      ],
@@ -2011,12 +3000,12 @@
      "teams": [
       {
        "id": "t6",
-       "name": "Team 6",
+       "name": "Istanbul Rim Runners",
        "mine": false
       },
       {
        "id": "t9",
-       "name": "Team 9",
+       "name": "Pick and Troll",
        "mine": false
       }
      ],
@@ -2030,12 +3019,12 @@
      "teams": [
       {
        "id": "t7",
-       "name": "Team 7",
+       "name": "Free Throw Merchants",
        "mine": false
       },
       {
        "id": "t8",
-       "name": "Team 8",
+       "name": "Triple Doubters",
        "mine": false
       }
      ],
@@ -2052,7 +3041,7 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        null
@@ -2064,12 +3053,12 @@
       "teams": [
        {
         "id": "t3",
-        "name": "Team 3",
+        "name": "Corner Threes",
         "mine": false
        },
        {
         "id": "t4",
-        "name": "Team 4",
+        "name": "Paint Patrol",
         "mine": false
        }
       ],
@@ -2080,7 +3069,7 @@
       "teams": [
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        },
        null
@@ -2092,12 +3081,12 @@
       "teams": [
        {
         "id": "t2",
-        "name": "Team 2",
+        "name": "Brick City",
         "mine": false
        },
        {
         "id": "t5",
-        "name": "Team 5",
+        "name": "Night Shift",
         "mine": true
        }
       ],
@@ -2110,12 +3099,12 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        {
         "id": "t3",
-        "name": "Team 3",
+        "name": "Corner Threes",
         "mine": false
        }
       ],
@@ -2126,12 +3115,12 @@
       "teams": [
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        },
        {
         "id": "t5",
-        "name": "Team 5",
+        "name": "Night Shift",
         "mine": true
        }
       ],
@@ -2144,12 +3133,12 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        }
       ],

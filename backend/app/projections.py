@@ -8,6 +8,7 @@ import threading
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 from fantasy_gm import data
 from fantasy_gm.categories import categories_won
@@ -93,7 +94,7 @@ def weekly_games(schedule, league, today):
 
 def weekly_lines(row, calendar, first_day, today):
     """What a player should produce in every week of the league, as rows in the order of STATS."""
-    per_game = row[[f"{s}_pg" for s in data.STATS]].to_numpy(dtype=float)
+    per_game = np.array([row[f"{s}_pg"] for s in data.STATS], dtype=float)
     if first_day == pd.Timestamp.max:
         first_day = today + pd.Timedelta(days=BACK_AFTER)
     lines = []
@@ -131,6 +132,7 @@ class Projector:
         self._load, self._ready, self._download = load, ready, download
         self._tables = None
         self._last = (None, None)
+        self._projected = (None, None)
         self._lock = threading.Lock()
 
     def refresh(self):
@@ -152,6 +154,27 @@ class Projector:
         games, _ = tables
         season = games[games["season"] == games["season"].max()].sort_values("date")
         return season.groupby("player_id").agg(player=("player", "last"), team=("team", "last"))
+
+    def _project_all(self, tables, today, days_left):
+        """Every NBA player over every horizon. Who owns or marks whom does not change it."""
+        key = (id(tables), today)
+        if self._projected[0] != key:
+            games, schedule = tables
+            found = {name: project(games, schedule, today, days) for name, days in HORIZONS.items()}
+            found["matchup"] = project(games, schedule, today, days_left)
+            found["season"] = project(games, schedule, today, 7, SEASON)
+            for table in found.values():
+                per_game = table[[f"{s}_pg" for s in data.STATS]].set_axis(list(data.STATS), axis=1)
+                table["healthy"] = categories_won(per_game * GAMES_PER_WEEK).sum(axis=1)
+            # Plain rows: hundreds of players are looked up one by one for every answer.
+            self._projected = (
+                key,
+                {
+                    name: (table[["player"]], table.to_dict("index"))
+                    for name, table in found.items()
+                },
+            )
+        return self._projected[1]
 
     def current(self, snapshot, availability):
         """for_snapshot as of now. The board and the league view ask for the same thing in a row."""
@@ -186,17 +209,16 @@ class Projector:
         today = pd.Timestamp(today.date())
         through = games["date"].max()
         try:
-            projected = {
-                name: project(games, schedule, today, days) for name, days in HORIZONS.items()
-            }
             # Yahoo's matchups run from Monday to Sunday.
             days_left = 7 - today.weekday()
-            projected["matchup"] = project(games, schedule, today, days_left)
-            if snapshot.league:
-                projected["season"] = project(games, schedule, today, 7, SEASON)
+            found = self._project_all(tables, today, days_left)
+            names_table, projected = (
+                found["week"][0],
+                {name: rows for name, (_, rows) in found.items()},
+            )
         except ValueError as exc:
             return unavailable(f"No projection is possible: {exc}.")
-        linked, unmatched = link_players(snapshot.players, projected["week"])
+        linked, unmatched = link_players(snapshot.players, names_table)
         rostered = [p for p in snapshot.players if p.team_id]
         found = sum(p.id in linked for p in rostered)
         names = {p.id: p.name for p in snapshot.players}
@@ -234,8 +256,8 @@ class Projector:
         windows = {**HORIZONS, "matchup": days_left}
         players = {}
         for player_id, box_id in linked.items():
-            week, month = projected["week"].loc[box_id], projected["month"].loc[box_id]
-            matchup = projected["matchup"].loc[box_id]
+            week, month = projected["week"][box_id], projected["month"][box_id]
+            matchup = projected["matchup"][box_id]
             team_days = busy.get(week["team"], set())
             first_day = None
             marked = (availability or {}).get(player_id)
@@ -256,7 +278,6 @@ class Projector:
                     for name, row in (("week", week), ("month", month), ("matchup", matchup))
                 )
                 team_days = {day for day in team_days if day >= first_day}
-            healthy = pd.DataFrame([{s: week[f"{s}_pg"] * GAMES_PER_WEEK for s in data.STATS}])
             players[player_id] = {
                 "nba_team": week["team"],
                 "reported": reported,
@@ -278,12 +299,12 @@ class Projector:
                     "games": int(month["games"]),
                     "chance": float(month["chance"]),
                     # Weekly average over four weeks, so both horizons read as one week.
-                    "stats": as_stats(month[list(data.STATS)] / 4),
+                    "stats": as_stats({s: month[s] / 4 for s in data.STATS}),
                 },
-                "season": weekly_lines(projected["season"].loc[box_id], calendar, first_day, today)
+                "season": weekly_lines(projected["season"][box_id], calendar, first_day, today)
                 if snapshot.league
                 else None,
-                "healthy_value": float(categories_won(healthy).iloc[0].sum()),
+                "healthy_value": float(week["healthy"]),
             }
         return {"status": "ready", "reason": None, **about, "players": players}
 

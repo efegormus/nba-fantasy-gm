@@ -4,7 +4,7 @@
 
 *Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
 
-![The league view: playoffs drawn on the board, the final table and this week's matchups](docs/league.png)
+![The playoffs page: the bracket up to the champion](docs/league.png)
 
 A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API or browser extension is required, and Yahoo is optional.** You say who owns whom, or Yahoo does; the projections come from real NBA box scores.
 
@@ -19,7 +19,10 @@ The **board** is the website for everyday use: add this week's players or connec
 - Correct aggregate FG% / FT%, turnover direction and missing-stat handling.
 - **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
 - **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
-- **League:** where every team stands in all nine categories, how the table should end, and the playoffs up to the champion, from 10,000 simulated seasons. Needs the whole league, which comes with Yahoo.
+- **Coach's trades:** for your weakest categories in the league, whom to offer, to which team and for whom, with the reason they may agree and a message to copy.
+- **Eight pages, one job each:** Matchup, Pickups, Trades and My team for this week; Standings, Playoffs and Categories for the season; Setup and help.
+- **Season:** where every team stands in all nine categories, how the table should end, and the playoffs up to the champion, from 10,000 simulated seasons. Needs the whole league, which comes with Yahoo.
+- **Coach:** finds the categories that are still close against this week's opponent and names one move for each: whom to drop, whom to add, and how your chance changes. Plain rules on top of the projections, no language model.
 - **Waiver scout:** says whom to drop and whom to add to beat this week's opponent. It counts what both rosters produced since Monday and the games left until Sunday, so it ignores categories that are already decided. Injured players who are better when healthy, and players better than anyone in free agency, are not offered as drops.
 - **Trade analyzer:** ranks one-for-one swaps by what they add for you. Swaps that help both teams come first, then ones that are about even for the partner. In this format, few swaps help both.
 - **News monitor:** turns fresh, explicitly typed, user-verified reports into source-linked lineup/role checks or waiver monitoring. Conflicting, stale or unverified latest reports withhold follow-ups. It does not fetch live news or infer recovery dates.
@@ -39,9 +42,9 @@ You need [Python 3.12 or newer](https://www.python.org/downloads/). Download thi
 
 The first start installs everything in the project's own folder and takes a minute or two. Every start gets the latest NBA games if they are more than six hours old, and opens the board in your browser. Keep the window open while you use it.
 
-1. Press **Players** and type your team and your opponent's. Initials work too: "sga".
-2. Look at **Pickups**: whom to add, whom to drop, and what it changes.
-3. Know that somebody is hurt? Mark him under **Who plays when**.
+1. Press **Add players** and type your team and your opponent's. Initials work too: "sga".
+2. Read the coach under **Matchup**, then look at **Pickups**: whom to add, whom to drop, and what it changes.
+3. Know that somebody is hurt? Mark him under **My team**.
 
 To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app. From then on there is nothing to type.
 
@@ -85,7 +88,7 @@ Without a token, http://127.0.0.1:8000 shows a sample league.
 
 Under **Who plays when** you can mark any player, yours or the opponent's, as out, out until a date, or playing. That replaces the model's guess until you change it.
 
-Press **Players** to type your team and your opponent's, a few letters each. Or [connect Yahoo](docs/YAHOO.md) to read your whole league, private ones included, once Yahoo has approved your app. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
+Under **Setup and help**, press **Add players** to type your team and your opponent's, a few letters each. Or [connect Yahoo](docs/YAHOO.md) to read your whole league, private ones included, once Yahoo has approved your app. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
 
 ```sh
 python -m streamlit run dashboard/main.py --server.address 127.0.0.1

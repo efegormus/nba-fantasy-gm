@@ -80,33 +80,41 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
     month_others = np.array([total for team, total in month.items() if team != me])
     if not len(against) or not len(month_others):
         return {"status": "blocked", "reason": "No opposing roster."}
-    waivers, pickups, trades = tools.waiver_scout(), [], []
-    for c in waivers["candidates"]:
+    waivers = tools.waiver_scout()
+
+    def pickup(c):
         after = mine - tools.line(people[c["drop"]], horizon)
         after = after + tools.line(people[c["add"]], horizon)
-        pickups.append(
-            {
-                "joins": card(c["add"]),
-                "leaves": c["drop"],
-                "gain": c["category_gain"],
-                "after": side(after, against, days_left),
-            }
-        )
-    for c in tools.trade_analyzer()["candidates"]:
+        return {
+            "joins": card(c["add"]),
+            "leaves": c["drop"],
+            "gain": c["category_gain"],
+            "after": side(after, against, days_left),
+        }
+
+    pickups = [pickup(c) for c in waivers["candidates"]]
+    advice = [{"category": c["category"], **pickup(c)} for c in waivers.get("advice", [])]
+
+    def trade(c):
         partner = c["partner_team_id"]
         rest = np.array([total for team, total in month.items() if team not in (me, partner)])
-        trades.append(
-            {
-                "joins": card(c["request"]),
-                "leaves": c["offer"],
-                "partner": teams[partner],
-                "gain": c["your_category_gain"],
-                "partner_gain": c["partner_category_gain"],
-                # A partner changes too, so both sides of a trade are measured without him.
-                "before": side(month[me], rest),
-                "after": side(swapped(c["offer"], c["request"]), rest),
-            }
-        )
+        return {
+            "joins": card(c["request"]),
+            "leaves": c["offer"],
+            "partner": teams[partner],
+            "gain": c["your_category_gain"],
+            "partner_gain": c["partner_category_gain"],
+            "partner_changes": c["partner_win_chance_changes"],
+            # A partner changes too, so both sides of a trade are measured without him.
+            "before": side(month[me], rest),
+            "after": side(swapped(c["offer"], c["request"]), rest),
+        }
+
+    traded = tools.trade_analyzer()
+    trades = [trade(c) for c in traded["candidates"]]
+    extra = ("category", "place", "partner_category", "partner_place")
+    trade_advice = [{**{k: c[k] for k in extra}, **trade(c)} for c in traded.get("advice", [])]
+    marks = tools.status["setup"].get("availability", {})
     start = date.fromisoformat(tools.projections["starts"])
     return {
         "status": "ready",
@@ -116,6 +124,11 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
             {"id": i, "name": people[i].name}
             for i in tools.status["setup"].get("taken", [])
             if i in people
+        ],
+        "marked_free": [
+            {"id": i, "name": people[i].name}
+            for i in marks
+            if i in people and people[i].team_id is None
         ],
         "team": teams[me],
         "complete": tools.snapshot.complete,
@@ -134,6 +147,8 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
         "opponent_roster": [card(p.id) for p in rosters.get(tools.opponent_id, [])],
         "week": side(mine, against, days_left),
         "month": side(month[me], month_others),
+        "advice": advice,
         "pickups": pickups,
         "trades": trades,
+        "trade_advice": trade_advice,
     }
