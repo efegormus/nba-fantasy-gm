@@ -106,8 +106,8 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 #roster .g { width: 62px; text-align: right; }
 #roster small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
 #whose button { font-size: 18px; } #tip { font-size: 14px; color: var(--soft); margin: 2px 0 4px; }
-.mark { display: flex; flex-wrap: wrap; gap: 4px; }
-.mark select, .mark input { font: 500 14px/1 Print, Arial, sans-serif; color: var(--soft); background: none; border: 0; border-bottom: 1.5px dotted #a9b8c0; border-radius: 0; min-height: 30px; padding: 0; max-width: 150px; }
+.mark { display: flex; flex-wrap: wrap; gap: 4px 10px; } #roster td:first-child { padding-block: 6px; }
+.mark select, .mark input { font: 500 14px/1 Print, Arial, sans-serif; color: var(--soft); background: none; border: 0; border-bottom: 1.5px dotted #a9b8c0; border-radius: 0; min-height: 30px; padding: 0; max-width: 150px; margin-left: -3px; }
 .mark .set { color: var(--red); font-weight: 650; } .mark .on { color: var(--green); }
 #roster .later { opacity: .38; }
 #roster svg { display: block; width: 22px; margin: auto; fill: none; stroke: var(--blue); stroke-width: 3.2; stroke-linecap: round; }

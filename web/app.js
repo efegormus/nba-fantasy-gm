@@ -241,7 +241,7 @@ function marker(p) {
   const choice = (value, text) => `<option value="${value}"${value === now ? " selected" : ""}>${text}</option>`;
   const look = now === "playing" ? "on" : now ? "set" : "";
   return `<span class="mark" data-id="${esc(p.id)}"><select class="${look}" aria-label="Is ${esc(p.name)} playing?">${
-    choice("", "Model decides")}${choice("out", "Out")}${choice("until", "Out until")}${choice("playing", "Playing")}</select>${
+    choice("", "Auto")}${choice("out", "Out")}${choice("until", "Out until")}${choice("playing", "Playing")}</select>${
     now === "until" ? `<input class="set" type="date" value="${p.marked.back}" aria-label="${esc(p.name)} is back on">` : ""}</span>`;
 }
 
