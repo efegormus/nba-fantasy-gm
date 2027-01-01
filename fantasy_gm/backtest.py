@@ -1,0 +1,202 @@
+"""Would these projections have helped? Replay whole seasons week by week.
+
+Settings are chosen on 2025-26 and scored on 2026-27, which played no part in choosing them.
+"""
+import itertools
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .categories import AVERAGE, CATEGORIES, POOL, ROSTER, SPREAD, TEAMS, categories_won, contributions
+from .data import STATS, load
+from .project import COLUMNS, Params, project
+from .trade import GAP_SLOPE, TRADE_DAYS
+
+RESULTS = Path(__file__).parent.parent / "results" / "backtest.json"
+TUNE, TEST = 2026, 2027
+LEAGUES = 50  # random leagues drawn per week
+REAL = [f"{s}_real" for s in STATS]
+
+
+def replay(games, schedule, season, params, days=7):
+    """Projected and real stats of the rostered players, for every Monday with two weeks of games behind it."""
+    dates = games.loc[games["season"] == season, "date"]
+    weeks = []
+    for monday in pd.date_range(dates.min() + pd.Timedelta(days=14), dates.max(), freq="W-MON"):
+        end = monday + pd.Timedelta(days=days)
+        if end > dates.max() + pd.Timedelta(days=1):
+            break
+        table = project(games, schedule, monday, days, params)
+        # Who counts as rostered depends on season averages only, so every setting faces the same players.
+        best = categories_won(plain(table, "_avg")).sum(axis=1).nlargest(POOL).index
+        table = table.loc[best]
+        real = games[(games["date"] >= monday) & (games["date"] < end)].groupby("player_id")
+        table = table.join(real[COLUMNS].sum().add_suffix("_real")).join(real.size().rename("real_games"))
+        weeks.append(table.fillna({c: 0 for c in [*REAL, "real_games"]}).assign(week=monday))
+    return pd.concat(weeks)
+
+
+def plain(rows, suffix):
+    """The stats stored under this suffix, with their plain names."""
+    return rows[[f"{s}{suffix}" for s in STATS]].set_axis(COLUMNS, axis=1)
+
+
+def per_game_error(rows):
+    """Mean miss per game, in categories, over periods in which the player played."""
+    rows = rows[rows["real_games"] > 0]
+    real = plain(rows, "_real").div(rows["real_games"], axis=0)
+    return (categories_won(plain(rows, "_pg")) - categories_won(real)).abs().sum(axis=1).mean()
+
+
+def total_error(rows):
+    return (categories_won(rows) - categories_won(plain(rows, "_real"))).abs().sum(axis=1).mean()
+
+
+def tune(games, schedule):
+    """Settings for the coming week and for the coming month.
+
+    Stats per game are settled first, because they do not depend on the window.
+    """
+    def best(error, options, days=7):
+        return min(options, key=lambda p: error(replay(games, schedule, TUNE, p, days)))
+    first = best(per_game_error, [Params(h, k, 10, 1) for h, k in itertools.product([5, 10, 20, 40, 1000], [1, 2, 5, 10, 20])])
+    options = [Params(first.half_life, first.prior_games, w, s) for w, s in itertools.product([1, 2, 3, 5, 10, 20], [0, 1, 3, 10])]
+    return best(total_error, options), best(total_error, options, TRADE_DAYS)
+
+
+def random_teams(count, rng):
+    """Team number of every rostered player, in every league."""
+    spots = np.repeat(np.arange(TEAMS), ROSTER)[:count]
+    return np.array([rng.permutation(spots) for _ in range(LEAGUES)])
+
+
+def team_lines(stats, teams):
+    """Nine numbers per team, shaped leagues x teams x categories. More is better, so TO is negative."""
+    member = teams[:, None, :] == np.arange(TEAMS)[None, :, None]
+    total = member @ stats[COLUMNS].to_numpy(dtype=float)
+    flat = pd.DataFrame(total.reshape(-1, len(COLUMNS)), columns=COLUMNS)
+    lines = contributions(flat)
+    lines["FG%"] = flat["fgm"] / flat["fga"].where(flat["fga"] > 0)
+    lines["FT%"] = flat["ftm"] / flat["fta"].where(flat["fta"] > 0)
+    return lines[CATEGORIES].to_numpy().reshape(LEAGUES, TEAMS, len(CATEGORIES))
+
+
+def measure_league(rows, seed=0):
+    """Average percentages, and how far apart two random teams end up in a week."""
+    real = plain(rows, "_real")
+    average = {"FG%": real["fgm"].sum() / real["fga"].sum(), "FT%": real["ftm"].sum() / real["fta"].sum()}
+    rng = np.random.default_rng(seed)
+    i, j = np.triu_indices(TEAMS, 1)
+    gaps = []
+    for _, week in rows.groupby("week"):
+        teams = random_teams(len(week), rng)
+        added = contributions(plain(week, "_real"), average)[CATEGORIES].to_numpy(dtype=float)
+        sums = (teams[:, None, :] == np.arange(TEAMS)[None, :, None]) @ added
+        gaps.append((sums[:, i] - sums[:, j]).reshape(-1, len(CATEGORIES)))
+    spread = np.sqrt((np.concatenate(gaps) ** 2).mean(axis=0))
+    return average, dict(zip(CATEGORIES, spread.tolist(), strict=True))
+
+
+def matchups(rows, versions, seed=0):
+    """Share of categories called right between random teams, per version, week and category."""
+    rng = np.random.default_rng(seed)
+    i, j = np.triu_indices(TEAMS, 1)
+    right = {name: [] for name in versions}
+    for week, real in rows.groupby("week"):
+        teams = random_teams(len(real), rng)
+        truth = team_lines(plain(real, "_real"), teams)
+        truth = np.sign(truth[:, i] - truth[:, j])
+        for name, stats in versions.items():
+            guess = team_lines(stats[rows["week"] == week], teams)
+            hit = np.where(truth == 0, np.nan, np.sign(guess[:, i] - guess[:, j]) == truth)
+            right[name].append(np.nanmean(hit, axis=(0, 1)))
+    return {name: np.array(weeks) for name, weeks in right.items()}
+
+
+def versions_of(rows):
+    """What a manager gets from the season averages on Yahoo's player page, and from this project."""
+    average = plain(rows, "_avg").mul(rows["games"], axis=0)
+    return {
+        "season average": average,
+        "season average x chance to play": average.mul(rows["chance"], axis=0),
+        "projection": rows[COLUMNS],
+    }
+
+
+def week_bootstrap(gain, rounds=5000, seed=0):
+    """95% interval for a mean over weeks, resampling whole weeks."""
+    picks = np.random.default_rng(seed).integers(0, len(gain), (rounds, len(gain)))
+    return [round(float(v), 4) for v in np.percentile(gain[picks].mean(axis=1), [2.5, 97.5])]
+
+
+def pairs(rows):
+    """Every pair of rostered players in a period: the projected gap, and whether it had the right sign."""
+    guess, real = categories_won(rows).sum(axis=1), categories_won(plain(rows, "_real")).sum(axis=1)
+    gaps, right = [], []
+    for week in rows["week"].unique():
+        here = (rows["week"] == week).to_numpy()
+        g, r = guess.to_numpy()[here], real.to_numpy()[here]
+        i, j = np.triu_indices(len(g), 1)
+        gap, truth = g[i] - g[j], r[i] - r[j]
+        keep = (gap != 0) & (truth != 0)
+        gaps.append(np.abs(gap[keep]))
+        right.append((gap * truth)[keep] > 0)
+    return np.concatenate(gaps) * 7 / TRADE_DAYS, np.concatenate(right)
+
+
+def fit_slope(gap, right):
+    """Logistic curve through 50% at a gap of zero, fitted with Newton's method."""
+    slope = 0.0
+    for _ in range(50):
+        p = 1 / (1 + np.exp(-slope * gap))
+        step = np.sum(gap * (right - p)) / np.sum(gap**2 * p * (1 - p))
+        slope += step
+        if abs(step) < 1e-9:
+            break
+    return float(slope)
+
+
+def calibration(gap, right, slope):
+    said = 1 / (1 + np.exp(-slope * gap))
+    table = []
+    for low in (0.5, 0.6, 0.7, 0.8, 0.9):
+        inside = (said >= low) & (said < low + 0.1)
+        if inside.any():
+            means = {"said": said[inside].mean(), "right": right[inside].mean()}
+            table.append({name: round(float(v), 3) for name, v in means.items()} | {"pairs": int(inside.sum())})
+    return table
+
+
+def run():
+    games, schedule = load((TUNE - 1, TUNE, TEST))
+    week, month = tune(games, schedule)
+    average, spread = measure_league(replay(games, schedule, TUNE, week))
+    slope = fit_slope(*pairs(replay(games, schedule, TUNE, month, TRADE_DAYS)))
+
+    rows = replay(games, schedule, TEST, week)
+    right = matchups(rows, versions_of(rows))
+    gap, sign = pairs(replay(games, schedule, TEST, month, TRADE_DAYS))
+    by_week = {name: table.mean(axis=1) for name, table in right.items()}
+    mine = by_week["projection"]
+    result = {
+        "chosen_on_2025_26": {
+            "week": asdict(week), "month": asdict(month), "gap_slope": round(slope, 3),
+            "average": {k: round(v, 4) for k, v in average.items()}, "spread": {k: round(v, 2) for k, v in spread.items()},
+        },
+        "in_the_code": {"average": AVERAGE, "spread": SPREAD, "gap_slope": GAP_SLOPE},
+        "test_weeks": int(rows["week"].nunique()),
+        "test_until": str(games["date"].max().date()),
+        "categories_called_right": {name: round(float(v.mean()), 4) for name, v in by_week.items()},
+        "gain_95_interval": {name: week_bootstrap(mine - v) for name, v in by_week.items() if name != "projection"},
+        "by_category": {
+            name: dict(zip(CATEGORIES, table.mean(axis=0).round(3).tolist(), strict=True)) for name, table in right.items()
+        },
+        "four_week_pairs_right": round(float(sign.mean()), 3),
+        "calibration": calibration(gap, sign, slope),
+    }
+    RESULTS.parent.mkdir(exist_ok=True)
+    RESULTS.write_text(json.dumps(result, indent=2) + "\n")
+    return result
