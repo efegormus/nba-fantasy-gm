@@ -89,6 +89,7 @@ class Player(StrictModel):
     name: str = Field(min_length=1, max_length=200)
     yahoo_id: str | None = None
     nba_id: str | None = None
+    espn_id: int | None = Field(default=None, gt=0)
     positions: list[Literal["PG", "SG", "SF", "PF", "C", "G", "F", "UTIL"]] = Field(
         default_factory=list
     )
@@ -166,7 +167,7 @@ class Snapshot(StrictModel):
         teams = {t.id for t in self.teams}
         if any(p.team_id is not None and p.team_id not in teams for p in self.players):
             raise ValueError("Player references an unknown team")
-        for key in ("yahoo_id", "nba_id"):
+        for key in ("yahoo_id", "nba_id", "espn_id"):
             ids = [getattr(p, key) for p in self.players if getattr(p, key)]
             if len(ids) != len(set(ids)):
                 raise ValueError(f"Duplicate {key}")

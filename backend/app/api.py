@@ -8,6 +8,7 @@ from .analytics import category_totals
 from .agent import GMTools, run_workflow
 from .config import Settings, get_settings
 from .demo import demo_snapshot
+from .projections import Projector, public
 from .providers import parse_import
 from .schemas import LeagueSetup, Mode, Snapshot
 from .service import LeagueService
@@ -28,13 +29,16 @@ class ImportRequest(BaseModel):
     metadata: dict | None = None
 
 
-def create_app(settings: Settings | None = None, sessions=None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, sessions=None, projector: Projector | None = None
+) -> FastAPI:
     settings = settings or get_settings()
     if sessions is None:
         Path("data").mkdir(exist_ok=True)
         _, sessions = database(settings.database_url)
     service = LeagueService(sessions, settings)
     history = RunHistory(sessions)
+    projector = projector or Projector()
 
     @asynccontextmanager
     async def lifespan(app):
@@ -114,11 +118,32 @@ def create_app(settings: Settings | None = None, sessions=None) -> FastAPI:
         status = service.status(mode, record=record)
         snapshot = Snapshot.model_validate(record.data) if record else None
         report = run_workflow(
-            GMTools(status, snapshot), settings, payload.question, payload.use_local_ai
+            GMTools(status, snapshot, projector.for_snapshot(snapshot)),
+            settings,
+            payload.question,
+            payload.use_local_ai,
         )
         scope = "demo" if mode == "demo" else "real:" + status["league_id"]
         saved = history.save(scope, record, status, payload.question, report)
         return {**report, "run_id": saved.id, "snapshot_id": saved.snapshot_id}
+
+    @app.get("/api/v1/projections", dependencies=[Depends(authorized)])
+    def projections(mode: Mode = "real"):
+        setup, record = service.setup(mode), service.latest(mode)
+        snapshot = Snapshot.model_validate(record.data) if record else None
+        result = projector.for_snapshot(snapshot)
+        roster = []
+        if result["status"] == "ready" and setup.managed_team_id:
+            tools = GMTools(service.status(mode, record=record), snapshot, result)
+            roster = tools.projected_roster()
+        return {**public(result), "roster": roster}
+
+    @app.post("/api/v1/projections/refresh", dependencies=[Depends(authorized)])
+    def refresh_projections():
+        try:
+            return projector.refresh()
+        except OSError as exc:
+            raise HTTPException(502, f"NBA data could not be downloaded: {exc}") from exc
 
     @app.get("/api/v1/agent/runs", dependencies=[Depends(authorized)])
     def agent_runs(mode: Mode = "real", limit: int = Query(default=20, ge=1, le=100)):

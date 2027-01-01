@@ -1,0 +1,168 @@
+"""Connect imported rosters to projections from real NBA box scores.
+
+Imports say who owns whom. This adds what each player is expected to produce. It never
+changes an import, and a player who cannot be identified for certain stays unmatched.
+"""
+
+import threading
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+from fantasy_gm import data
+from fantasy_gm.categories import categories_won
+from fantasy_gm.project import project
+from fantasy_gm.trade import simplify
+
+from .schemas import Snapshot, Stats
+
+HORIZONS = {"week": 7, "month": 28}
+GAMES_PER_WEEK = 3.5
+MIN_MATCHED = 0.75  # below this share of rostered players, team totals mean little
+STALE_DAYS = 3
+SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
+# Names of the box score columns in an imported Stats object.
+NAMES = {"3ptm": "threes", "st": "stl", "to": "turnovers"}
+
+
+def without_suffix(name):
+    words = name.split()
+    return " ".join(words[:-1]) if len(words) > 2 and words[-1] in SUFFIXES else name
+
+
+def link_players(players, table):
+    """Map imported player IDs to box score IDs.
+
+    An espn_id settles it. Otherwise the full name has to fit exactly one player on each side.
+    """
+    exact, loose = {}, {}
+    for box_id, name in table["player"].items():
+        full = simplify(name)
+        exact.setdefault(full, []).append(box_id)
+        loose.setdefault(without_suffix(full), []).append(box_id)
+    linked, unmatched = {}, {}
+    for player in players:
+        if player.espn_id is not None:
+            if player.espn_id in table.index:
+                linked[player.id] = player.espn_id
+            else:
+                unmatched[player.id] = "No game this season under this espn_id."
+            continue
+        name = simplify(player.name)
+        hits = exact.get(name) or loose.get(without_suffix(name), [])
+        if len(hits) == 1:
+            linked[player.id] = hits[0]
+        else:
+            unmatched[player.id] = (
+                "Several NBA players fit this name. Add an espn_id."
+                if hits
+                else "No game this season under this name."
+            )
+    claims = {}
+    for player_id, box_id in linked.items():
+        claims.setdefault(box_id, []).append(player_id)
+    for owners in claims.values():
+        if len(owners) > 1:
+            for player_id in owners:
+                del linked[player_id]
+                unmatched[player_id] = "Another imported player fits the same NBA player."
+    return linked, unmatched
+
+
+def as_stats(row):
+    # Projections are weighted sums of valid lines, so rounding is all that could fail validation.
+    return Stats.model_construct(**{NAMES.get(s, s): float(row[s]) for s in data.STATS})
+
+
+class Projector:
+    """Keeps the box scores in memory and rereads them only after a download."""
+
+    def __init__(self, load=data.load, ready=data.downloaded, download=data.load):
+        self._load, self._ready, self._download = load, ready, download
+        self._tables = None
+        self._lock = threading.Lock()
+
+    def refresh(self):
+        with self._lock:
+            self._tables = self._download(refresh=True)
+            return {"data_through": str(self._tables[0]["date"].max().date())}
+
+    def tables(self):
+        with self._lock:
+            if self._tables is None and self._ready():
+                self._tables = self._load()
+            return self._tables
+
+    def for_snapshot(self, snapshot: Snapshot | None, now: datetime | None = None) -> dict:
+        def unavailable(reason, **more):
+            return {"status": "unavailable", "reason": reason, **more}
+
+        if snapshot is None:
+            return unavailable("Import the current league snapshot first.")
+        if snapshot.mode != "real":
+            return unavailable("Fictional players have no NBA games.")
+        tables = self.tables()
+        if tables is None:
+            return unavailable("NBA box scores are not downloaded yet. Use Update NBA data.")
+        games, schedule = tables
+        # The NBA day ends in the evening in New York, whatever the local date is.
+        today = (now or datetime.now(ZoneInfo("UTC"))).astimezone(ZoneInfo("America/New_York"))
+        today = pd.Timestamp(today.date())
+        through = games["date"].max()
+        try:
+            projected = {
+                name: project(games, schedule, today, days) for name, days in HORIZONS.items()
+            }
+        except ValueError as exc:
+            return unavailable(f"No projection is possible: {exc}.")
+        linked, unmatched = link_players(snapshot.players, projected["week"])
+        rostered = [p for p in snapshot.players if p.team_id]
+        found = sum(p.id in linked for p in rostered)
+        names = {p.id: p.name for p in snapshot.players}
+        missing = [
+            {
+                "id": p.id,
+                "name": names[p.id],
+                "rostered": bool(p.team_id),
+                "reason": unmatched[p.id],
+            }
+            for p in snapshot.players
+            if p.id in unmatched
+        ]
+        about = {
+            "data_through": str(through.date()),
+            "stale": bool((today - through).days > STALE_DAYS),
+            "matched_rostered": found,
+            "rostered": len(rostered),
+            "unmatched": missing,
+        }
+        if not rostered or found < MIN_MATCHED * len(rostered):
+            return unavailable(
+                "Too few rostered players could be matched to NBA players by name.", **about
+            )
+        players = {}
+        for player_id, box_id in linked.items():
+            week, month = projected["week"].loc[box_id], projected["month"].loc[box_id]
+            healthy = pd.DataFrame([{s: week[f"{s}_pg"] * GAMES_PER_WEEK for s in data.STATS}])
+            players[player_id] = {
+                "nba_team": week["team"],
+                "last_played": str(week["last_played"].date()),
+                "week": {
+                    "games": int(week["games"]),
+                    "chance": float(week["chance"]),
+                    "stats": as_stats(week),
+                },
+                "month": {
+                    "games": int(month["games"]),
+                    "chance": float(month["chance"]),
+                    # Weekly average over four weeks, so both horizons read as one week.
+                    "stats": as_stats(month[list(data.STATS)] / 4),
+                },
+                "healthy_value": float(categories_won(healthy).iloc[0].sum()),
+            }
+        return {"status": "ready", "reason": None, **about, "players": players}
+
+
+def public(projections: dict) -> dict:
+    """Everything except the per-player numbers, for reports and the league overview."""
+    return {key: value for key, value in projections.items() if key != "players"}

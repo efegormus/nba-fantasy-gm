@@ -42,6 +42,42 @@ def api(method, path, payload=None):
     return None
 
 
+def points(changes):
+    """Changes in win chances as percentage points."""
+    return {name: f"{change * 100:+.0f}" for name, change in changes.items()}
+
+
+def describe(name, outlook):
+    if outlook.get("note"):
+        return f"{name}: {outlook['note']}"
+    return f"{name}: {outlook['games']} games, {outlook['chance_to_play']:.0%} chance to play each"
+
+
+def render_projected(key, candidate, widget_key):
+    outlook = candidate["outlook"]
+    if key == "waiver_scout":
+        st.text(f"Add {candidate['add_name']} · Drop {candidate['drop_name']}")
+        st.write(f"About {candidate['category_gain']:+.2f} categories over the next 7 days.")
+        st.caption(describe(candidate["add_name"], outlook["add"]))
+        st.caption(describe(candidate["drop_name"], outlook["drop"]))
+        rows = [points(candidate["win_chance_changes"])]
+    else:
+        st.text(f"Offer {candidate['offer_name']} · Request {candidate['request_name']}")
+        st.write(
+            f"You {candidate['your_category_gain']:+.2f}, partner "
+            f"{candidate['partner_category_gain']:+.2f} categories per week: {candidate['fairness']}."
+        )
+        st.caption(f"Partner team: {candidate['partner_team_id']}")
+        st.caption(describe(candidate["offer_name"], outlook["offer"]))
+        st.caption(describe(candidate["request_name"], outlook["request"]))
+        rows = [
+            {"Team": "Yours", **points(candidate["your_win_chance_changes"])},
+            {"Team": "Partner", **points(candidate["partner_win_chance_changes"])},
+        ]
+    st.caption("Change in the chance of winning each category, in percentage points")
+    st.dataframe(rows, hide_index=True, key=widget_key)
+
+
 def render_report(report, prefix="current"):
     st.caption(
         f"Engine: {report['engine']} · Data effective: {report['data_effective_at'] or 'Unavailable'}"
@@ -86,6 +122,21 @@ def render_report(report, prefix="current"):
         st.markdown(f"#### {title}")
         if observation.get("reason"):
             st.write(observation["reason"])
+        if observation.get("win_chances"):
+            st.write(
+                f"Your roster is expected to win {observation['expected_categories']:.1f} of 9 "
+                "categories against an average opponent over the next 7 days."
+            )
+            st.dataframe(
+                [{name: f"{chance:.0%}" for name, chance in observation["win_chances"].items()}],
+                hide_index=True,
+                key=f"{prefix}:chances",
+            )
+        if observation.get("held_injured"):
+            st.caption(
+                "Not suggested as drops, because they are likely out now but better when they play: "
+                + ", ".join(observation["held_injured"])
+            )
         if observation.get("risk"):
             st.caption(observation["risk"])
         for index, candidate in enumerate(observation.get("candidates", []), 1):
@@ -94,7 +145,9 @@ def render_report(report, prefix="current"):
                     st.caption(
                         f"{check_name.replace('_', ' ').title()}: {check['status']} — {check['reason']}"
                     )
-                if key == "waiver_scout":
+                if observation.get("basis") == "projection":
+                    render_projected(key, candidate, f"{prefix}:projected:{key}:{index}")
+                elif key == "waiver_scout":
                     st.text(f"Add {candidate['add_name']} · Drop {candidate['drop_name']}")
                     st.caption(f"Availability at import: {candidate['availability_at_import']}")
                     st.dataframe(
@@ -210,6 +263,25 @@ if page == "GM Workspace":
     st.stop()
 
 if page == "My Team":
+    st.subheader("Next 7 days")
+    if mode == "real" and st.button("Update NBA data"):
+        with st.spinner("Downloading box scores…"):
+            if updated := api("POST", "/projections/refresh"):
+                st.success(f"Box scores up to {updated['data_through']}")
+    if projections := api("GET", "/projections"):
+        if projections["status"] == "ready":
+            st.caption(f"Projected from box scores up to {projections['data_through']}")
+            if projections["stale"]:
+                st.warning("The latest game is more than three days old. Update NBA data.")
+            if projections["roster"]:
+                st.dataframe(projections["roster"], hide_index=True)
+            else:
+                st.write("Select your team in League Setup to see its players.")
+        else:
+            st.write(projections["reason"])
+        if missing := [p for p in projections.get("unmatched", []) if p["rostered"]]:
+            with st.expander(f"{len(missing)} rostered players without a projection"):
+                st.dataframe(missing, hide_index=True)
     st.subheader("Imported category totals")
     st.info(
         "Totals use the statistical horizon supplied in your import. They are not live projections."
