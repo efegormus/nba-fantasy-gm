@@ -73,6 +73,7 @@ select { font: 600 18px/1 Marker, cursive; color: var(--blue); background: #f2f6
 #list b { font-weight: 650; line-height: 1.2; }
 #list small { font-size: 14px; color: var(--soft); grid-column: 1; line-height: 1.25; }
 #list i { font: 600 23px/1 Marker, cursive; color: var(--green); grid-area: 1 / 2 / 3 / 3; }
+#list .odds-change { font-size: 20px; text-align: right; white-space: nowrap; } #list .odds-change span { font: 400 14px Print, Arial, sans-serif; color: var(--soft); }
 #list [aria-pressed=true] { background: #ffe9a8; border-radius: 5px 9px 6px 10px; }
 @media (hover: hover) { #list button:not([aria-pressed=true]):hover { background: #f2f6f8; } }
 #unit { font-size: 14px; color: var(--soft); padding: 2px 10px 6px 0; line-height: 1.35; }
@@ -174,6 +175,7 @@ dialog::backdrop { background: #22313a99; }
 #league-view .tables { display: grid; grid-template-rows: auto; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
 #standings :is(th, td):nth-child(n + 2) { text-align: right; padding-left: 10px; white-space: nowrap; } #standings td { font-variant-numeric: tabular-nums; }
 #standings td:first-child i { font: 600 18px/1 Marker, cursive; color: var(--soft); display: inline-block; width: 30px; }
+#standings td:first-child { padding-left: 30px; text-indent: -30px; } #standings td:first-child i { text-indent: 0; }
 #standings .cut td { border-bottom: 3px dashed var(--red); }
 #league-view tr.ours td { background: #eaf1fd; } #league-view tr.ours td:first-child { box-shadow: -8px 0 0 #eaf1fd; }
 #matchups { list-style: none; } #matchups li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1.5px solid var(--line); padding: 10px 0; line-height: 1.2; }
@@ -191,7 +193,7 @@ dialog::backdrop { background: #22313a99; }
   #notice { padding: 8px 12px; }
   .court { padding: 16px 12px 0; }
   .plays { padding: 6px 12px 0; }
-  #list { display: grid; grid-auto-flow: column; grid-auto-columns: 232px; overflow-x: auto; scroll-snap-type: x mandatory; border-block: 1.5px solid var(--line); }
+  #list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(262px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; border-block: 1.5px solid var(--line); }
   #list li { scroll-snap-align: start; border-right: 1.5px solid var(--line); }
   #list button { border: 0; height: 100%; align-content: center; }
   .coach { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: end; margin: 0; }

@@ -20,13 +20,17 @@ const FULL = {
 };
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
-let data, tab = "pickups", picked = null, token = "", whose = "ours";
+const TABS = ["advice", "pickups", "trades"];
+let data, tab = "advice", picked = null, token = "", whose = "ours";
 
 function surname(name) {
   const words = name.split(" ");
   const keep = /^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(words.at(-1)) ? 2 : 1;
   return words.length > keep ? words.slice(words.length > 2 && keep === 1 ? 1 : -keep).join(" ") : name;
 }
+
+// Advice and pickups are about this week, trades about the next four.
+const weekly = () => tab !== "trades";
 
 // Where things stand now: the sides before and after the picked play.
 function sides() {
@@ -80,7 +84,7 @@ function place(g, chance) {
 
 // Deep enough for the weakest category of every play, so the board never jumps between plays.
 function depth(g) {
-  const all = [data.week, data.month, ...[...data.pickups, ...data.trades].flatMap((m) => [m.before, m.after])];
+  const all = [data.week, data.month, ...[...data.advice, ...data.pickups, ...data.trades].flatMap((m) => [m.before, m.after])];
   const lowest = Math.max(...all.filter(Boolean).flatMap((side) => place(g, side.chance).map((s) => s.y)));
   return Math.max(lowest, g.y + g.even) + g.odds + 14;
 }
@@ -157,16 +161,26 @@ function drawCourt(animate) {
 
 /* ---------- words ---------- */
 
+const nameOf = (id) => data.roster.find((p) => p.id === id)?.name ?? "";
+
+// A category that is gone is worth saying too: it frees the move for another one.
+function letGo(side) {
+  const gone = data.opponent ? data.categories.filter((n) => side.chance[n] < 0.03) : [];
+  return gone.length ? ` Forget ${gone.slice(0, 2).map((n) => SPOKEN[n][0]).join(" and ")}, ${gone.length > 1 ? "they are" : `${SPOKEN[gone[0]][1] === "is" ? "it is" : "they are"}`} gone.` : "";
+}
+
 function coachSays() {
   const { was, now } = sides();
   if (!picked) {
     const [a, b] = [...data.categories].sort((x, y) => was.chance[x] - was.chance[y]);
-    if (data.opponent && tab === "pickups") {
-      // Against one opponent, spend the move where the week is still open.
-      const open = data.categories.filter((n) => was.chance[n] > 0.2 && was.chance[n] < 0.8)
-        .sort((x, y) => Math.abs(was.chance[x] - 0.5) - Math.abs(was.chance[y] - 0.5));
+    if (weekly() && data.advice.length) {
+      const tip = data.advice[0], [word, verb] = SPOKEN[tip.category];
+      return `${capital(word)} ${verb} close. Drop ${nameOf(tip.leaves)}, pick up ${tip.joins.name}.${letGo(was)}`;
+    }
+    if (weekly() && data.opponent) {
+      const open = data.categories.filter((n) => was.chance[n] > 0.25 && was.chance[n] < 0.75);
       if (!open.length) return "This week is mostly decided. Think about the next one.";
-      return `${capital(open.slice(0, 2).map((n) => SPOKEN[n][0]).join(" and "))} can still go either way. That's our fight.`;
+      return `${capital(SPOKEN[open[0]][0])} ${SPOKEN[open[0]][1]} close, but nobody free helps. Set your lineup every day.`;
     }
     const worst = was.chance[a];
     if (worst >= 0.5) return "Ahead everywhere. Don't get comfortable.";
@@ -174,7 +188,7 @@ function coachSays() {
   }
   const change = (n) => now.chance[n] - was.chance[n];
   const order = [...data.categories].sort((x, y) => change(y) - change(x));
-  const [best, worst] = [order[0], order.at(-1)];
+  const [best, worst] = [picked.category ?? order[0], order.at(-1)];
   const [word, verb] = SPOKEN[best];
   const taken = was.chance[best] < 0.5 && now.chance[best] >= 0.5;
   const gain = best === "TO" ? "That keeps the ball in our hands."
@@ -182,7 +196,7 @@ function coachSays() {
   const cost = change(worst) <= -0.05
     ? worst === "TO" ? " But take care of the ball." : ` It costs us ${SPOKEN[worst][0]}.`
     : " And it costs us next to nothing.";
-  if (tab === "pickups") return gain + cost;
+  if (weekly()) return gain + cost;
   return gain + cost + (picked.partner_gain >= 0 ? " They gain too, so call them." : " It's about even for them.");
 }
 
@@ -194,7 +208,7 @@ function show(name, v) {
 
 function headline() {
   const { was, now } = sides(), won = total(now).toFixed(1), of = data.categories.length;
-  const week = data.opponent && tab === "pickups" ? ` against ${data.opponent}` : " this week";
+  const week = data.opponent && weekly() ? ` against ${data.opponent}` : " this week";
   $("title").textContent = picked
     ? `${surname(picked.joins.name)} makes it ${won} of ${of}`
     : `You should win ${won} of ${of}${tab === "trades" ? " in a normal week" : week}`;
@@ -212,22 +226,31 @@ const games = (p) => { const n = p.days.filter((on, i) => on && !later(i)).lengt
 
 function list() {
   const names = Object.fromEntries(data.roster.map((p) => [p.id, p.name]));
-  for (const t of ["pickups", "trades"]) $(t).setAttribute("aria-pressed", t === tab);
-  $("list").innerHTML = data[tab].map((m, i) => `<li><button data-i="${i}" aria-pressed="${m === picked}">
-    <b>${esc(m.joins.name)}</b><small>${m.partner ? `give ${esc(surname(names[m.leaves]))} to ${esc(m.partner)}` : `${esc(m.joins.nba_team)}, ${games(m.joins)}<br>drop ${esc(names[m.leaves])}`}</small>
-    <i>+${m.gain.toFixed(2)}</i></button></li>`).join("");
+  for (const t of TABS) $(t).setAttribute("aria-pressed", t === tab);
+  const line = (m) => m.partner ? `give ${esc(surname(names[m.leaves]))} to ${esc(m.partner)}`
+    : `${esc(m.joins.nba_team)}, ${games(m.joins)}<br>drop ${esc(names[m.leaves])}`;
+  const tip = (m) => {
+    const [word, verb] = SPOKEN[m.category], was = data.week.chance[m.category], now = m.after.chance[m.category];
+    return `<b>${capital(word)} ${verb} close</b><small>Drop ${esc(names[m.leaves])}<br>Add ${esc(m.joins.name)}</small>
+      <i class="odds-change">${esc(pct(was))} <span>to</span> ${esc(pct(now))}</i>`;
+  };
+  $("list").innerHTML = data[tab].map((m, i) => `<li><button data-i="${i}" aria-pressed="${m === picked}">${
+    tab === "advice" ? tip(m) : `<b>${esc(m.joins.name)}</b><small>${line(m)}</small><i>+${m.gain.toFixed(2)}</i>`}</button></li>`).join("");
   // Trades need every team, so with two teams there is nothing to show.
   $("trades").hidden = !data.complete;
-  const none = tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
+  const none = tab === "advice" ? "No close category that a free agent would swing. Pickups shows what else helps."
+    : tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
+  const against = data.opponent ? ` against ${data.opponent}` : "";
   $("unit").textContent = !data[tab].length ? none
+    : tab === "advice" ? `Your chance in the closest categories${against}`
     : tab === "pickups" ? (data.opponent ? `Extra categories in this matchup, ${data.days_left === 1 ? "today is the last day" : `${data.days_left} days left`}` : "Extra categories over the next seven days") : "Extra categories a week, over four weeks";
 }
 
 // Without the whole league nobody knows who is free, so the person says it.
 function takenLine() {
-  const ask = picked && tab === "pickups" && !data.sample;
+  const ask = picked && weekly() && !data.sample;
   $("taken").hidden = !ask;
-  $("gone").hidden = tab !== "pickups" || !data.taken?.length;
+  $("gone").hidden = !weekly() || !data.taken?.length;
   $("gone").innerHTML = `Taken: ${(data.taken ?? []).map((p) => `${esc(p.name)} <button type="button" data-id="${esc(p.id)}">undo</button>`).join(" ")}`;
   if (ask) $("taken").innerHTML = `${data.complete ? "" : "Check in Yahoo that he is free. Only players who usually are get suggested. "}<button type="button">${esc(surname(picked.joins.name))} is taken</button>`;
 }
@@ -259,7 +282,7 @@ function notice(html, ...actions) {
 
 function numbers() {
   const { was, now } = sides();
-  $("numbers").tHead.rows[0].cells[2].textContent = data.opponent && tab === "pickups" ? data.opponent : "Others";
+  $("numbers").tHead.rows[0].cells[2].textContent = data.opponent && weekly() ? data.opponent : "Others";
   $("numbers").tBodies[0].innerHTML = data.categories.map((n) => {
     const [a, b] = [show(n, was.you[n]), show(n, now.you[n])], c = now.chance[n];
     return `<tr><td>${esc(n)}<small>${FULL[n] ?? ""}</small></td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
@@ -330,7 +353,7 @@ $("list").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (b) pick(data[tab][b.dataset.i] === picked ? null : data[tab][b.dataset.i]);
 });
-for (const t of ["pickups", "trades"]) $(t).addEventListener("click", () => { tab = t; picked = null; render(); });
+for (const t of TABS) $(t).addEventListener("click", () => { tab = t; picked = null; render(); });
 $("wipe").addEventListener("click", () => { pick(null); $("says").textContent = "Clean board. Go again."; });
 new ResizeObserver(() => { if (Math.round($("court").getBoundingClientRect().width) !== drawn) drawCourt(false); }).observe($("court"));
 
@@ -349,7 +372,7 @@ $("league-coach").after(twin);
 function teamLine(team, game) {
   if (!team) return "";
   const won = team.id === game.winner;
-  const note = game.chance === null ? "straight through" : won ? pct(game.chance) : "";
+  const note = game.chance === null ? "bye" : won ? pct(game.chance) : "";
   return `<p class="${won ? "through" : "beaten"}${team.mine ? " ours" : ""}"><span>${esc(team.name)}</span><small>${esc(note)}</small></p>`;
 }
 
@@ -446,7 +469,7 @@ function blank(title, text, says) {
 function showBoard(loaded) {
   const before = picked && { joins: picked.joins.id, leaves: picked.leaves };
   data = loaded;
-  if (!data.complete) tab = "pickups";
+  if (!data.complete && !weekly()) tab = "advice";
   // The play someone is looking at stays picked if it is still on the list.
   picked = (before && data[tab].find((m) => m.joins.id === before.joins && m.leaves === before.leaves)) || null;
   document.querySelector(".board").classList.remove("empty");

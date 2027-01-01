@@ -6,56 +6,56 @@
  "new_week": false,
  "old": false,
  "taken": [],
- "team": "Team 5",
+ "team": "Night Shift",
  "complete": true,
  "teams": [
   {
    "id": "t1",
-   "name": "Team 1"
+   "name": "Glass Cleaners"
   },
   {
    "id": "t2",
-   "name": "Team 2"
+   "name": "Brick City"
   },
   {
    "id": "t3",
-   "name": "Team 3"
+   "name": "Corner Threes"
   },
   {
    "id": "t4",
-   "name": "Team 4"
+   "name": "Paint Patrol"
   },
   {
    "id": "t6",
-   "name": "Team 6"
+   "name": "Istanbul Rim Runners"
   },
   {
    "id": "t7",
-   "name": "Team 7"
+   "name": "Free Throw Merchants"
   },
   {
    "id": "t8",
-   "name": "Team 8"
+   "name": "Triple Doubters"
   },
   {
    "id": "t9",
-   "name": "Team 9"
+   "name": "Pick and Troll"
   },
   {
    "id": "t10",
-   "name": "Team 10"
+   "name": "Sixth Man Energy"
   },
   {
    "id": "t11",
-   "name": "Team 11"
+   "name": "The Benchwarmers"
   },
   {
    "id": "t12",
-   "name": "Team 12"
+   "name": "Buzzer Beaters"
   }
  ],
  "opponent_id": "t10",
- "opponent": "Team 10",
+ "opponent": "Sixth Man Energy",
  "days_left": 3,
  "categories": [
   "FG%",
@@ -632,6 +632,124 @@
    "TO": 0.3421
   }
  },
+ "advice": [
+  {
+   "category": "BLK",
+   "joins": {
+    "id": "4576060",
+    "name": "Ryan Kalkbrenner",
+    "nba_team": "CHA",
+    "days": [
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592829",
+   "gain": 0.318,
+   "after": {
+    "you": {
+     "FG%": 0.4356,
+     "FT%": 0.7782,
+     "3PM": 76.5987,
+     "PTS": 605.4894,
+     "REB": 183.466,
+     "AST": 170.0817,
+     "STL": 37.6901,
+     "BLK": 23.2659,
+     "TO": 81.0152
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1348,
+     "FT%": 0.0031,
+     "3PM": 0.9146,
+     "PTS": 0.9736,
+     "REB": 0.9712,
+     "AST": 0.9996,
+     "STL": 0.2998,
+     "BLK": 0.7258,
+     "TO": 0.0
+    }
+   }
+  },
+  {
+   "category": "STL",
+   "joins": {
+    "id": "4432165",
+    "name": "Jalen Suggs",
+    "nba_team": "ORL",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.378,
+   "after": {
+    "you": {
+     "FG%": 0.431,
+     "FT%": 0.779,
+     "3PM": 80.0007,
+     "PTS": 620.2513,
+     "REB": 182.4452,
+     "AST": 177.8478,
+     "STL": 40.2219,
+     "BLK": 21.7517,
+     "TO": 85.0264
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.0938,
+     "FT%": 0.0034,
+     "3PM": 0.9596,
+     "PTS": 0.9848,
+     "REB": 0.9681,
+     "AST": 0.9999,
+     "STL": 0.4597,
+     "BLK": 0.6137,
+     "TO": 0.0
+    }
+   }
+  }
+ ],
  "pickups": [
   {
    "joins": {
@@ -940,7 +1058,7 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4277905",
-   "partner": "Team 8",
+   "partner": "Triple Doubters",
    "gain": 0.043,
    "partner_gain": 0.006,
    "before": {
@@ -1034,7 +1152,7 @@
     "last_played": "2026-12-31"
    },
    "leaves": "2991230",
-   "partner": "Team 10",
+   "partner": "Sixth Man Energy",
    "gain": 0.03,
    "partner_gain": 0.005,
    "before": {
@@ -1128,7 +1246,7 @@
     "last_played": "2026-12-30"
    },
    "leaves": "4065648",
-   "partner": "Team 1",
+   "partner": "Glass Cleaners",
    "gain": 0.027,
    "partner_gain": 0.0,
    "before": {
@@ -1222,7 +1340,7 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4065648",
-   "partner": "Team 3",
+   "partner": "Corner Threes",
    "gain": 0.025,
    "partner_gain": 0.002,
    "before": {
@@ -1316,7 +1434,7 @@
     "last_played": "2026-12-30"
    },
    "leaves": "3157465",
-   "partner": "Team 7",
+   "partner": "Free Throw Merchants",
    "gain": 0.025,
    "partner_gain": 0.002,
    "before": {
@@ -1409,7 +1527,7 @@
   "teams": [
    {
     "id": "t6",
-    "name": "Team 6",
+    "name": "Istanbul Rim Runners",
     "mine": false,
     "values": {
      "FG%": 0.4832,
@@ -1437,7 +1555,7 @@
    },
    {
     "id": "t3",
-    "name": "Team 3",
+    "name": "Corner Threes",
     "mine": false,
     "values": {
      "FG%": 0.4746,
@@ -1465,7 +1583,7 @@
    },
    {
     "id": "t1",
-    "name": "Team 1",
+    "name": "Glass Cleaners",
     "mine": false,
     "values": {
      "FG%": 0.4744,
@@ -1493,7 +1611,7 @@
    },
    {
     "id": "t10",
-    "name": "Team 10",
+    "name": "Sixth Man Energy",
     "mine": false,
     "values": {
      "FG%": 0.4695,
@@ -1521,7 +1639,7 @@
    },
    {
     "id": "t2",
-    "name": "Team 2",
+    "name": "Brick City",
     "mine": false,
     "values": {
      "FG%": 0.4708,
@@ -1549,7 +1667,7 @@
    },
    {
     "id": "t5",
-    "name": "Team 5",
+    "name": "Night Shift",
     "mine": true,
     "values": {
      "FG%": 0.4456,
@@ -1577,7 +1695,7 @@
    },
    {
     "id": "t12",
-    "name": "Team 12",
+    "name": "Buzzer Beaters",
     "mine": false,
     "values": {
      "FG%": 0.4894,
@@ -1605,7 +1723,7 @@
    },
    {
     "id": "t4",
-    "name": "Team 4",
+    "name": "Paint Patrol",
     "mine": false,
     "values": {
      "FG%": 0.4953,
@@ -1633,7 +1751,7 @@
    },
    {
     "id": "t8",
-    "name": "Team 8",
+    "name": "Triple Doubters",
     "mine": false,
     "values": {
      "FG%": 0.4785,
@@ -1661,7 +1779,7 @@
    },
    {
     "id": "t7",
-    "name": "Team 7",
+    "name": "Free Throw Merchants",
     "mine": false,
     "values": {
      "FG%": 0.4742,
@@ -1689,7 +1807,7 @@
    },
    {
     "id": "t11",
-    "name": "Team 11",
+    "name": "The Benchwarmers",
     "mine": false,
     "values": {
      "FG%": 0.4716,
@@ -1717,7 +1835,7 @@
    },
    {
     "id": "t9",
-    "name": "Team 9",
+    "name": "Pick and Troll",
     "mine": false,
     "values": {
      "FG%": 0.5035,
@@ -1751,7 +1869,7 @@
    "table": [
     {
      "id": "t6",
-     "name": "Team 6",
+     "name": "Istanbul Rim Runners",
      "mine": false,
      "place": 1,
      "now": [
@@ -1766,7 +1884,7 @@
     },
     {
      "id": "t1",
-     "name": "Team 1",
+     "name": "Glass Cleaners",
      "mine": false,
      "place": 2,
      "now": [
@@ -1781,7 +1899,7 @@
     },
     {
      "id": "t2",
-     "name": "Team 2",
+     "name": "Brick City",
      "mine": false,
      "place": 3,
      "now": [
@@ -1796,7 +1914,7 @@
     },
     {
      "id": "t3",
-     "name": "Team 3",
+     "name": "Corner Threes",
      "mine": false,
      "place": 4,
      "now": [
@@ -1811,7 +1929,7 @@
     },
     {
      "id": "t4",
-     "name": "Team 4",
+     "name": "Paint Patrol",
      "mine": false,
      "place": 5,
      "now": [
@@ -1826,7 +1944,7 @@
     },
     {
      "id": "t5",
-     "name": "Team 5",
+     "name": "Night Shift",
      "mine": true,
      "place": 6,
      "now": [
@@ -1841,7 +1959,7 @@
     },
     {
      "id": "t12",
-     "name": "Team 12",
+     "name": "Buzzer Beaters",
      "mine": false,
      "place": 7,
      "now": [
@@ -1856,7 +1974,7 @@
     },
     {
      "id": "t7",
-     "name": "Team 7",
+     "name": "Free Throw Merchants",
      "mine": false,
      "place": 8,
      "now": [
@@ -1871,7 +1989,7 @@
     },
     {
      "id": "t11",
-     "name": "Team 11",
+     "name": "The Benchwarmers",
      "mine": false,
      "place": 9,
      "now": [
@@ -1886,7 +2004,7 @@
     },
     {
      "id": "t10",
-     "name": "Team 10",
+     "name": "Sixth Man Energy",
      "mine": false,
      "place": 10,
      "now": [
@@ -1901,7 +2019,7 @@
     },
     {
      "id": "t8",
-     "name": "Team 8",
+     "name": "Triple Doubters",
      "mine": false,
      "place": 11,
      "now": [
@@ -1916,7 +2034,7 @@
     },
     {
      "id": "t9",
-     "name": "Team 9",
+     "name": "Pick and Troll",
      "mine": false,
      "place": 12,
      "now": [
@@ -1935,12 +2053,12 @@
      "teams": [
       {
        "id": "t1",
-       "name": "Team 1",
+       "name": "Glass Cleaners",
        "mine": false
       },
       {
        "id": "t2",
-       "name": "Team 2",
+       "name": "Brick City",
        "mine": false
       }
      ],
@@ -1954,12 +2072,12 @@
      "teams": [
       {
        "id": "t3",
-       "name": "Team 3",
+       "name": "Corner Threes",
        "mine": false
       },
       {
        "id": "t12",
-       "name": "Team 12",
+       "name": "Buzzer Beaters",
        "mine": false
       }
      ],
@@ -1973,12 +2091,12 @@
      "teams": [
       {
        "id": "t4",
-       "name": "Team 4",
+       "name": "Paint Patrol",
        "mine": false
       },
       {
        "id": "t11",
-       "name": "Team 11",
+       "name": "The Benchwarmers",
        "mine": false
       }
      ],
@@ -1992,12 +2110,12 @@
      "teams": [
       {
        "id": "t5",
-       "name": "Team 5",
+       "name": "Night Shift",
        "mine": true
       },
       {
        "id": "t10",
-       "name": "Team 10",
+       "name": "Sixth Man Energy",
        "mine": false
       }
      ],
@@ -2011,12 +2129,12 @@
      "teams": [
       {
        "id": "t6",
-       "name": "Team 6",
+       "name": "Istanbul Rim Runners",
        "mine": false
       },
       {
        "id": "t9",
-       "name": "Team 9",
+       "name": "Pick and Troll",
        "mine": false
       }
      ],
@@ -2030,12 +2148,12 @@
      "teams": [
       {
        "id": "t7",
-       "name": "Team 7",
+       "name": "Free Throw Merchants",
        "mine": false
       },
       {
        "id": "t8",
-       "name": "Team 8",
+       "name": "Triple Doubters",
        "mine": false
       }
      ],
@@ -2052,7 +2170,7 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        null
@@ -2064,12 +2182,12 @@
       "teams": [
        {
         "id": "t3",
-        "name": "Team 3",
+        "name": "Corner Threes",
         "mine": false
        },
        {
         "id": "t4",
-        "name": "Team 4",
+        "name": "Paint Patrol",
         "mine": false
        }
       ],
@@ -2080,7 +2198,7 @@
       "teams": [
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        },
        null
@@ -2092,12 +2210,12 @@
       "teams": [
        {
         "id": "t2",
-        "name": "Team 2",
+        "name": "Brick City",
         "mine": false
        },
        {
         "id": "t5",
-        "name": "Team 5",
+        "name": "Night Shift",
         "mine": true
        }
       ],
@@ -2110,12 +2228,12 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        {
         "id": "t3",
-        "name": "Team 3",
+        "name": "Corner Threes",
         "mine": false
        }
       ],
@@ -2126,12 +2244,12 @@
       "teams": [
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        },
        {
         "id": "t5",
-        "name": "Team 5",
+        "name": "Night Shift",
         "mine": true
        }
       ],
@@ -2144,12 +2262,12 @@
       "teams": [
        {
         "id": "t6",
-        "name": "Team 6",
+        "name": "Istanbul Rim Runners",
         "mine": false
        },
        {
         "id": "t1",
-        "name": "Team 1",
+        "name": "Glass Cleaners",
         "mine": false
        }
       ],
