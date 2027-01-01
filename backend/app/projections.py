@@ -201,6 +201,8 @@ class Projector:
                 first_day = pd.Timestamp.max
             if marked:
                 first_day = expected_from(marked, today, week["last_played"])
+                if first_day is None:
+                    marked = None  # the note is out of date, so it is not shown either
             if first_day is not None:
                 # The person's word replaces the chance read from recent games.
                 coming = schedule[

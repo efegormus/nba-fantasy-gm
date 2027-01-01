@@ -64,7 +64,7 @@ def test_site_is_open_but_its_data_is_not(tmp_path):
     service.save_setup("real", setup)
     headers = {"Authorization": "Bearer " + settings.local_api_token}
     with TestClient(create_app(settings, sessions, projector())) as client:
-        assert "Coach's board" in client.get("/").text
+        assert "Fantasy Board" in client.get("/").text
         assert client.get("/sample.json").json()["sample"] is True
         assert settings.local_api_token not in client.get("/").text
         assert client.get("/api/v1/board").status_code == 401

@@ -87,7 +87,7 @@ def create_app(
             )
         yield
 
-    app = FastAPI(title="Fantasy NBA GM", lifespan=lifespan)
+    app = FastAPI(title="Fantasy Board", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
@@ -190,7 +190,7 @@ def create_app(
         record = service.latest(mode)
         snapshot = Snapshot.model_validate(record.data) if record else None
         status = service.status(mode, record=record)
-        return board(GMTools(status, snapshot, projected(mode, snapshot)))
+        return board(GMTools(status, snapshot, projected(mode, snapshot), lenient=True))
 
     def nba_players():
         table = projector.players()
