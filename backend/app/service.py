@@ -52,7 +52,7 @@ class LeagueService:
             if setup.managed_team_id == setup.opponent_team_id:
                 raise ValueError("You cannot be your own opponent")
         with self.sessions.begin() as session:
-            session.merge(Configuration(scope=mode, data=setup.model_dump()))
+            session.merge(Configuration(scope=mode, data=setup.model_dump(mode="json")))
         return setup
 
     def validate(self, mode: Mode, snapshot: Snapshot):
@@ -77,7 +77,7 @@ class LeagueService:
             changed = config.model_copy(update={**kept, "availability": marked})
             if changed != config:
                 config = changed
-                session.merge(Configuration(scope=mode, data=config.model_dump()))
+                session.merge(Configuration(scope=mode, data=config.model_dump(mode="json")))
         return self.status(mode)
 
     def status(self, mode: Mode, record=...) -> dict:
@@ -98,7 +98,7 @@ class LeagueService:
         return {
             "mode": mode,
             "league_id": "demo" if mode == "demo" else league_id_from_url(setup.league_url),
-            "setup": setup.model_dump(),
+            "setup": setup.model_dump(mode="json"),
             "connection": "fictional_demo"
             if mode == "demo" and record
             else "manual_import"

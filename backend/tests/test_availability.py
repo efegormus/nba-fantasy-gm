@@ -88,8 +88,12 @@ def test_marks_are_saved_per_player_and_survive_a_roster_update(tmp_path):
         assert send("PUT", "/availability", player_id=big["id"], mark={"status": "out"}).is_success
         assert find("Big One")["marked"] == {"status": "out", "back": None}
         assert send("GET", "/board").json()["week"]["chance"]["REB"] >= before["REB"]
+        until = {"status": "out", "back": str(date.today() + timedelta(days=3))}
+        assert send("PUT", "/availability", player_id=big["id"], mark=until).is_success
         send("POST", "/rosters", **save, complete=True)
-        assert find("Big One")["marked"]
+        assert find("Big One")["marked"] == until
+        assert send("POST", "/agent/run").status_code == 422  # a question is needed
+        assert send("POST", "/agent/run", question="Review").is_success
         assert send("PUT", "/availability", player_id=big["id"], mark=None).is_success
         assert find("Big One")["marked"] is None
         assert send("GET", "/board").json()["week"]["chance"] == before
