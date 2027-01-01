@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coach's board</title>
+<title>Fantasy Board</title>
 <meta name="description" content="A coach's whiteboard for a nine-category fantasy basketball team. Each category is a magnet on the court: the closer to the rim, the better your chance of winning it.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f5fd0'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -11,9 +11,12 @@
 <body>
 <main>
 
+<p id="brand">Fantasy Board</p>
+
 <section class="board" aria-labelledby="title">
+  <div id="notice" role="status" hidden></div>
   <div class="court">
-    <h1 id="title">Coach's board</h1>
+    <h1 id="title">Fantasy Board</h1>
     <p id="under"></p>
     <p id="versus" hidden><label for="opponent">This week's opponent</label>
       <select id="opponent"></select></p>
@@ -26,9 +29,10 @@
       <button id="pickups" aria-pressed="true">Pickups</button>
       <button id="trades" aria-pressed="false">Trades</button>
     </div>
-    <ol id="list"></ol>
     <p id="unit"></p>
+    <ol id="list"></ol>
     <p id="taken" hidden></p>
+    <p id="gone" hidden></p>
   </div>
 
   <div class="coach">
@@ -149,6 +153,7 @@
           <ol></ol>
         </div>
       </div>
+      <p class="line name"><label for="rival">Opponent's team name</label><input id="rival" maxlength="60" autocomplete="off" placeholder="Optional"></p>
       <p id="wrong" role="alert"></p>
       <div class="ends"><button type="button" id="close">Close</button><button id="go">Put it on the board</button></div>
     </form>

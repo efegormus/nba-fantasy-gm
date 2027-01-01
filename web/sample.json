@@ -1,9 +1,13 @@
 {
  "status": "ready",
- "team": "Team 5",
- "complete": true,
  "source": "manual",
  "league_id": "210163",
+ "entered": "2027-01-01",
+ "new_week": false,
+ "old": false,
+ "taken": [],
+ "team": "Team 5",
+ "complete": true,
  "teams": [
   {
    "id": "t1",
