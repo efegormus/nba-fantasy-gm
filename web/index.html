@@ -11,32 +11,34 @@
 <body>
 <main>
 
-<nav aria-label="Views">
+<header>
   <p id="brand">Fantasy Board</p>
-  <a href="#week" aria-current="page">This week</a>
-  <a href="#league">League</a>
-</nav>
+  <nav aria-label="Pages">
+    <div><span>This week</span>
+      <a href="#matchup">Matchup</a><a href="#pickups">Pickups</a><a href="#trades">Trades</a><a href="#team">My team</a></div>
+    <div><span>Season</span>
+      <a href="#standings">Standings</a><a href="#playoffs">Playoffs</a><a href="#categories">Categories</a></div>
+    <div><span>App</span>
+      <a href="#setup">Setup and help</a></div>
+  </nav>
+</header>
 
-<div id="week-view">
-<section class="board" aria-labelledby="title">
-  <div id="notice" role="status" hidden></div>
+<div id="notice" role="status" hidden></div>
+
+<section class="board play" data-on="matchup pickups trades" aria-labelledby="title">
   <div class="court">
     <h1 id="title">Fantasy Board</h1>
     <p id="under"></p>
-    <p id="versus" hidden><label for="opponent">This week's opponent</label>
-      <select id="opponent"></select></p>
     <p id="next"></p>
     <svg id="court" role="img" aria-labelledby="title"></svg>
+    <div id="deal" hidden></div>
   </div>
 
   <div class="plays">
-    <div class="tabs">
-      <button id="advice" aria-pressed="true">Coach</button>
-      <button id="pickups" aria-pressed="false">Pickups</button>
-      <button id="trades" aria-pressed="false">Trades</button>
-    </div>
+    <h2 id="plays-title"></h2>
     <p id="unit"></p>
     <ol id="list"></ol>
+    <p id="more"></p>
     <p id="taken" hidden></p>
     <p id="gone" hidden></p>
   </div>
@@ -90,66 +92,85 @@
   <div class="tray">
     <i style="--c:#1f5fd0"></i><i style="--c:#e0492f"></i><i style="--c:#23855f"></i>
     <button id="wipe">Wipe the board</button>
-    <button id="rosters" hidden>Players</button>
-    <button id="update" hidden>Update NBA data</button>
     <p id="source"></p>
   </div>
 </section>
 
-<section class="board sheet">
-  <div>
-    <h2>The numbers</h2>
-    <table id="numbers">
-      <thead><tr><th>Category</th><th>You</th><th>Others</th><th>Chance</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p id="hold" hidden></p>
+<section class="board page" data-on="matchup pickups trades" id="scores">
+  <h2 id="scores-title">The numbers</h2>
+  <p class="hint" id="scores-hint"></p>
+  <table id="numbers">
+    <thead><tr><th>Category</th><th>You</th><th>Others</th><th>Chance</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="board page" data-on="team">
+  <h1>My team</h1>
+  <p class="lead">Who plays on which day. Know that somebody is hurt? Set him to Out, and every page changes with it.</p>
+  <div class="tabs" id="whose" hidden>
+    <button id="ours" aria-pressed="true">My team</button>
+    <button id="theirs-tab" aria-pressed="false"></button>
   </div>
-  <div>
-    <h2>Who plays when</h2>
-    <div class="tabs" id="whose" hidden>
-      <button id="ours" aria-pressed="true">My team</button>
-      <button id="theirs-tab" aria-pressed="false"></button>
+  <table id="roster"><thead></thead><tbody></tbody></table>
+  <p id="hold" hidden></p>
+</section>
+
+<section class="board page" data-on="standings">
+  <h1>Standings</h1>
+  <p class="lead" id="standings-lead"></p>
+  <div class="split">
+    <div>
+      <h2>How the table should end</h2>
+      <table id="standings"><thead><tr><th>Team</th><th class="narrow">Now</th><th>At the end</th><th>Playoffs</th><th>Title</th></tr></thead><tbody></tbody></table>
     </div>
-    <p id="tip" hidden>Know something the box scores don't? Say who is out and the whole board changes.</p>
-    <table id="roster"><thead></thead><tbody></tbody></table>
+    <div>
+      <h2 id="matchups-title">This week</h2>
+      <ol id="matchups"></ol>
+    </div>
   </div>
 </section>
 
-</div>
-
-<div id="league-view" hidden>
-<section class="board playoffs">
-  <div class="headline"><h1 id="favourite"></h1><p id="favourite-why"></p></div>
+<section class="board page" data-on="playoffs">
+  <h1 id="favourite">Playoffs</h1>
+  <p class="lead" id="favourite-why"></p>
   <div id="bracket"></div>
   <div class="aside"><p id="league-coach"></p></div>
 </section>
 
-<section class="board tables">
-  <div>
-    <h2>How the table should end</h2>
-    <table id="standings"><thead><tr><th>Team</th><th class="narrow">Now</th><th>At the end</th><th>Playoffs</th><th>Title</th></tr></thead><tbody></tbody></table>
-  </div>
-  <div>
-    <h2 id="matchups-title">This week</h2>
-    <ol id="matchups"></ol>
+<section class="board page" data-on="categories">
+  <h1>Categories</h1>
+  <p class="lead">Every team's place in every category, by what its roster should produce over the next four weeks. Blue circles are the top three. First place in TO has the fewest turnovers.</p>
+  <div class="scroll"><table id="leaders"><thead></thead><tbody></tbody></table></div>
+  <p class="lead" id="leaders-note"></p>
+</section>
+
+<section class="board page" data-on="setup">
+  <h1>Setup and help</h1>
+  <p class="lead" id="setup-lead"></p>
+  <ol id="steps"></ol>
+  <div class="split help">
+    <div>
+      <h2>Where to find what</h2>
+      <dl id="guide"></dl>
+    </div>
+    <div>
+      <h2>How to read the board</h2>
+      <dl>
+        <dt>A magnet near the rim</dt><dd>You should win that category. On the three-point line it is a coin toss, far away it is a long shot.</dd>
+        <dt>4.6 of 9</dt><dd>How many of the nine categories you win on average in a week like this.</dd>
+        <dt>+0.29</dt><dd>That many more categories with this move. +1.00 would be one whole category.</dd>
+        <dt>A faint cross</dt><dd>He missed most of his team's last three games, so he may sit out again.</dd>
+      </dl>
+      <h2>How sure is this?</h2>
+      <p>Over seven weeks this season, categories given 75% were won 75% of the time. In made-up leagues of 2024-25, teams given a 91% chance of the playoffs made them 92% of the time. Title favourites won a little less often than forecast.</p>
+      <h2>What it can't see</h2>
+      <p>Injury news, unless Yahoo reports it or you mark a player. Daily lineup limits are not counted either, so a full bench can look better here than in Yahoo.</p>
+    </div>
   </div>
 </section>
 
-<section class="board leaders">
-  <div>
-    <h2>Who is where in every category</h2>
-    <p class="hint">Places by what each roster should produce over the next four weeks. First place has the fewest turnovers.</p>
-    <div class="scroll"><table id="leaders"><thead></thead><tbody></tbody></table></div>
-  </div>
-</section>
-</div>
-
-<footer>
-  <p><b>How sure is this?</b> Over seven weeks this season, categories given 75% were won 75% of the time. <span id="sure-league">In made-up leagues of 2024-25, the forecast of who makes the playoffs was about as good as its chances said. Title favourites won a little less often than it thought.</span></p>
-  <p><b>What the coach can't see:</b> injury news. A faint cross means the player missed most of his team's last three games. Mark players who are out under Who plays when.</p>
-  <p id="about"></p>
-</footer>
+<footer><p id="about"></p></footer>
 
 </main>
 

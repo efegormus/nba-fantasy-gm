@@ -24,14 +24,17 @@ h1, h2, p, ol { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
-nav { display: flex; align-items: center; gap: 4px 24px; margin: 0 4px 8px; flex-wrap: wrap; }
-#brand { font: 700 23px/1 Marker, cursive; margin-right: auto; }
-nav a { font: 600 19px/44px Marker, cursive; color: #6b4a1e; text-decoration: none; }
-nav a[aria-current] { color: var(--ink); text-decoration: underline 3px var(--blue); text-underline-offset: 7px; }
-#notice { grid-area: 1 / 1 / 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; background: #ffe9a8; padding: 8px 26px; border-radius: 3px 3px 0 0; font-weight: 600; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; margin: 0 4px 12px; }
+#brand { font: 700 25px/1 Marker, cursive; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+nav div { display: flex; align-items: center; gap: 2px; }
+nav span { font-size: 14px; color: #6b4a1e; margin-right: 6px; }
+nav a { font: 600 17px/1 Marker, cursive; color: var(--ink); text-decoration: none; padding: 13px 10px; border-radius: 8px 11px 7px 10px; }
+nav a:hover { background: #fff8e8; } nav a[aria-current] { background: var(--ink); color: #fff; }
+#notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; background: #ffe9a8; padding: 8px 20px; border-radius: 8px 12px 7px 11px; font-weight: 600; margin-bottom: 12px; }
 #notice[hidden] { display: none; }
 #notice button { color: var(--blue); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
-.busy .board { cursor: progress; } .busy #court, .busy #list, .busy .sheet { opacity: .45; transition: opacity .15s .15s; }
+.busy .board { cursor: progress; } .busy #court, .busy #list, .busy .page { opacity: .45; transition: opacity .15s .15s; }
 
 .board {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto 1fr auto;
@@ -57,8 +60,6 @@ h1 { font: 700 clamp(29px, 3.9vw, 46px)/1.05 Marker, cursive; letter-spacing: -.
 #court .route { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 #court .up { stroke: var(--green); } #court .down { stroke: var(--red); }
 
-#versus { font-size: 15px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
-#versus[hidden] { display: none; }
 select { font: 600 18px/1 Marker, cursive; color: var(--blue); background: #f2f6f8; border: 1.5px solid var(--line); border-radius: 6px 9px 7px 8px; min-height: 44px; padding: 0 10px; max-width: 100%; }
 #next:empty { display: none; } #next { margin-top: 18px; }
 .main { background: var(--blue); color: #fff; font-weight: 650; min-height: 44px; padding: 0 20px; border-radius: 6px 10px 7px 9px; }
@@ -96,8 +97,7 @@ select { font: 600 18px/1 Marker, cursive; color: var(--blue); background: #f2f6
 #update, #rosters { text-decoration: underline; text-underline-offset: 3px; }
 #source { font-size: 14px; color: #47555d; }
 
-/* the second board */
-.sheet { margin-top: 84px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto; gap: 40px; padding: 20px 26px 26px; }
+/* tables */
 h2 { font: 700 25px/1.2 Marker, cursive; margin-bottom: 6px; }
 table { width: 100%; border-collapse: collapse; }
 th { font-size: 14px; font-weight: 500; color: var(--soft); text-align: left; vertical-align: bottom; line-height: 1.2; padding: 4px 0 6px; }
@@ -115,7 +115,7 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 #roster th.d { border: 0; font-size: 13px; }
 #roster .g { width: 62px; text-align: right; }
 #roster small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
-#whose button { font-size: 18px; } #tip { font-size: 14px; color: var(--soft); margin: 2px 0 4px; }
+#whose { margin-bottom: 4px; }
 .mark { display: flex; flex-wrap: wrap; gap: 4px 10px; } #roster td:first-child { padding-block: 6px; }
 .mark select, .mark input { font: 500 14px/1 Print, Arial, sans-serif; color: var(--soft); background: none; border: 0; border-bottom: 1.5px dotted #a9b8c0; border-radius: 0; min-height: 30px; padding: 0; max-width: 150px; margin-left: -3px; }
 .mark .set { color: var(--red); font-weight: 650; } .mark .on { color: var(--green); }
@@ -125,7 +125,7 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 .gone b { text-decoration: line-through 3px var(--red); } .gone svg { opacity: .2; }
 .joins svg { stroke: var(--green) !important; } .joins b { font: 650 18px/1 Marker, cursive; color: var(--green); }
 
-footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 36px; background: #fff7e6; border-radius: 10px; margin-top: 28px; padding: 18px 26px; font-size: 15px; }
+footer { background: #fff7e6; border-radius: 10px; margin-top: 24px; padding: 14px 22px; font-size: 15px; }
 
 /* rosters, on the coach's clipboard */
 dialog { border: 0; padding: 0; background: none; width: min(680px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); color: var(--ink); overflow: visible; }
@@ -153,13 +153,15 @@ dialog::backdrop { background: #22313a99; }
 #taken { font-size: 15px; padding: 6px 10px 0; } #taken button { color: var(--red); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
 
 /* nothing to show yet */
-.empty #court, .empty .plays, .empty #versus, .empty + .sheet { display: none; }
+.empty #court, .empty .plays { display: none; }
 .empty { grid-template-columns: minmax(0, 1fr) 330px; }
 .empty .court { padding-bottom: 60px; } .empty #under { max-width: 34em; }
 
 /* the league */
-#league-view .board { display: block; padding: 22px 26px 26px; } #league-view .board + .board { margin-top: 26px; }
-.headline h1 { max-width: 20em; } #favourite-why { font: 400 18px/1.35 Marker, cursive; color: var(--soft); margin-top: 6px; max-width: 46em; }
+.page { display: block; padding: 24px 28px 28px; }
+.page h1 { font-size: clamp(29px, 3.6vw, 42px); } .lead { font-size: 17px; color: var(--soft); max-width: 46em; margin: 8px 0 18px; } .lead:empty { display: none; }
+#scores { margin-top: 84px; } #scores h2 { margin-bottom: 0; }
+.split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 44px; } .split[hidden] { display: none; }
 #bracket { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 46px; margin-top: 20px; }
 .round { display: flex; flex-direction: column; } .round h3 { font: 600 17px/1 Marker, cursive; color: var(--soft); margin: 0 0 8px; }
 .round > div { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 14px; }
@@ -172,12 +174,11 @@ dialog::backdrop { background: #22313a99; }
 .round:not(:last-child) .game::after { content: ""; position: absolute; left: 100%; top: 50%; width: 46px; border-top: 2.5px solid var(--ink); transform: rotate(-.8deg); transform-origin: left; }
 .champion { align-self: center; text-align: center; font: 700 26px/1.15 Marker, cursive; } .champion svg { display: block; width: 104px; margin: 0 auto 8px; } .champion small { display: block; font: 500 15px/1.4 Print, Arial, sans-serif; color: var(--soft); }
 .aside { display: flex; align-items: flex-end; gap: 6px; margin: 8px 0 -26px; } .aside p { font: 600 20px/1.3 Marker, cursive; color: var(--blue); max-width: 30em; margin: 0 0 54px; order: 2; } .aside svg { width: 190px; flex: none; margin-left: -6px; transform: scaleX(-1); }
-#league-view .tables { display: grid; grid-template-rows: auto; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
 #standings :is(th, td):nth-child(n + 2) { text-align: right; padding-left: 10px; white-space: nowrap; } #standings td { font-variant-numeric: tabular-nums; }
 #standings td:first-child i { font: 600 18px/1 Marker, cursive; color: var(--soft); display: inline-block; width: 30px; }
 #standings td:first-child { padding-left: 30px; text-indent: -30px; } #standings td:first-child i { text-indent: 0; }
 #standings .cut td { border-bottom: 3px dashed var(--red); }
-#league-view tr.ours td { background: #eaf1fd; } #league-view tr.ours td:first-child { box-shadow: -8px 0 0 #eaf1fd; }
+tr.ours td { background: #eaf1fd; } tr.ours td:first-child { box-shadow: -8px 0 0 #eaf1fd; }
 #matchups { list-style: none; } #matchups li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1.5px solid var(--line); padding: 10px 0; line-height: 1.2; }
 #matchups li > :last-child { text-align: right; } #matchups b { font: 700 20px/1 Marker, cursive; white-space: nowrap; } #matchups .ahead { font-weight: 700; } #matchups .ours { color: var(--blue); }
 .hint { font-size: 15px; color: var(--soft); margin-bottom: 4px; } .scroll { overflow-x: auto; }
@@ -187,10 +188,9 @@ dialog::backdrop { background: #22313a99; }
 #leaders .avg { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 940px) {
-  #league-view .board { padding: 16px 14px 20px; } #league-view .tables { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .page { padding: 18px 14px 22px; } .split { grid-template-columns: minmax(0, 1fr); gap: 26px; } #scores { margin-top: 20px; }
   .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  #notice, .court, .plays, .coach, .tray { grid-area: auto; }
-  #notice { padding: 8px 12px; }
+  .court, .plays, .coach, .tray { grid-area: auto; }
   .court { padding: 16px 12px 0; }
   .plays { padding: 6px 12px 0; }
   #list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(262px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; border-block: 1.5px solid var(--line); }
@@ -199,8 +199,6 @@ dialog::backdrop { background: #22313a99; }
   .coach { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: end; margin: 0; }
   #says { padding: 12px 0 18px 14px; align-self: center; }
   .tray { padding: 8px 12px; } .tray i { width: 44px; }
-  .sheet { margin-top: 22px; grid-template-columns: minmax(0, 1fr); padding: 16px 14px 20px; gap: 26px; }
-  footer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 @media (pointer: coarse) { .mark select, .mark input { min-height: 44px; font-size: 16px; } }
 @media (max-width: 700px) {
@@ -223,3 +221,35 @@ dialog::backdrop { background: #22313a99; }
 .search .empty-note { color: var(--soft); cursor: default; font-size: 15px; }
 .name { margin-top: 16px !important; } .name input { flex: 1 1 200px; }
 #numbers small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+
+/* next to the court */
+#plays-title { margin: 0; } #list b { display: block; }
+#more { padding: 4px 10px 0; } #more:empty { display: none; } #more a { display: inline-block; font-weight: 600; font-size: 15px; line-height: 44px; margin-right: 18px; color: var(--blue); }
+#deal { background: #eaf1fd; border-radius: 4px 12px 5px 10px; padding: 10px 12px; margin-top: 10px; } #deal[hidden] { display: none; } #deal p { font-size: 15px; line-height: 1.4; }
+#deal button { font-weight: 650; font-size: 15px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
+#taken button + button { margin-left: 18px; }
+#numbers { max-width: 620px; }
+
+/* setup */
+#steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-bottom: 30px; }
+#steps li { display: flex; gap: 14px; } #steps h3 { font: 700 20px/1.2 Marker, cursive; margin: 6px 0 4px; } #steps p { margin-bottom: 10px; font-size: 16px; }
+.tick { flex: none; width: 40px; height: 40px; border: 2.5px solid var(--ink); border-radius: 52% 47% 54% 45%; font: 700 20px/35px Marker, cursive; text-align: center; }
+.done .tick { border-color: var(--green); } .tick svg { width: 26px; margin-top: 4px; fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#steps label { font-size: 15px; font-weight: 600; } #steps select { width: 100%; margin-top: 4px; }
+.help { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1.5px solid var(--line); padding-top: 22px; } .help h2:not(:first-child) { margin-top: 22px; }
+dl { margin: 0; } dt { font-weight: 650; margin-top: 10px; } dd { margin: 0; color: #43535c; } dt a { color: var(--blue); }
+
+@media (max-width: 940px) { #steps, .help { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 560px) {
+  header { margin: 0 2px 10px; } nav { gap: 0; width: 100%; } nav div { width: 100%; gap: 0; } nav span { width: 72px; margin: 0; } nav a { font-size: 15.5px; padding: 12px 8px; }
+}
+
+/* a page that is not open stays closed, whatever its layout */
+[hidden] { display: none !important; }
+.court #deal { max-width: 560px; margin: 14px 0 18px; }
+nav a { white-space: nowrap; }
+@media (max-width: 560px) {
+  nav span { width: 62px; font-size: 13px; } nav a { font-size: 15px; padding: 13px 7px; }
+  #standings th, #standings td { padding-left: 3px; padding-right: 3px; font-size: 14px; }
+}
+@media (max-width: 370px) { nav span { width: 100%; margin: 6px 0 0 7px; } nav div { flex-wrap: wrap; } }
