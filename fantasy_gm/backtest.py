@@ -22,6 +22,7 @@ from .categories import (
     contributions,
 )
 from .data import STATS, load
+from .matchup import ERROR, normal_cdf, lines
 from .project import COLUMNS, Params, project
 from .trade import GAP_SLOPE, TRADE_DAYS
 
@@ -97,14 +98,50 @@ def random_teams(count, rng):
 
 
 def team_lines(stats, teams):
-    """Nine numbers per team, shaped leagues x teams x categories. More is better, so TO is negative."""
+    """Nine numbers per team, shaped leagues x teams x categories."""
     member = teams[:, None, :] == np.arange(TEAMS)[None, :, None]
-    total = member @ stats[COLUMNS].to_numpy(dtype=float)
-    flat = pd.DataFrame(total.reshape(-1, len(COLUMNS)), columns=COLUMNS)
-    lines = contributions(flat)
-    lines["FG%"] = flat["fgm"] / flat["fga"].where(flat["fga"] > 0)
-    lines["FT%"] = flat["ftm"] / flat["fta"].where(flat["fta"] > 0)
-    return lines[CATEGORIES].to_numpy().reshape(LEAGUES, TEAMS, len(CATEGORIES))
+    return lines(member @ stats[COLUMNS].to_numpy(dtype=float))
+
+
+def gaps(rows, seed=0):
+    """Projected and real gaps between random teams, one row per pair of teams."""
+    rng = np.random.default_rng(seed)
+    i, j = np.triu_indices(TEAMS, 1)
+    guess, real = [], []
+    for _, week in rows.groupby("week"):
+        teams = random_teams(len(week), rng)
+        for found, stats in ((guess, week[COLUMNS]), (real, plain(week, "_real"))):
+            line = team_lines(stats, teams)
+            found.append((line[:, i] - line[:, j]).reshape(-1, len(CATEGORIES)))
+    return np.concatenate(guess), np.concatenate(real)
+
+
+def measure_error(rows):
+    """Typical miss of the projected gap, by category."""
+    guess, real = gaps(rows)
+    miss = np.sqrt(np.nanmean((guess - real) ** 2, axis=0))
+    return dict(zip(CATEGORIES, miss.tolist(), strict=True))
+
+
+def score_chances(rows, error):
+    """Brier score of the chances (0.25 is a coin toss, lower is better) and how often they held."""
+    guess, real = gaps(rows)
+    chance = normal_cdf(guess / np.array([error[c] for c in CATEGORIES]))
+    decided = ~np.isnan(chance) & (real != 0)
+    said, won = chance[decided], (real > 0)[decided]
+    sure = np.maximum(said, 1 - said)
+    right = (said > 0.5) == won
+    table = []
+    for low in (0.5, 0.6, 0.7, 0.8, 0.9):
+        inside = (sure >= low) & (sure < low + 0.1 if low < 0.9 else True)
+        table.append(
+            {
+                "said": round(float(sure[inside].mean()), 3),
+                "right": round(float(right[inside].mean()), 3),
+                "categories": int(inside.sum()),
+            }
+        )
+    return {"brier": round(float(((said - won) ** 2).mean()), 4), "calibration": table}
 
 
 def measure_league(rows, seed=0):
@@ -210,6 +247,7 @@ def run():
     gap, sign = pairs(replay(games, schedule, TEST, month, TRADE_DAYS))
     by_week = {name: table.mean(axis=1) for name, table in right.items()}
     mine = by_week["projection"]
+    error = measure_error(replay(games, schedule, TUNE, week))
     result = {
         "chosen_on_2025_26": {
             "week": asdict(week),
@@ -217,8 +255,14 @@ def run():
             "gap_slope": round(slope, 3),
             "average": {k: round(v, 4) for k, v in average.items()},
             "spread": {k: round(v, 2) for k, v in spread.items()},
+            "matchup_error": {k: float(f"{v:.3g}") for k, v in error.items()},
         },
-        "in_the_code": {"average": AVERAGE, "spread": SPREAD, "gap_slope": GAP_SLOPE},
+        "in_the_code": {
+            "average": AVERAGE,
+            "spread": SPREAD,
+            "gap_slope": GAP_SLOPE,
+            "matchup_error": ERROR,
+        },
         "test_weeks": int(rows["week"].nunique()),
         "test_until": str(games["date"].max().date()),
         "categories_called_right": {name: round(float(v.mean()), 4) for name, v in by_week.items()},
@@ -229,6 +273,7 @@ def run():
             name: dict(zip(CATEGORIES, table.mean(axis=0).round(3).tolist(), strict=True))
             for name, table in right.items()
         },
+        "win_chances": score_chances(rows, error),
         "four_week_pairs_right": round(float(sign.mean()), 3),
         "calibration": calibration(gap, sign, slope),
     }

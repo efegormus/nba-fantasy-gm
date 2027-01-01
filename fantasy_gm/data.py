@@ -30,6 +30,17 @@ STATS = {
 }
 
 
+def files(season):
+    return [
+        RAW / f"player_box_{season}.parquet",
+        RAW / f"nba_schedule_{season}.parquet",
+    ]
+
+
+def downloaded(seasons=(SEASON - 1, SEASON)):
+    return all(path.exists() for season in seasons for path in files(season))
+
+
 def download(season, refresh=False):
     """Fetch the two files of a season. Past seasons never change, so refresh only matters for this one."""
     RAW.mkdir(exist_ok=True)

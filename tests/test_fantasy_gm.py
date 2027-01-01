@@ -10,6 +10,7 @@ from fantasy_gm.__main__ import main
 from fantasy_gm.backtest import fit_slope, matchups, measure_league, team_lines
 from fantasy_gm.categories import AVERAGE, CATEGORIES, SPREAD, categories_won, contributions
 from fantasy_gm.data import STATS, clean_games, clean_schedule
+from fantasy_gm.matchup import ERROR, win_chances
 from fantasy_gm.project import MONTH, WEEK, project, values
 from fantasy_gm.trade import find, weigh
 
@@ -244,3 +245,15 @@ def test_commands(monkeypatch, capsys):
     assert main(["--date", DATE, "trade", "--give", "Doncic", "--get", "Sharpe"]) == 0
     assert "lose about" in capsys.readouterr().out
     assert main(["--date", DATE, "player", "Williams"]) == 1
+
+
+def test_win_chances_follow_the_gap():
+    team = np.full(len(STATS), 50.0)
+    better = team.copy()
+    better[list(STATS).index("reb")] += ERROR["REB"]
+    better[list(STATS).index("to")] += ERROR["TO"]
+    chances = dict(zip(CATEGORIES, win_chances(better, team[None]), strict=True))
+    assert chances["REB"] == pytest.approx(0.841, abs=0.001)
+    assert chances["TO"] == pytest.approx(0.159, abs=0.001)
+    assert chances["PTS"] == 0.5
+    assert win_chances(np.zeros(len(STATS)), team[None])[0] == 0.5  # no attempts on one side
