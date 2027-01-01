@@ -43,8 +43,8 @@ You need [Python 3.12 or newer](https://www.python.org/downloads/). Download thi
 The first start installs everything in the project's own folder and takes a minute or two. Every start gets the latest NBA games if they are more than six hours old, and opens the board in your browser. Keep the window open while you use it.
 
 1. Press **Add players** and type your team and your opponent's. Initials work too: "sga".
-2. Look at **Pickups**: whom to add, whom to drop, and what it changes.
-3. Know that somebody is hurt? Mark him under **Who plays when**.
+2. Read the coach under **Matchup**, then look at **Pickups**: whom to add, whom to drop, and what it changes.
+3. Know that somebody is hurt? Mark him under **My team**.
 
 To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app. From then on there is nothing to type.
 
