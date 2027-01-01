@@ -14,6 +14,10 @@ const SPOKEN = {
   PTS: ["points", "are"], REB: ["rebounds", "are"], AST: ["assists", "are"],
   STL: ["steals", "are"], BLK: ["blocks", "are"], TO: ["turnovers", "are"],
 };
+const FULL = {
+  "FG%": "Field goals", "FT%": "Free throws", "3PM": "Threes", PTS: "Points", REB: "Rebounds",
+  AST: "Assists", STL: "Steals", BLK: "Blocks", TO: "Turnovers, low wins",
+};
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
 let data, tab = "pickups", picked = null, token = "", whose = "ours";
@@ -38,7 +42,7 @@ function geometry(width) {
   const scale = width / 1200;
   const g = small
     ? { x: width / 2, y: 40, sure: 58, even: width * 0.335, lost: width * 0.86, from: 27, r: 17, odds: 30 }
-    : { x: width / 2, y: 66 * scale + 10, sure: 128 * scale, even: 370 * scale, lost: 660 * scale, from: 19, r: 27, odds: 46 };
+    : { x: width / 2, y: 66 * scale + 10, sure: 128 * scale, even: 370 * scale, lost: 740 * scale, from: 19, r: 27, odds: 46 };
   g.width = width;
   g.small = small;
   return g;
@@ -173,7 +177,8 @@ function coachSays() {
   const [best, worst] = [order[0], order.at(-1)];
   const [word, verb] = SPOKEN[best];
   const taken = was.chance[best] < 0.5 && now.chance[best] >= 0.5;
-  const gain = taken ? `${capital(word)} ${verb} ours now.` : `That helps our ${word}.`;
+  const gain = best === "TO" ? "That keeps the ball in our hands."
+    : taken ? `${capital(word)} ${verb} ours now.` : `That helps our ${word}.`;
   const cost = change(worst) <= -0.05
     ? worst === "TO" ? " But take care of the ball." : ` It costs us ${SPOKEN[worst][0]}.`
     : " And it costs us next to nothing.";
@@ -203,14 +208,17 @@ function headline() {
 
 /* ---------- lists and tables ---------- */
 
+const games = (p) => { const n = p.days.filter((on, i) => on && !later(i)).length; return `${n} ${n === 1 ? "game" : "games"}${data.opponent ? " left" : ""}`; };
+
 function list() {
   const names = Object.fromEntries(data.roster.map((p) => [p.id, p.name]));
   for (const t of ["pickups", "trades"]) $(t).setAttribute("aria-pressed", t === tab);
   $("list").innerHTML = data[tab].map((m, i) => `<li><button data-i="${i}" aria-pressed="${m === picked}">
-    <b>${esc(m.joins.name)}</b><small>${m.partner ? `give ${esc(surname(names[m.leaves]))} to ${esc(m.partner)}` : `drop ${esc(names[m.leaves])}`}</small>
+    <b>${esc(m.joins.name)}</b><small>${m.partner ? `give ${esc(surname(names[m.leaves]))} to ${esc(m.partner)}` : `${esc(m.joins.nba_team)}, ${games(m.joins)}<br>drop ${esc(names[m.leaves])}`}</small>
     <i>+${m.gain.toFixed(2)}</i></button></li>`).join("");
-  const none = tab === "trades" && !data.complete && !data.sample ? "Trades need every team in the league, which comes with Yahoo."
-    : tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
+  // Trades need every team, so with two teams there is nothing to show.
+  $("trades").hidden = !data.complete;
+  const none = tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
   $("unit").textContent = !data[tab].length ? none
     : tab === "pickups" ? (data.opponent ? `Extra categories in this matchup, ${data.days_left === 1 ? "today is the last day" : `${data.days_left} days left`}` : "Extra categories over the next seven days") : "Extra categories a week, over four weeks";
 }
@@ -219,19 +227,42 @@ function list() {
 function takenLine() {
   const ask = picked && tab === "pickups" && !data.sample;
   $("taken").hidden = !ask;
+  $("gone").hidden = tab !== "pickups" || !data.taken?.length;
+  $("gone").innerHTML = `Taken: ${(data.taken ?? []).map((p) => `${esc(p.name)} <button type="button" data-id="${esc(p.id)}">undo</button>`).join(" ")}`;
   if (ask) $("taken").innerHTML = `${data.complete ? "" : "Check in Yahoo that he is free. Only players who usually are get suggested. "}<button type="button">${esc(surname(picked.joins.name))} is taken</button>`;
 }
 $("taken").addEventListener("click", async (e) => {
   if (!e.target.closest("button") || !picked) return;
-  try { await call("/api/v1/taken", "PUT", { player_id: picked.joins.id }); await load(); } catch (error) { $("source").textContent = error.message; }
+  change(() => call("/api/v1/taken", "PUT", { player_id: picked.joins.id }));
 });
+$("gone").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) change(() => call("/api/v1/taken", "PUT", { player_id: b.dataset.id, taken: false }));
+});
+
+// Saves something and redraws. The board fades while it works, and problems appear on top of it.
+async function change(action) {
+  document.body.classList.add("busy");
+  try { await action(); await load(); } catch (error) { notice(esc(error.message)); roster(); }
+  document.body.classList.remove("busy");
+}
+
+function notice(html, ...actions) {
+  $("notice").hidden = !html;
+  $("notice").innerHTML = html ? `<span>${html}</span>` : "";
+  for (const [text, action] of actions) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+    b.addEventListener("click", action);
+    $("notice").append(b);
+  }
+}
 
 function numbers() {
   const { was, now } = sides();
   $("numbers").tHead.rows[0].cells[2].textContent = data.opponent && tab === "pickups" ? data.opponent : "Others";
   $("numbers").tBodies[0].innerHTML = data.categories.map((n) => {
     const [a, b] = [show(n, was.you[n]), show(n, now.you[n])], c = now.chance[n];
-    return `<tr><td>${esc(n)}</td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
+    return `<tr><td>${esc(n)}<small>${FULL[n] ?? ""}</small></td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
       <td class="hand ${c > 0.55 ? "win" : c < 0.45 ? "lose" : ""}">${esc(pct(c))}</td></tr>`;
   }).join("");
   $("hold").hidden = !data.held_injured.length;
@@ -306,6 +337,7 @@ new ResizeObserver(() => { if (Math.round($("court").getBoundingClientRect().wid
 /* ---------- loading ---------- */
 
 function blank(title, text, says) {
+  notice("");
   document.querySelector(".board").classList.add("empty");
   $("title").textContent = title;
   $("under").textContent = text;
@@ -315,8 +347,11 @@ function blank(title, text, says) {
 }
 
 function showBoard(loaded) {
+  const before = picked && { joins: picked.joins.id, leaves: picked.leaves };
   data = loaded;
-  picked = null;
+  if (!data.complete) tab = "pickups";
+  // The play someone is looking at stays picked if it is still on the list.
+  picked = (before && data[tab].find((m) => m.joins.id === before.joins && m.leaves === before.leaves)) || null;
   document.querySelector(".board").classList.remove("empty");
   $("next").replaceChildren();
   $("versus").hidden = Boolean(data.sample) || !data.complete;
@@ -324,15 +359,23 @@ function showBoard(loaded) {
   const through = short(data.data_through, { month: "long", day: "numeric", year: "numeric" });
   $("source").textContent = data.stale ? `Last box score is from ${through}. Update the data.` : `Box scores up to ${through}`;
   $("about").innerHTML = data.sample
-    ? "<b>This is a sample league.</b> The players and box scores are real. To see your own team, start the app and run <code>python scripts/open_site.py</code>."
+    ? "<b>This is a sample league.</b> The players and box scores are real. To see your own team, run <code>python scripts/start.py</code>."
     : `<b>${esc(data.team)}.</b> ${data.opponent ? `Against ${esc(data.opponent)}, counting what both rosters produced since Monday. Yahoo only counts players who were in the lineup, so its score can differ.` : "Without an opponent, you are compared with the average of your league."}${data.unmatched.length ? ` Without NBA data, and counted as zero: ${esc(data.unmatched.join(", "))}.` : ""}`;
+  if (data.sample) notice("You are looking at a sample league. Start the app to see your own team.");
+  else if (data.new_week) {
+    notice("It's a new week. Who are you playing?", ["Change opponent", () => (data.complete ? $("opponent").focus() : sheetButton())], ["Same opponent", confirmRosters]);
+  } else if (data.old) {
+    notice(`Players entered on ${short(data.entered, { weekday: "long" })}. Still right?`, ["Yes", confirmRosters], ["Edit", sheetButton]);
+  } else notice("");
   render();
 }
+const confirmRosters = () => change(() => call("/api/v1/rosters/confirm", "POST"));
 
 async function call(path, method = "GET", body) {
   const headers = { Authorization: `Bearer ${token}` };
   if (body) headers["Content-Type"] = "application/json";
-  const answer = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+  const answer = await fetch(path, { method, headers, body: body && JSON.stringify(body) })
+    .catch(() => { throw new Error("The app is not running. Start it again, then reload this page."); });
   const reply = await answer.json().catch(() => ({}));
   if (!answer.ok) {
     const detail = typeof reply.detail === "string" ? reply.detail : "That could not be saved.";
@@ -341,36 +384,32 @@ async function call(path, method = "GET", body) {
   return reply;
 }
 
+let asked = 0;
 async function load() {
-  // open_site.py passes the token after #. Keep it for this tab and take it out of the address.
+  const mine = ++asked; // only the latest answer may draw
+  // The start script passes the token after #. Keep it in this browser and take it out of the address.
   if (/^#[\w-]{32,}$/.test(location.hash)) {
     token = location.hash.slice(1);
     history.replaceState(null, "", location.pathname);
-    try { sessionStorage.setItem("token", token); } catch { /* the token lasts until the tab reloads */ }
+    try { localStorage.setItem("token", token); } catch { /* private window: lasts until the tab reloads */ }
   } else {
-    try { token = sessionStorage.getItem("token") || ""; } catch { /* private window: show the sample */ }
+    try { token = localStorage.getItem("token") || ""; } catch { /* private window */ }
   }
   if (!token) return showBoard(await (await fetch("sample.json")).json());
   $("update").hidden = $("rosters").hidden = false;
   try {
     const board = await call("/api/v1/board");
+    if (mine !== asked) return;
     if (board.status === "ready") showBoard(board);
-    else if (board.confirm) {
-      blank("Are these still your rosters?", "They are more than a day old. If nobody was added, dropped or traded, one click is enough.", "Same guys? Then let's go.");
-      if (board.source === "yahoo") {
-        button("Read from Yahoo", async () => { await readLeague(board.league_id); await load(); });
-      }
-      button("Nothing changed", async () => { await call("/api/v1/rosters/confirm", "POST"); await load(); });
-      button("Edit players", sheetButton);
-    } else {
+    else {
       blank("Nothing on the board yet", board.source ? board.reason : "Add your players and your opponent's, and the coach will have a plan.", "No roster, no game plan.");
       button("Add players", sheetButton);
     }
   } catch (error) {
     if (error.status === 401) {
-      try { sessionStorage.removeItem("token"); } catch { /* nothing was stored */ }
-      blank("This link has expired", "Run python scripts/open_site.py again to open your board.", "Back to the locker room.");
-    } else blank("The app is not answering", "Start it with: python -m uvicorn app.api:app --host 127.0.0.1 --port 8000", "I can't coach an empty gym.");
+      try { localStorage.removeItem("token"); } catch { /* nothing was stored */ }
+      blank("This link has expired", "Start the app again to open your board.", "Back to the locker room.");
+    } else blank("The app is not answering", "Start it with: python scripts/start.py", "I can't coach an empty gym.");
   }
 }
 
@@ -382,7 +421,7 @@ $("update").addEventListener("click", async () => {
     if (data?.source === "yahoo" && (await call("/api/v1/yahoo")).connected) await readLeague(data.league_id);
     await load();
   } catch (error) {
-    $("source").textContent = error.message;
+    notice(esc(error.message));
   }
   $("update").disabled = false;
   $("update").textContent = "Update NBA data";
@@ -408,22 +447,17 @@ $("roster").addEventListener("change", async (e) => {
       return;
     }
     if (!date.value) return;
+    if (date.value < data.days[1]) { notice("Choose a day after today, or set him to Playing."); return; }
     mark = { status: "out", back: date.value };
   } else if (choice) mark = { status: choice };
-  try {
-    await call("/api/v1/availability", "PUT", { player_id: box.dataset.id, mark });
-    const keep = whose;
-    await load();
-    whose = keep;
-    roster();
-  } catch (error) { $("source").textContent = error.message; }
+  const id = box.dataset.id;
+  await change(() => call("/api/v1/availability", "PUT", { player_id: id, mark }));
+  document.querySelector(`.mark[data-id="${CSS.escape(id)}"] select`)?.focus({ preventScroll: true });
 });
 
-$("opponent").addEventListener("change", async (e) => {
-  try {
-    await call("/api/v1/opponent", "PUT", { team_id: e.target.value || null });
-    await load();
-  } catch (error) { $("source").textContent = error.message; }
+$("opponent").addEventListener("change", (e) => {
+  const team_id = e.target.value || null;
+  change(() => call("/api/v1/opponent", "PUT", { team_id }));
 });
 
 /* ---------- rosters ---------- */
@@ -443,7 +477,8 @@ function button(text, action) {
 }
 
 const SIDES = ["mine", "theirs"];
-let people = [], teams = { mine: [], theirs: [] };
+let people = [], teams = { mine: [], theirs: [] }, opened = "", warned = false;
+const draft = () => JSON.stringify([teams, $("rival").value.trim()]);
 
 function wrong(text) { $("wrong").textContent = text; }
 
@@ -469,6 +504,8 @@ async function getPeople() {
 
 async function openSheet() {
   $("sheet").showModal();
+  warned = false;
+  opened = draft();
   wrong("");
   const fields = [$("add-mine"), $("add-theirs"), $("go")];
   for (const f of fields) f.disabled = true; // a name typed before the list is here would be lost
@@ -477,6 +514,8 @@ async function openSheet() {
   showYahoo(yahoo).catch((error) => wrong(error.message));
   people = await getPeople();
   teams = { mine: [...saved.matchup.mine], theirs: [...saved.matchup.theirs] };
+  $("rival").value = saved.complete === false ? saved.teams.find((t) => t.id === saved.opponent_id)?.name.replace(/^Opponent$/, "") ?? "" : "";
+  opened = draft();
   $("lead").textContent = yahoo.configured
     ? "Or enter just this matchup. Type a few letters and press Enter."
     : "Just this matchup: your players and your opponent's. Type a few letters and press Enter.";
@@ -488,23 +527,22 @@ const sheetButton = () => openSheet().catch((error) => { $("lead").textContent =
 
 /* typing a name */
 
-const plainText = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f.'’]/g, "").replace(/-/g, " ").toLowerCase();
+const plainText = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f.'’]/g, "").replace(/-/g, " ").toLowerCase().replace(/ı/g, "i");
 
 function matches(query) {
   const words = plainText(query).split(/\s+/).filter(Boolean);
   const used = new Set([...teams.mine, ...teams.theirs]);
   if (!words.length) return [];
-  return people
-    .filter((p) => !used.has(p.id))
-    .map((p) => ({ p, parts: plainText(p.name).split(" ") }))
-    .filter(({ parts }) => words.every((w) => parts.some((part) => part.startsWith(w))))
-    .slice(0, 6).map(({ p }) => p);
+  const fits = ({ parts }) => words.every((w) => parts.some((part) => part.startsWith(w)))
+    || (words.length === 1 && parts.map((part) => part[0]).join("") === words[0]); // "sga"
+  return people.map((p) => ({ p, parts: plainText(p.name).split(" ") })).filter(fits)
+    .map(({ p }) => ({ ...p, used: used.has(p.id) })).sort((a, b) => a.used - b.used).slice(0, 6);
 }
 
 function drawTeam(side) {
   const names = Object.fromEntries(people.map((p) => [p.id, p.name]));
   const box = document.querySelector(`.team[data-side=${side}]`);
-  box.querySelector("label").textContent = `${side === "mine" ? "My team" : "Opponent"}${teams[side].length ? `, ${teams[side].length} players` : ""}`;
+  box.querySelector("label").textContent = `${side === "mine" ? "My team" : "Opponent"}${teams[side].length ? `, ${teams[side].length} ${teams[side].length === 1 ? "player" : "players"}` : ""}`;
   box.querySelector("ol").innerHTML = teams[side].map((id) =>
     `<li>${esc(names[id] ?? id)}<button type="button" data-id="${id}" aria-label="Remove ${esc(names[id] ?? id)}">×</button></li>`).join("");
 }
@@ -513,14 +551,16 @@ for (const side of SIDES) {
   const input = $(`add-${side}`), found = $(`found-${side}`);
   let options = [], at = 0;
   const draw = () => {
-    found.hidden = !options.length;
+    const typed = input.value.trim() !== "";
+    found.hidden = !typed;
     input.setAttribute("aria-expanded", options.length > 0);
-    found.innerHTML = options.map((p, i) => `<li role="option" id="${side}-${i}" data-i="${i}" aria-selected="${i === at}">${esc(p.name)}<small>${esc(p.team)}</small></li>`).join("");
+    found.innerHTML = options.map((p, i) => `<li role="option" id="${side}-${i}" data-i="${i}" aria-selected="${i === at && !p.used}"${p.used ? ' class="empty-note" aria-disabled="true"' : ""}>${esc(p.name)}<small>${p.used ? "already added" : esc(p.team)}</small></li>`).join("")
+      || '<li class="empty-note">Nobody by that name has played this season.</li>';
     if (options.length) input.setAttribute("aria-activedescendant", `${side}-${at}`);
     else input.removeAttribute("aria-activedescendant");
   };
   const look = () => { options = matches(input.value); at = 0; draw(); };
-  const add = (p) => { teams[side].unshift(p.id); input.value = ""; look(); drawTeam(side); input.focus(); };
+  const add = (p) => { if (!p || p.used) return; teams[side].unshift(p.id); input.value = ""; look(); drawTeam(side); input.focus(); };
   input.addEventListener("input", look);
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -529,14 +569,15 @@ for (const side of SIDES) {
       draw();
     } else if (e.key === "Enter") {
       e.preventDefault(); // Enter adds a player, it never sends the form
-      if (options[at]) add(options[at]);
-    } else if (e.key === "Escape" && options.length) { e.preventDefault(); options = []; draw(); }
+      add(options[at]);
+    } else if (e.key === "Escape" && input.value) { e.preventDefault(); input.value = ""; look(); }
   });
-  input.addEventListener("blur", () => { options = []; draw(); });
+  input.addEventListener("blur", () => { found.hidden = true; input.setAttribute("aria-expanded", false); });
+  input.addEventListener("focus", look);
   found.addEventListener("pointerdown", (e) => {
     e.preventDefault(); // keeps the cursor in the field
     const li = e.target.closest("li");
-    if (li) add(options[li.dataset.i]);
+    if (li?.dataset.i) add(options[li.dataset.i]);
   });
   document.querySelector(`.team[data-side=${side}] ol`).addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -549,13 +590,21 @@ for (const side of SIDES) {
 $("pair").addEventListener("submit", (e) => {
   e.preventDefault();
   work($("go"), "Saving", async () => {
-    await call("/api/v1/matchup", "POST", teams);
+    await call("/api/v1/matchup", "POST", { ...teams, opponent: $("rival").value.trim() || "Opponent" });
     $("sheet").close();
     await load();
   });
 });
 $("rosters").addEventListener("click", sheetButton);
-$("close").addEventListener("click", () => $("sheet").close());
+// Closing with changes asks once, so that ten typed names are not lost to one key.
+function leave(e) {
+  if (draft() === opened || warned) { $("sheet").close(); return; }
+  e.preventDefault();
+  warned = true;
+  wrong("Your changes are not saved. Close again to drop them.");
+}
+$("close").addEventListener("click", leave);
+$("sheet").addEventListener("cancel", leave);
 
 /* Yahoo */
 

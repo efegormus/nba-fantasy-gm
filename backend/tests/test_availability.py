@@ -48,6 +48,7 @@ def test_an_old_note_gives_way_to_games_he_has_played():
     back = date.today() - timedelta(days=20)
     marked = with_marks(guard_one={"status": "out", "back": back})["guard-one"]["week"]
     assert marked == with_marks()["guard-one"]["week"]
+    assert with_marks(guard_one={"status": "out", "back": back})["guard-one"]["marked"] is None
 
 
 def test_a_free_agent_who_is_out_is_not_suggested():
@@ -55,6 +56,15 @@ def test_a_free_agent_who_is_out_is_not_suggested():
     marks = {"free-big": Availability(status="out")}
     t = GMTools(t.status, t.snapshot, projector().for_snapshot(league(), availability=marks))
     assert all(p["joins"]["name"] != "Free Big" for p in board(t)["pickups"])
+
+
+def test_nobody_who_sits_out_is_suggested_even_if_the_drop_alone_helps():
+    # Dropping a player with many turnovers can help by itself. That is no reason to add
+    # somebody who does not play.
+    t = tools()
+    marks = {name: Availability(status="out") for name in ("free-big", "free-bench")}
+    t = GMTools(t.status, t.snapshot, projector().for_snapshot(league(), availability=marks))
+    assert t.waiver_scout()["candidates"] == []
 
 
 def test_playing_takes_no_date():

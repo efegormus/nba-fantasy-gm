@@ -1,6 +1,6 @@
-# Fantasy NBA GM
+# Fantasy Board
 
-![The coach's board: nine categories as magnets on a half court, a list of pickups, and the coach](docs/board.png)
+![Fantasy Board: nine categories as magnets on a half court, a list of pickups, and the coach](docs/board.png)
 
 *Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
 
@@ -26,7 +26,23 @@ Move analysis uses imported statistics, not forecasts or win probabilities. It r
 
 With projections, move analysis needs a fresh roster import and a selected team, but no imported statistics. Without them it falls back to comparing imported statistics.
 
-## Setup (macOS / Windows)
+## Start
+
+You need [Python 3.12 or newer](https://www.python.org/downloads/). Download this repository, then:
+
+- **Mac**: double-click `start.command`. If macOS blocks it, run `./start.command` in Terminal.
+- **Windows**: double-click `start.bat`.
+- **Anywhere**: `python3 scripts/start.py`
+
+The first start installs everything in the project's own folder and takes a minute or two. Every start gets the latest NBA games if they are more than six hours old, and opens the board in your browser. Keep the window open while you use it.
+
+1. Press **Players** and type your team and your opponent's. Initials work too: "sga".
+2. Look at **Pickups**: whom to add, whom to drop, and what it changes.
+3. Know that somebody is hurt? Mark him under **Who plays when**.
+
+To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app.
+
+## Setup by hand
 
 Install Python 3.12+. From the repository root:
 
@@ -85,7 +101,7 @@ These environment values initialize the target. Saved dashboard settings take pr
 
 ## NBA data
 
-Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask, except that adding players for the first time fetches them, because the names come from there. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
+Open **My Team → Update NBA data** to download the latest box scores and the schedule. They are also fetched on start when they are more than six hours old, and when you add players for the first time. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
 
 The projections also work on their own:
 

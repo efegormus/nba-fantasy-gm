@@ -1,6 +1,7 @@
 """Everything the website's board shows, in one read-only answer."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from fantasy_gm.matchup import lines, win_chances
@@ -25,20 +26,28 @@ def average(teams):
     return shown(np.where(counts > 0, sums / np.maximum(counts, 1), np.nan))
 
 
-def board(tools: GMTools) -> dict:
+def monday(day):
+    return day - timedelta(days=day.weekday())
+
+
+def board(tools: GMTools, now: datetime | None = None) -> dict:
     reason = tools.prerequisites()
     if reason is None and not tools.projected:
         reason = tools.projections["reason"]
+    saved = tools.snapshot and tools.snapshot.effective_at
+    zone = ZoneInfo("America/New_York")
+    today = (now or datetime.now(zone)).astimezone(zone).date()
+    entered = saved.astimezone(zone).date() if saved else None
+    # An opponent is only right for the week he was chosen in.
+    new_week = bool(entered and monday(entered) < monday(today))
+    about = {
+        "source": tools.snapshot.source if tools.snapshot else None,
+        "league_id": tools.status["league_id"],
+        "entered": str(entered) if entered else None,
+        "new_week": new_week,
+    }
     if reason:
-        # Rosters older than a day only need a look and a yes, not a new import.
-        old = tools.snapshot is not None and tools.status["freshness"] in ("AGING", "STALE")
-        return {
-            "status": "blocked",
-            "reason": reason,
-            "confirm": old,
-            "source": tools.snapshot.source if tools.snapshot else None,
-            "league_id": tools.status["league_id"],
-        }
+        return {"status": "blocked", "reason": reason, **about}
     people = {p.id: p for p in tools.snapshot.players}
     teams = {t.id: t.name for t in tools.snapshot.teams}
     me = tools.team_id
@@ -101,10 +110,15 @@ def board(tools: GMTools) -> dict:
     start = date.fromisoformat(tools.projections["starts"])
     return {
         "status": "ready",
+        **about,
+        "old": tools.status["freshness"] != "FRESH",
+        "taken": [
+            {"id": i, "name": people[i].name}
+            for i in tools.status["setup"].get("taken", [])
+            if i in people
+        ],
         "team": teams[me],
         "complete": tools.snapshot.complete,
-        "source": tools.snapshot.source,
-        "league_id": tools.status["league_id"],
         "teams": [{"id": key, "name": name} for key, name in teams.items() if key != me],
         "opponent_id": tools.opponent_id,
         "opponent": teams[tools.opponent_id] if tools.opponent_id else None,

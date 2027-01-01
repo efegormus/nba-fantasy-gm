@@ -31,7 +31,7 @@ All data endpoints require a random local bearer token. Origin headers, when pre
 
 `fantasy_gm` holds the projections and has no knowledge of leagues or the API. `app.projections` connects the two: it links imported players to NBA players and never changes a snapshot. The box scores are public files from GitHub, fetched only on request.
 
-The website in `web/` is plain HTML, CSS and JavaScript without a build step, served from `/`. The files are public and hold only a sample league. `scripts/open_site.py` passes the local token after `#` in the address, a part that browsers never send to a server; the page keeps it in session storage for that tab and removes it from the address. Names from imports are escaped before they reach the page.
+The website in `web/` is plain HTML, CSS and JavaScript without a build step, served from `/`. The files are public and hold only a sample league. `scripts/open_site.py` passes the local token after `#` in the address, a part that browsers never send to a server; the page keeps it in local storage for this address, so new tabs stay signed in, and removes it from the address bar. Names from imports are escaped before they reach the page.
 
 Yahoo is contacted only after the person connects it: `app.yahoo` uses the official read-only API with a token kept in a private file. There is no page scraping, session access or account change.
 

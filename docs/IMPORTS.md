@@ -1,6 +1,6 @@
 # Manual import contract
 
-Most people only need the website: press **Players** and type this week's two teams, or [connect Yahoo](YAHOO.md) to read the whole league. With two teams nobody knows who is free, so only players who usually are get suggested, and **is taken** removes one. After a day the site asks whether the players are still right.
+Most people only need the website: press **Players** and type this week's two teams, or [connect Yahoo](YAHOO.md) to read the whole league. With two teams nobody knows who is free, so only players who usually are get suggested, and **is taken** removes one. After a day the site shows their age and asks whether they are still right, and on Monday it asks for the new opponent.
 
 The rest of this page describes JSON and CSV files for the dashboard.
 

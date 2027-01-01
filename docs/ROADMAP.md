@@ -11,7 +11,8 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Real/demo isolation, manual import preview/validation/confirmation
 - Nine-category descriptive totals
 - Player projections from daily box scores and the schedule, tuned on 2025-26 and checked on 2026-27
-- A designed website, the coach's board, on the same API
+- A designed website on the same API, started with one click
+- A reminder to change the opponent when a new week begins
 - This week's two teams typed on the website
 - Yahoo sign-in that reads the whole league, its rules, the opponent and reported injuries. Waits for Yahoo's approval
 - Players marked by hand as out, out until a date, or playing

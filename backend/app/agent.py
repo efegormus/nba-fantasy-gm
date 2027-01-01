@@ -44,7 +44,13 @@ TOOL_NAMES = ("inspect_league", "waiver_scout", "trade_analyzer", "news_monitor"
 
 
 class GMTools:
-    def __init__(self, status: dict, snapshot: Snapshot | None, projections: dict | None = None):
+    def __init__(
+        self,
+        status: dict,
+        snapshot: Snapshot | None,
+        projections: dict | None = None,
+        lenient=False,
+    ):
         if snapshot and (
             snapshot.mode != status["mode"] or snapshot.league_id != status["league_id"]
         ):
@@ -56,6 +62,8 @@ class GMTools:
             "reason": "No projections were supplied.",
         }
         self.projected = self.projections["status"] == "ready"
+        # The board shows older rosters with their age instead of refusing them.
+        self.lenient = lenient
         opponent = status["setup"].get("opponent_team_id")
         teams = {t.id for t in snapshot.teams} if snapshot else set()
         self.opponent_id = opponent if opponent in teams and opponent != self.team_id else None
@@ -85,7 +93,7 @@ class GMTools:
             return "Import the current league snapshot first."
         if not self.team_id:
             return "Select your own fantasy team in League Setup."
-        if self.status["freshness"] != "FRESH":
+        if self.status["freshness"] != "FRESH" and not self.lenient:
             return "Refresh stale or aging league data before evaluating moves."
         if self.status["setup"]["scoring_format"] != "Head-to-Head 9 Categories":
             return "Decision tools currently support Head-to-Head 9 Categories only."
@@ -219,7 +227,12 @@ class GMTools:
         available = [
             p
             for p in self.snapshot.players
-            if p.availability in ("free_agent", "waiver") and p.id in known and p.id not in taken
+            if p.availability in ("free_agent", "waiver")
+            and p.id in known
+            and p.id not in taken
+            # Somebody who will not play only looks good because of who is dropped for him.
+            and known[p.id][horizon]["games"] > 0
+            and known[p.id][horizon]["chance"] >= LIKELY_OUT
         ]
         if not self.snapshot.complete:
             ranked = sorted(known, key=lambda key: -known[key]["healthy_value"])

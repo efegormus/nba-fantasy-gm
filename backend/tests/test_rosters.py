@@ -96,7 +96,7 @@ def test_stars_are_not_taken_for_free_agents_when_other_teams_are_unknown(send):
     assert joins and "Hurt Star" not in joins
 
 
-def test_old_rosters_need_one_yes(send):
+def test_old_players_are_shown_with_their_age_until_confirmed(send):
     assert send("POST", "/rosters/confirm").status_code == 409
     send("POST", "/matchup", **PAIR)
     old = confirmed(
@@ -104,10 +104,26 @@ def test_old_rosters_need_one_yes(send):
         datetime.now(timezone.utc) - timedelta(days=3),
     )
     send.service.import_snapshot("real", old)
-    blocked = send("GET", "/board").json()
-    assert blocked["status"] == "blocked" and blocked["confirm"] is True
+    shown = send("GET", "/board").json()
+    assert shown["status"] == "ready" and shown["old"] is True
     assert send("POST", "/rosters/confirm").is_success
-    assert send("GET", "/board").json()["status"] == "ready"
+    assert send("GET", "/board").json()["old"] is False
+
+
+@pytest.mark.parametrize("day, new", [(6, False), (7, False), (8, True)])
+def test_an_opponent_is_for_one_week(day, new):
+    # Entered on Monday 30 November 2026. The week ends with Sunday 6 December in New York.
+    t = against("b")
+    t.snapshot.effective_at = datetime(2026, 11, 30, 18, tzinfo=timezone.utc)
+    now = datetime(2026, 12, day, 4, tzinfo=timezone.utc)  # the evening before in New York
+    assert board(t, now)["new_week"] is new
+
+
+def test_taken_players_are_named_so_that_it_can_be_undone(send):
+    send("POST", "/matchup", **PAIR)
+    first = send("GET", "/board").json()["pickups"][0]["joins"]
+    send("PUT", "/taken", player_id=first["id"])
+    assert send("GET", "/board").json()["taken"] == [{"id": first["id"], "name": first["name"]}]
 
 
 def test_without_box_scores_the_names_are_missing(send, tmp_path):
