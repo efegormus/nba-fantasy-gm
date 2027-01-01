@@ -13,6 +13,7 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Player projections from daily box scores and the schedule, tuned on 2025-26 and checked on 2026-27
 - Coach's advice: one move for every category that is still close
 - Coach's trades for the weakest categories, with the need of the other team
+- Strategy: give up as many as two categories, and see what that costs compared with staying balanced
 - One page per question: matchup, pickups, trades, team, standings, playoffs, categories, setup
 - League view: places in every category, final table, playoffs and title chances
 - A designed website on the same API, started with one click

@@ -18,6 +18,8 @@ The coach's advice uses the same moves. A category is close when its chance is b
 
 His trades start from the league: each team's roster is ranked in every category over the next four weeks. For your lowest places he looks for the one-for-one trade that helps that category, raises your chance in it by at least 5 points and passes the fairness rule above. Then he names a category where the other team is weak and the trade helps them. If there is none, he says so. At most three are shown. Whether a manager accepts is not predicted.
 
+A category the user has given up is left out of every gain, every tip and the question of who can be dropped. Expected categories and the partner's side of a trade always count all nine.
+
 The rest of this section describes the fallback for imports with statistics but no projections, such as the demo league.
 
 For each imported team, aggregate all nine categories, including volume-weighted FG% and FT%. Across those team totals, compute each category's population mean and standard deviation. Categories with no variation or undefined percentages are excluded. Reverse the sign for turnovers. Each team's three lowest standardized categories define its current heuristic needs.

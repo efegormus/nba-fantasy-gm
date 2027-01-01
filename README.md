@@ -20,6 +20,7 @@ The **board** is the website for everyday use: add this week's players or connec
 - **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
 - **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
 - **Coach's trades:** for your weakest categories in the league, whom to offer, to which team and for whom, with the reason they may agree and a message to copy.
+- **Strategy:** give up one or two categories, and pickups, trades and advice stop counting them. The coach compares it with a balanced plan. In replays of two seasons, giving up a category [did not win more](docs/PROJECTIONS.md#giving-up-a-category).
 - **Eight pages, one job each:** Matchup, Pickups, Trades and My team for this week; Standings, Playoffs and Categories for the season; Setup and help.
 - **Season:** where every team stands in all nine categories, how the table should end, and the playoffs up to the champion, from 10,000 simulated seasons. Needs the whole league, which comes with Yahoo.
 - **Coach:** finds the categories that are still close against this week's opponent and names one move for each: whom to drop, whom to add, and how your chance changes. Plain rules on top of the projections, no language model.
