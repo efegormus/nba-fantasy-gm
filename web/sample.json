@@ -54,8 +54,8 @@
    "name": "Team 12"
   }
  ],
- "opponent_id": "t8",
- "opponent": "Team 8",
+ "opponent_id": "t10",
+ "opponent": "Team 10",
  "days_left": 3,
  "categories": [
   "FG%",
@@ -328,80 +328,44 @@
  ],
  "opponent_roster": [
   {
-   "id": "3136195",
-   "name": "Karl-Anthony Towns",
-   "nba_team": "NY",
+   "id": "4278073",
+   "name": "Shai Gilgeous-Alexander",
+   "nba_team": "OKC",
    "days": [
     false,
     true,
-    false,
     true,
     false,
-    true,
-    false
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "4869342",
-   "name": "Dyson Daniels",
-   "nba_team": "ATL",
-   "days": [
     false,
     true,
-    false,
-    true,
-    true,
-    false,
     true
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "3059318",
-   "name": "Joel Embiid",
-   "nba_team": "PHI",
-   "days": [
-    true,
-    false,
-    false,
-    true,
-    false,
-    true,
-    false
    ],
    "chance": 0.6666666666666666,
    "marked": null,
    "reported": null,
-   "last_played": "2026-12-29"
+   "last_played": "2026-12-31"
   },
   {
-   "id": "6442",
-   "name": "Kyrie Irving",
-   "nba_team": "DAL",
+   "id": "4432166",
+   "name": "Cade Cunningham",
+   "nba_team": "DET",
    "days": [
     true,
-    true,
     false,
     true,
     false,
+    true,
     false,
     true
    ],
    "chance": 0.0,
    "marked": null,
    "reported": null,
-   "last_played": "2026-12-16"
+   "last_played": "2026-11-22"
   },
   {
-   "id": "4432573",
-   "name": "Paolo Banchero",
+   "id": "4066320",
+   "name": "Desmond Bane",
    "nba_team": "ORL",
    "days": [
     true,
@@ -412,15 +376,87 @@
     false,
     true
    ],
-   "chance": 0.0,
+   "chance": 1.0,
    "marked": null,
    "reported": null,
-   "last_played": "2026-10-23"
+   "last_played": "2026-12-31"
   },
   {
-   "id": "4431767",
-   "name": "Christian Braun",
-   "nba_team": "DEN",
+   "id": "4397688",
+   "name": "Trey Murphy III",
+   "nba_team": "BKN",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "3078576",
+   "name": "Derrick White",
+   "nba_team": "BOS",
+   "days": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-30"
+  },
+  {
+   "id": "4278053",
+   "name": "Davion Mitchell",
+   "nba_team": "MIA",
+   "days": [
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "3448",
+   "name": "Brook Lopez",
+   "nba_team": "LAC",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "3907498",
+   "name": "Matisse Thybulle",
+   "nba_team": "LAL",
    "days": [
     false,
     true,
@@ -436,32 +472,68 @@
    "last_played": "2026-12-31"
   },
   {
-   "id": "4701230",
-   "name": "Jalen Johnson",
-   "nba_team": "ATL",
+   "id": "6440",
+   "name": "Tobias Harris",
+   "nba_team": "SA",
    "days": [
-    false,
     true,
     false,
     true,
+    false,
+    false,
+    true,
+    false
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "5041955",
+   "name": "Darryn Peterson",
+   "nba_team": "UTAH",
+   "days": [
+    true,
     true,
     false,
-    true
+    true,
+    false,
+    true,
+    false
    ],
    "chance": 0.0,
    "marked": null,
    "reported": null,
-   "last_played": "2026-12-12"
+   "last_played": "2026-12-14"
   },
   {
-   "id": "4684740",
-   "name": "Amen Thompson",
-   "nba_team": "HOU",
+   "id": "3138160",
+   "name": "Caleb Martin",
+   "nba_team": "DAL",
    "days": [
     true,
+    true,
     false,
     true,
     false,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "reported": null,
+   "last_played": "2026-12-29"
+  },
+  {
+   "id": "2990984",
+   "name": "Buddy Hield",
+   "nba_team": "CHI",
+   "days": [
+    false,
+    true,
+    false,
+    true,
     true,
     false,
     true
@@ -472,81 +544,9 @@
    "last_played": "2026-12-30"
   },
   {
-   "id": "3934672",
-   "name": "Jalen Brunson",
-   "nba_team": "NY",
-   "days": [
-    false,
-    true,
-    false,
-    true,
-    false,
-    true,
-    false
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "2991139",
-   "name": "Kris Dunn",
-   "nba_team": "DEN",
-   "days": [
-    false,
-    true,
-    true,
-    false,
-    true,
-    false,
-    true
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "4278585",
-   "name": "Collin Gillespie",
-   "nba_team": "PHX",
-   "days": [
-    false,
-    true,
-    false,
-    true,
-    true,
-    false,
-    false
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "4278402",
-   "name": "Jordan Goodwin",
-   "nba_team": "PHX",
-   "days": [
-    false,
-    true,
-    false,
-    true,
-    true,
-    false,
-    false
-   ],
-   "chance": 1.0,
-   "marked": null,
-   "reported": null,
-   "last_played": "2026-12-31"
-  },
-  {
-   "id": "4396909",
-   "name": "Aaron Nesmith",
-   "nba_team": "IND",
+   "id": "4066211",
+   "name": "Robert Williams III",
+   "nba_team": "POR",
    "days": [
     false,
     true,
@@ -559,7 +559,7 @@
    "chance": 0.6666666666666666,
    "marked": null,
    "reported": null,
-   "last_played": "2026-12-31"
+   "last_played": "2026-12-29"
   }
  ],
  "week": {
@@ -575,26 +575,26 @@
    "TO": 79.2456
   },
   "them": {
-   "FG%": 0.4652,
-   "FT%": 0.8136,
-   "3PM": 38.4069,
-   "PTS": 468.6913,
-   "REB": 206.1482,
-   "AST": 134.488,
-   "STL": 56.1254,
-   "BLK": 19.2572,
-   "TO": 48.0118
+   "FG%": 0.4598,
+   "FT%": 0.8776,
+   "3PM": 64.2059,
+   "PTS": 479.6898,
+   "REB": 139.648,
+   "AST": 112.5341,
+   "STL": 40.827,
+   "BLK": 20.3456,
+   "TO": 45.4934
   },
   "chance": {
-   "FG%": 0.0646,
-   "FT%": 0.1662,
-   "3PM": 1.0,
-   "PTS": 0.973,
-   "REB": 0.0753,
-   "AST": 0.9714,
-   "STL": 0.0007,
-   "BLK": 0.6318,
-   "TO": 0.0003
+   "FG%": 0.1018,
+   "FT%": 0.0032,
+   "3PM": 0.912,
+   "PTS": 0.9606,
+   "REB": 0.9255,
+   "AST": 0.9993,
+   "STL": 0.2573,
+   "BLK": 0.545,
+   "TO": 0.0001
   }
  },
  "month": {
@@ -635,63 +635,6 @@
  "pickups": [
   {
    "joins": {
-    "id": "4576060",
-    "name": "Ryan Kalkbrenner",
-    "nba_team": "CHA",
-    "days": [
-     false,
-     true,
-     true,
-     false,
-     true,
-     false,
-     true
-    ],
-    "chance": 1.0,
-    "marked": null,
-    "reported": null,
-    "last_played": "2026-12-31"
-   },
-   "leaves": "4592829",
-   "gain": 0.292,
-   "after": {
-    "you": {
-     "FG%": 0.4356,
-     "FT%": 0.7782,
-     "3PM": 76.5987,
-     "PTS": 605.4894,
-     "REB": 183.466,
-     "AST": 170.0817,
-     "STL": 37.6901,
-     "BLK": 23.2659,
-     "TO": 81.0152
-    },
-    "them": {
-     "FG%": 0.4652,
-     "FT%": 0.8136,
-     "3PM": 38.4069,
-     "PTS": 468.6913,
-     "REB": 206.1482,
-     "AST": 134.488,
-     "STL": 56.1254,
-     "BLK": 19.2572,
-     "TO": 48.0118
-    },
-    "chance": {
-     "FG%": 0.0885,
-     "FT%": 0.1651,
-     "3PM": 1.0,
-     "PTS": 0.9824,
-     "REB": 0.1629,
-     "AST": 0.9806,
-     "STL": 0.001,
-     "BLK": 0.795,
-     "TO": 0.0001
-    }
-   }
-  },
-  {
-   "joins": {
     "id": "4576087",
     "name": "Peyton Watson",
     "nba_team": "CLE",
@@ -710,7 +653,7 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4592492",
-   "gain": 0.251,
+   "gain": 0.399,
    "after": {
     "you": {
      "FG%": 0.4335,
@@ -724,26 +667,26 @@
      "TO": 82.078
     },
     "them": {
-     "FG%": 0.4652,
-     "FT%": 0.8136,
-     "3PM": 38.4069,
-     "PTS": 468.6913,
-     "REB": 206.1482,
-     "AST": 134.488,
-     "STL": 56.1254,
-     "BLK": 19.2572,
-     "TO": 48.0118
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
     },
     "chance": {
-     "FG%": 0.0736,
-     "FT%": 0.1481,
-     "3PM": 1.0,
-     "PTS": 0.9892,
-     "REB": 0.1437,
-     "AST": 0.9829,
-     "STL": 0.0018,
-     "BLK": 0.7944,
-     "TO": 0.0001
+     "FG%": 0.1144,
+     "FT%": 0.0025,
+     "3PM": 0.9496,
+     "PTS": 0.9833,
+     "REB": 0.9654,
+     "AST": 0.9997,
+     "STL": 0.3632,
+     "BLK": 0.7252,
+     "TO": 0.0
     }
    }
   },
@@ -767,7 +710,7 @@
     "last_played": "2026-12-30"
    },
    "leaves": "4592492",
-   "gain": 0.249,
+   "gain": 0.379,
    "after": {
     "you": {
      "FG%": 0.4333,
@@ -781,33 +724,33 @@
      "TO": 82.9966
     },
     "them": {
-     "FG%": 0.4652,
-     "FT%": 0.8136,
-     "3PM": 38.4069,
-     "PTS": 468.6913,
-     "REB": 206.1482,
-     "AST": 134.488,
-     "STL": 56.1254,
-     "BLK": 19.2572,
-     "TO": 48.0118
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
     },
     "chance": {
-     "FG%": 0.0726,
-     "FT%": 0.1582,
-     "3PM": 1.0,
-     "PTS": 0.9916,
-     "REB": 0.1556,
-     "AST": 0.9832,
-     "STL": 0.0019,
-     "BLK": 0.7694,
+     "FG%": 0.1131,
+     "FT%": 0.0029,
+     "3PM": 0.9485,
+     "PTS": 0.9869,
+     "REB": 0.9691,
+     "AST": 0.9997,
+     "STL": 0.3679,
+     "BLK": 0.6962,
      "TO": 0.0
     }
    }
   },
   {
    "joins": {
-    "id": "6478",
-    "name": "Nikola Vucevic",
+    "id": "4432165",
+    "name": "Jalen Suggs",
     "nba_team": "ORL",
     "days": [
      true,
@@ -823,52 +766,52 @@
     "reported": null,
     "last_played": "2026-12-31"
    },
-   "leaves": "4592829",
-   "gain": 0.22,
+   "leaves": "4592492",
+   "gain": 0.378,
    "after": {
     "you": {
-     "FG%": 0.4329,
-     "FT%": 0.7786,
-     "3PM": 78.646,
-     "PTS": 612.0455,
-     "REB": 185.6942,
-     "AST": 171.8885,
-     "STL": 37.8527,
-     "BLK": 21.8843,
-     "TO": 80.8175
+     "FG%": 0.431,
+     "FT%": 0.779,
+     "3PM": 80.0007,
+     "PTS": 620.2513,
+     "REB": 182.4452,
+     "AST": 177.8478,
+     "STL": 40.2219,
+     "BLK": 21.7517,
+     "TO": 85.0264
     },
     "them": {
-     "FG%": 0.4652,
-     "FT%": 0.8136,
-     "3PM": 38.4069,
-     "PTS": 468.6913,
-     "REB": 206.1482,
-     "AST": 134.488,
-     "STL": 56.1254,
-     "BLK": 19.2572,
-     "TO": 48.0118
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
     },
     "chance": {
-     "FG%": 0.0702,
-     "FT%": 0.1673,
-     "3PM": 1.0,
-     "PTS": 0.9863,
-     "REB": 0.1878,
-     "AST": 0.985,
-     "STL": 0.0011,
-     "BLK": 0.7054,
-     "TO": 0.0001
+     "FG%": 0.0938,
+     "FT%": 0.0034,
+     "3PM": 0.9596,
+     "PTS": 0.9848,
+     "REB": 0.9681,
+     "AST": 0.9999,
+     "STL": 0.4597,
+     "BLK": 0.6137,
+     "TO": 0.0
     }
    }
   },
   {
    "joins": {
-    "id": "3064290",
-    "name": "Aaron Gordon",
-    "nba_team": "LAC",
+    "id": "4592691",
+    "name": "Jake LaRavia",
+    "nba_team": "LAL",
     "days": [
-     true,
      false,
+     true,
      true,
      false,
      true,
@@ -881,40 +824,97 @@
     "last_played": "2026-12-31"
    },
    "leaves": "4592829",
-   "gain": 0.19,
+   "gain": 0.322,
    "after": {
     "you": {
-     "FG%": 0.4324,
-     "FT%": 0.7795,
-     "3PM": 78.5888,
-     "PTS": 618.1093,
-     "REB": 183.7546,
-     "AST": 172.5055,
-     "STL": 38.0905,
-     "BLK": 21.663,
-     "TO": 81.6597
+     "FG%": 0.4329,
+     "FT%": 0.7771,
+     "3PM": 78.6059,
+     "PTS": 610.0114,
+     "REB": 181.3348,
+     "AST": 170.839,
+     "STL": 39.3085,
+     "BLK": 21.9459,
+     "TO": 81.3058
     },
     "them": {
-     "FG%": 0.4652,
-     "FT%": 0.8136,
-     "3PM": 38.4069,
-     "PTS": 468.6913,
-     "REB": 206.1482,
-     "AST": 134.488,
-     "STL": 56.1254,
-     "BLK": 19.2572,
-     "TO": 48.0118
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
     },
     "chance": {
-     "FG%": 0.0671,
-     "FT%": 0.1739,
-     "3PM": 1.0,
-     "PTS": 0.9893,
-     "REB": 0.166,
-     "AST": 0.9863,
-     "STL": 0.0013,
-     "BLK": 0.6895,
-     "TO": 0.0001
+     "FG%": 0.1097,
+     "FT%": 0.0028,
+     "3PM": 0.9443,
+     "PTS": 0.9776,
+     "REB": 0.9645,
+     "AST": 0.9996,
+     "STL": 0.3997,
+     "BLK": 0.6289,
+     "TO": 0.0
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4576060",
+    "name": "Ryan Kalkbrenner",
+    "nba_team": "CHA",
+    "days": [
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "marked": null,
+    "reported": null,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592829",
+   "gain": 0.318,
+   "after": {
+    "you": {
+     "FG%": 0.4356,
+     "FT%": 0.7782,
+     "3PM": 76.5987,
+     "PTS": 605.4894,
+     "REB": 183.466,
+     "AST": 170.0817,
+     "STL": 37.6901,
+     "BLK": 23.2659,
+     "TO": 81.0152
+    },
+    "them": {
+     "FG%": 0.4598,
+     "FT%": 0.8776,
+     "3PM": 64.2059,
+     "PTS": 479.6898,
+     "REB": 139.648,
+     "AST": 112.5341,
+     "STL": 40.827,
+     "BLK": 20.3456,
+     "TO": 45.4934
+    },
+    "chance": {
+     "FG%": 0.1348,
+     "FT%": 0.0031,
+     "3PM": 0.9146,
+     "PTS": 0.9736,
+     "REB": 0.9712,
+     "AST": 0.9996,
+     "STL": 0.2998,
+     "BLK": 0.7258,
+     "TO": 0.0
     }
    }
   }
@@ -1391,5 +1391,773 @@
    }
   }
  ],
- "sample": true
+ "sample": true,
+ "forecast": {
+  "status": "ready",
+  "categories": [
+   "FG%",
+   "FT%",
+   "3PM",
+   "PTS",
+   "REB",
+   "AST",
+   "STL",
+   "BLK",
+   "TO"
+  ],
+  "data_through": "2026-12-31",
+  "teams": [
+   {
+    "id": "t6",
+    "name": "Team 6",
+    "mine": false,
+    "values": {
+     "FG%": 0.4832,
+     "FT%": 0.805,
+     "3PM": 69.0749,
+     "PTS": 633.6164,
+     "REB": 224.3135,
+     "AST": 160.1802,
+     "STL": 40.9056,
+     "BLK": 20.8358,
+     "TO": 75.3616
+    },
+    "places": {
+     "FG%": 4,
+     "FT%": 6,
+     "3PM": 3,
+     "PTS": 1,
+     "REB": 1,
+     "AST": 1,
+     "STL": 2,
+     "BLK": 7,
+     "TO": 11
+    },
+    "average_place": 4.0
+   },
+   {
+    "id": "t3",
+    "name": "Team 3",
+    "mine": false,
+    "values": {
+     "FG%": 0.4746,
+     "FT%": 0.8037,
+     "3PM": 76.7761,
+     "PTS": 606.6678,
+     "REB": 184.3385,
+     "AST": 108.4912,
+     "STL": 39.2844,
+     "BLK": 26.3426,
+     "TO": 64.8259
+    },
+    "places": {
+     "FG%": 6,
+     "FT%": 7,
+     "3PM": 2,
+     "PTS": 2,
+     "REB": 8,
+     "AST": 10,
+     "STL": 5,
+     "BLK": 2,
+     "TO": 7
+    },
+    "average_place": 5.44
+   },
+   {
+    "id": "t1",
+    "name": "Team 1",
+    "mine": false,
+    "values": {
+     "FG%": 0.4744,
+     "FT%": 0.8092,
+     "3PM": 59.7138,
+     "PTS": 556.0025,
+     "REB": 194.8068,
+     "AST": 132.229,
+     "STL": 32.345,
+     "BLK": 27.1313,
+     "TO": 69.2879
+    },
+    "places": {
+     "FG%": 7,
+     "FT%": 5,
+     "3PM": 6,
+     "PTS": 6,
+     "REB": 4,
+     "AST": 5,
+     "STL": 10,
+     "BLK": 1,
+     "TO": 9
+    },
+    "average_place": 5.89
+   },
+   {
+    "id": "t10",
+    "name": "Team 10",
+    "mine": false,
+    "values": {
+     "FG%": 0.4695,
+     "FT%": 0.8475,
+     "3PM": 68.1558,
+     "PTS": 497.7576,
+     "REB": 148.6716,
+     "AST": 119.5098,
+     "STL": 39.996,
+     "BLK": 22.5268,
+     "TO": 51.6347
+    },
+    "places": {
+     "FG%": 11,
+     "FT%": 1,
+     "3PM": 4,
+     "PTS": 9,
+     "REB": 12,
+     "AST": 7,
+     "STL": 3,
+     "BLK": 6,
+     "TO": 2
+    },
+    "average_place": 6.11
+   },
+   {
+    "id": "t2",
+    "name": "Team 2",
+    "mine": false,
+    "values": {
+     "FG%": 0.4708,
+     "FT%": 0.8351,
+     "3PM": 57.6328,
+     "PTS": 601.8536,
+     "REB": 193.9881,
+     "AST": 138.0915,
+     "STL": 35.2536,
+     "BLK": 22.6961,
+     "TO": 76.5669
+    },
+    "places": {
+     "FG%": 10,
+     "FT%": 2,
+     "3PM": 8,
+     "PTS": 3,
+     "REB": 6,
+     "AST": 4,
+     "STL": 8,
+     "BLK": 5,
+     "TO": 12
+    },
+    "average_place": 6.44
+   },
+   {
+    "id": "t5",
+    "name": "Team 5",
+    "mine": true,
+    "values": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "places": {
+     "FG%": 12,
+     "FT%": 3,
+     "3PM": 1,
+     "PTS": 4,
+     "REB": 10,
+     "AST": 2,
+     "STL": 6,
+     "BLK": 10,
+     "TO": 10
+    },
+    "average_place": 6.44
+   },
+   {
+    "id": "t12",
+    "name": "Team 12",
+    "mine": false,
+    "values": {
+     "FG%": 0.4894,
+     "FT%": 0.8096,
+     "3PM": 56.9996,
+     "PTS": 518.1173,
+     "REB": 183.2424,
+     "AST": 95.3154,
+     "STL": 33.9184,
+     "BLK": 23.9067,
+     "TO": 48.8794
+    },
+    "places": {
+     "FG%": 3,
+     "FT%": 4,
+     "3PM": 9,
+     "PTS": 8,
+     "REB": 9,
+     "AST": 12,
+     "STL": 9,
+     "BLK": 4,
+     "TO": 1
+    },
+    "average_place": 6.56
+   },
+   {
+    "id": "t4",
+    "name": "Team 4",
+    "mine": false,
+    "values": {
+     "FG%": 0.4953,
+     "FT%": 0.7695,
+     "3PM": 40.5377,
+     "PTS": 462.9403,
+     "REB": 201.8664,
+     "AST": 111.7137,
+     "STL": 36.3259,
+     "BLK": 25.234,
+     "TO": 59.4106
+    },
+    "places": {
+     "FG%": 2,
+     "FT%": 11,
+     "3PM": 12,
+     "PTS": 12,
+     "REB": 2,
+     "AST": 9,
+     "STL": 7,
+     "BLK": 3,
+     "TO": 4
+    },
+    "average_place": 6.89
+   },
+   {
+    "id": "t8",
+    "name": "Team 8",
+    "mine": false,
+    "values": {
+     "FG%": 0.4785,
+     "FT%": 0.7956,
+     "3PM": 44.1648,
+     "PTS": 473.4907,
+     "REB": 194.2797,
+     "AST": 129.3435,
+     "STL": 41.899,
+     "BLK": 13.6488,
+     "TO": 56.092
+    },
+    "places": {
+     "FG%": 5,
+     "FT%": 8,
+     "3PM": 11,
+     "PTS": 11,
+     "REB": 5,
+     "AST": 6,
+     "STL": 1,
+     "BLK": 12,
+     "TO": 3
+    },
+    "average_place": 6.89
+   },
+   {
+    "id": "t7",
+    "name": "Team 7",
+    "mine": false,
+    "values": {
+     "FG%": 0.4742,
+     "FT%": 0.7904,
+     "3PM": 58.1077,
+     "PTS": 549.4315,
+     "REB": 187.5116,
+     "AST": 114.4034,
+     "STL": 39.9099,
+     "BLK": 19.3049,
+     "TO": 63.4184
+    },
+    "places": {
+     "FG%": 8,
+     "FT%": 9,
+     "3PM": 7,
+     "PTS": 7,
+     "REB": 7,
+     "AST": 8,
+     "STL": 4,
+     "BLK": 9,
+     "TO": 6
+    },
+    "average_place": 7.22
+   },
+   {
+    "id": "t11",
+    "name": "Team 11",
+    "mine": false,
+    "values": {
+     "FG%": 0.4716,
+     "FT%": 0.7729,
+     "3PM": 65.125,
+     "PTS": 559.211,
+     "REB": 165.9633,
+     "AST": 141.3824,
+     "STL": 30.8763,
+     "BLK": 20.5723,
+     "TO": 66.4629
+    },
+    "places": {
+     "FG%": 9,
+     "FT%": 10,
+     "3PM": 5,
+     "PTS": 5,
+     "REB": 11,
+     "AST": 3,
+     "STL": 11,
+     "BLK": 8,
+     "TO": 8
+    },
+    "average_place": 7.78
+   },
+   {
+    "id": "t9",
+    "name": "Team 9",
+    "mine": false,
+    "values": {
+     "FG%": 0.5035,
+     "FT%": 0.7294,
+     "3PM": 46.8067,
+     "PTS": 487.0602,
+     "REB": 198.9265,
+     "AST": 100.8392,
+     "STL": 26.7756,
+     "BLK": 16.8874,
+     "TO": 60.107
+    },
+    "places": {
+     "FG%": 1,
+     "FT%": 12,
+     "3PM": 10,
+     "PTS": 10,
+     "REB": 3,
+     "AST": 11,
+     "STL": 12,
+     "BLK": 11,
+     "TO": 5
+    },
+    "average_place": 8.33
+   }
+  ],
+  "season": {
+   "week": 11,
+   "each_category": true,
+   "playoff_teams": 6,
+   "table": [
+    {
+     "id": "t6",
+     "name": "Team 6",
+     "mine": false,
+     "place": 1,
+     "now": [
+      51,
+      32,
+      7
+     ],
+     "wins": 108.7,
+     "losses": 71.3,
+     "playoffs": 0.99,
+     "champion": 0.181
+    },
+    {
+     "id": "t1",
+     "name": "Team 1",
+     "mine": false,
+     "place": 2,
+     "now": [
+      53,
+      35,
+      2
+     ],
+     "wins": 101.1,
+     "losses": 78.9,
+     "playoffs": 0.908,
+     "champion": 0.173
+    },
+    {
+     "id": "t2",
+     "name": "Team 2",
+     "mine": false,
+     "place": 3,
+     "now": [
+      48,
+      40,
+      2
+     ],
+     "wins": 95.0,
+     "losses": 85.0,
+     "playoffs": 0.735,
+     "champion": 0.169
+    },
+    {
+     "id": "t3",
+     "name": "Team 3",
+     "mine": false,
+     "place": 4,
+     "now": [
+      49,
+      38,
+      3
+     ],
+     "wins": 94.3,
+     "losses": 85.7,
+     "playoffs": 0.72,
+     "champion": 0.094
+    },
+    {
+     "id": "t4",
+     "name": "Team 4",
+     "mine": false,
+     "place": 5,
+     "now": [
+      50,
+      38,
+      2
+     ],
+     "wins": 93.4,
+     "losses": 86.6,
+     "playoffs": 0.676,
+     "champion": 0.053
+    },
+    {
+     "id": "t5",
+     "name": "Team 5",
+     "mine": true,
+     "place": 6,
+     "now": [
+      41,
+      48,
+      1
+     ],
+     "wins": 88.6,
+     "losses": 91.4,
+     "playoffs": 0.469,
+     "champion": 0.119
+    },
+    {
+     "id": "t12",
+     "name": "Team 12",
+     "mine": false,
+     "place": 7,
+     "now": [
+      42,
+      46,
+      2
+     ],
+     "wins": 88.4,
+     "losses": 91.6,
+     "playoffs": 0.452,
+     "champion": 0.062
+    },
+    {
+     "id": "t7",
+     "name": "Team 7",
+     "mine": false,
+     "place": 8,
+     "now": [
+      39,
+      47,
+      4
+     ],
+     "wins": 86.2,
+     "losses": 93.8,
+     "playoffs": 0.358,
+     "champion": 0.053
+    },
+    {
+     "id": "t11",
+     "name": "Team 11",
+     "mine": false,
+     "place": 9,
+     "now": [
+      40,
+      46,
+      4
+     ],
+     "wins": 85.1,
+     "losses": 94.9,
+     "playoffs": 0.313,
+     "champion": 0.034
+    },
+    {
+     "id": "t10",
+     "name": "Team 10",
+     "mine": false,
+     "place": 10,
+     "now": [
+      35,
+      51,
+      4
+     ],
+     "wins": 81.8,
+     "losses": 98.2,
+     "playoffs": 0.173,
+     "champion": 0.027
+    },
+    {
+     "id": "t8",
+     "name": "Team 8",
+     "mine": false,
+     "place": 11,
+     "now": [
+      35,
+      53,
+      2
+     ],
+     "wins": 80.4,
+     "losses": 99.6,
+     "playoffs": 0.134,
+     "champion": 0.029
+    },
+    {
+     "id": "t9",
+     "name": "Team 9",
+     "mine": false,
+     "place": 12,
+     "now": [
+      40,
+      49,
+      1
+     ],
+     "wins": 76.9,
+     "losses": 103.1,
+     "playoffs": 0.07,
+     "champion": 0.008
+    }
+   ],
+   "matchups": [
+    {
+     "teams": [
+      {
+       "id": "t1",
+       "name": "Team 1",
+       "mine": false
+      },
+      {
+       "id": "t2",
+       "name": "Team 2",
+       "mine": false
+      }
+     ],
+     "won": [
+      3.7,
+      5.3
+     ],
+     "chance": 0.279
+    },
+    {
+     "teams": [
+      {
+       "id": "t3",
+       "name": "Team 3",
+       "mine": false
+      },
+      {
+       "id": "t12",
+       "name": "Team 12",
+       "mine": false
+      }
+     ],
+     "won": [
+      2.3,
+      6.7
+     ],
+     "chance": 0.056
+    },
+    {
+     "teams": [
+      {
+       "id": "t4",
+       "name": "Team 4",
+       "mine": false
+      },
+      {
+       "id": "t11",
+       "name": "Team 11",
+       "mine": false
+      }
+     ],
+     "won": [
+      4.3,
+      4.7
+     ],
+     "chance": 0.405
+    },
+    {
+     "teams": [
+      {
+       "id": "t5",
+       "name": "Team 5",
+       "mine": true
+      },
+      {
+       "id": "t10",
+       "name": "Team 10",
+       "mine": false
+      }
+     ],
+     "won": [
+      4.7,
+      4.3
+     ],
+     "chance": 0.599
+    },
+    {
+     "teams": [
+      {
+       "id": "t6",
+       "name": "Team 6",
+       "mine": false
+      },
+      {
+       "id": "t9",
+       "name": "Team 9",
+       "mine": false
+      }
+     ],
+     "won": [
+      7.7,
+      1.3
+     ],
+     "chance": 1.0
+    },
+    {
+     "teams": [
+      {
+       "id": "t7",
+       "name": "Team 7",
+       "mine": false
+      },
+      {
+       "id": "t8",
+       "name": "Team 8",
+       "mine": false
+      }
+     ],
+     "won": [
+      3.7,
+      5.3
+     ],
+     "chance": 0.217
+    }
+   ],
+   "bracket": [
+    [
+     {
+      "teams": [
+       {
+        "id": "t6",
+        "name": "Team 6",
+        "mine": false
+       },
+       null
+      ],
+      "winner": "t6",
+      "chance": null
+     },
+     {
+      "teams": [
+       {
+        "id": "t3",
+        "name": "Team 3",
+        "mine": false
+       },
+       {
+        "id": "t4",
+        "name": "Team 4",
+        "mine": false
+       }
+      ],
+      "winner": "t3",
+      "chance": 0.511
+     },
+     {
+      "teams": [
+       {
+        "id": "t1",
+        "name": "Team 1",
+        "mine": false
+       },
+       null
+      ],
+      "winner": "t1",
+      "chance": null
+     },
+     {
+      "teams": [
+       {
+        "id": "t2",
+        "name": "Team 2",
+        "mine": false
+       },
+       {
+        "id": "t5",
+        "name": "Team 5",
+        "mine": true
+       }
+      ],
+      "winner": "t5",
+      "chance": 0.547
+     }
+    ],
+    [
+     {
+      "teams": [
+       {
+        "id": "t6",
+        "name": "Team 6",
+        "mine": false
+       },
+       {
+        "id": "t3",
+        "name": "Team 3",
+        "mine": false
+       }
+      ],
+      "winner": "t6",
+      "chance": 0.606
+     },
+     {
+      "teams": [
+       {
+        "id": "t1",
+        "name": "Team 1",
+        "mine": false
+       },
+       {
+        "id": "t5",
+        "name": "Team 5",
+        "mine": true
+       }
+      ],
+      "winner": "t1",
+      "chance": 0.503
+     }
+    ],
+    [
+     {
+      "teams": [
+       {
+        "id": "t6",
+        "name": "Team 6",
+        "mine": false
+       },
+       {
+        "id": "t1",
+        "name": "Team 1",
+        "mine": false
+       }
+      ],
+      "winner": "t1",
+      "chance": 0.548
+     }
+    ]
+   ]
+  }
+ }
 }

@@ -11,8 +11,13 @@
 <body>
 <main>
 
-<p id="brand">Fantasy Board</p>
+<nav aria-label="Views">
+  <p id="brand">Fantasy Board</p>
+  <a href="#week" aria-current="page">This week</a>
+  <a href="#league">League</a>
+</nav>
 
+<div id="week-view">
 <section class="board" aria-labelledby="title">
   <div id="notice" role="status" hidden></div>
   <div class="court">
@@ -110,8 +115,37 @@
   </div>
 </section>
 
+</div>
+
+<div id="league-view" hidden>
+<section class="board playoffs">
+  <div class="headline"><h1 id="favourite"></h1><p id="favourite-why"></p></div>
+  <div id="bracket"></div>
+  <div class="aside"><p id="league-coach"></p></div>
+</section>
+
+<section class="board tables">
+  <div>
+    <h2>How the table should end</h2>
+    <table id="standings"><thead><tr><th>Team</th><th class="narrow">Now</th><th>At the end</th><th>Playoffs</th><th>Title</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div>
+    <h2 id="matchups-title">This week</h2>
+    <ol id="matchups"></ol>
+  </div>
+</section>
+
+<section class="board leaders">
+  <div>
+    <h2>Who is where in every category</h2>
+    <p class="hint">Places by what each roster should produce over the next four weeks. First place has the fewest turnovers.</p>
+    <div class="scroll"><table id="leaders"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+</div>
+
 <footer>
-  <p><b>How sure is this?</b> Over seven weeks this season, categories given 75% were won 75% of the time, and those given 85% were won 85% of the time.</p>
+  <p><b>How sure is this?</b> Over seven weeks this season, categories given 75% were won 75% of the time. <span id="sure-league">In made-up leagues of 2024-25, the forecast of who makes the playoffs was about as good as its chances said. Title favourites won a little less often than it thought.</span></p>
   <p><b>What the coach can't see:</b> injury news. A faint cross means the player missed most of his team's last three games. Mark players who are out under Who plays when.</p>
   <p id="about"></p>
 </footer>
