@@ -165,7 +165,7 @@ class Projector:
             found["season"] = project(games, schedule, today, 7, SEASON)
             for table in found.values():
                 per_game = table[[f"{s}_pg" for s in data.STATS]].set_axis(list(data.STATS), axis=1)
-                table["healthy"] = categories_won(per_game * GAMES_PER_WEEK).sum(axis=1)
+                table["healthy"] = categories_won(per_game * GAMES_PER_WEEK).to_numpy().tolist()
             # Plain rows: hundreds of players are looked up one by one for every answer.
             self._projected = (
                 key,
@@ -304,7 +304,9 @@ class Projector:
                 "season": weekly_lines(projected["season"][box_id], calendar, first_day, today)
                 if snapshot.league
                 else None,
-                "healthy_value": float(week["healthy"]),
+                # What he adds per category in a week when healthy, and in total.
+                "healthy": week["healthy"],
+                "healthy_value": float(sum(week["healthy"])),
             }
         return {"status": "ready", "reason": None, **about, "players": players}
 

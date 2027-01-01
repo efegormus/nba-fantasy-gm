@@ -5,6 +5,8 @@ from .config import league_id_from_url
 
 Mode = Literal["demo", "real"]
 CATEGORIES = ["PTS", "REB", "AST", "STL", "BLK", "3PM", "FG%", "FT%", "TO"]
+Category = Literal["PTS", "REB", "AST", "STL", "BLK", "3PM", "FG%", "FT%", "TO"]
+GIVEN_UP = 2  # more than this, and a week can hardly be won
 
 
 class StrictModel(BaseModel):
@@ -43,6 +45,8 @@ class Availability(StrictModel):
 class LeagueSetup(StrictModel):
     availability: dict[str, Availability] = Field(default_factory=dict, max_length=500)
     taken: list[str] = Field(default_factory=list, max_length=500)
+    # Categories this team has given up, so that moves are judged on the others.
+    punt: list[Category] = Field(default_factory=list, max_length=GIVEN_UP)
     league_url: str
     scoring_format: Literal["Head-to-Head 9 Categories", "Head-to-Head Points", "Rotisserie"] = (
         "Head-to-Head 9 Categories"
@@ -50,6 +54,13 @@ class LeagueSetup(StrictModel):
     rules: Rules = Field(default_factory=Rules)
     managed_team_id: str | None = None
     opponent_team_id: str | None = None
+
+    @field_validator("punt")
+    @classmethod
+    def different(cls, value):
+        if len(set(value)) != len(value):
+            raise ValueError("Name every category once")
+        return value
 
     @field_validator("league_url")
     @classmethod

@@ -137,6 +137,7 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
         "opponent": teams[tools.opponent_id] if tools.opponent_id else None,
         "days_left": days_left,
         "categories": ORDER,
+        "punt": tools.punt,
         "days": [str(start + timedelta(days=n)) for n in range(7)],
         "data_through": tools.projections["data_through"],
         "stale": tools.projections["stale"],
