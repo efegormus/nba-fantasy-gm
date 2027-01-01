@@ -8,7 +8,9 @@ The [official Ollama tool-calling protocol](https://docs.ollama.com/capabilities
 
 ## Numerical methods
 
-With projections, both move tools use one measure: the expected number of categories won per week, averaged over the other teams. A move's gain is that number after the move minus before. [Projections](PROJECTIONS.md) explains how the chances are built and how well they held. Small gains are reported as they are; below 0.02 they are not shown.
+With projections, both move tools use one measure: the expected number of categories won per week, averaged over the other teams. When an opponent is set, pickups are judged on that matchup instead: what both rosters produced since Monday plus the projection until Sunday. A dropped player keeps what he already produced. A move's gain is that number after the move minus before. [Projections](PROJECTIONS.md) explains how the chances are built and how well they held. Small gains are reported as they are; below 0.02 they are not shown.
+
+A healthy player is offered as a drop only if free agency holds somebody about as good in the long run. Otherwise a good week would cost a good player.
 
 An injured player (less than 50% chance to play) is offered as a drop only for somebody who is at least as good when both are healthy. Rostered players without a game this season count as zero and are listed.
 

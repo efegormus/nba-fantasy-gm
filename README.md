@@ -6,7 +6,7 @@
 
 A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You import who owns whom; the projections come from real NBA box scores.
 
-The **board** is the website for everyday use. The Streamlit **GM Workspace** is where you set up the league, import rosters and review evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
+The **board** is the website for everyday use: paste rosters, choose an opponent, try pickups and trades. The Streamlit **GM Workspace** holds the league rules, file imports and saved evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
 ## Current capabilities
 
@@ -17,7 +17,7 @@ The **board** is the website for everyday use. The Streamlit **GM Workspace** is
 - Correct aggregate FG% / FT%, turnover direction and missing-stat handling.
 - **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
 - **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
-- **Waiver scout:** ranks add/drop moves by the extra categories you should win over the next 7 days. An injured player who is better when healthy is not offered as a drop.
+- **Waiver scout:** says whom to drop and whom to add to beat this week's opponent. It counts what both rosters produced since Monday and the games left until Sunday, so it ignores categories that are already decided. Injured players who are better when healthy, and players better than anyone in free agency, are not offered as drops.
 - **Trade analyzer:** ranks one-for-one swaps by what they add for you. Swaps that help both teams come first, then ones that are about even for the partner. In this format, few swaps help both.
 - **News monitor:** turns fresh, explicitly typed, user-verified reports into source-linked lineup/role checks or waiver monitoring. Conflicting, stale or unverified latest reports withhold follow-ups. It does not fetch live news or infer recovery dates.
 - **GM workflow:** collects evidence, records tool execution, and displays provisional results. A joint decision review consolidates input/news checks, links relevant reports and flags alternatives sharing players across waiver/trade tools. Reports persist with their original snapshot, goal, selected team, rules and workflow version; review them in **Analysis history**. Optional local tool calling cannot execute transactions or change league data.
@@ -64,7 +64,7 @@ python scripts/open_site.py
 
 Without a token, http://127.0.0.1:8000 shows a sample league.
 
-For setup and imports, launch the dashboard:
+Press **Rosters** to paste your league's teams and choose this week's opponent. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
 
 ```sh
 python -m streamlit run dashboard/main.py --server.address 127.0.0.1

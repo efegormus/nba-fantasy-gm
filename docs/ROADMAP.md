@@ -12,6 +12,8 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Nine-category descriptive totals
 - Player projections from daily box scores and the schedule, tuned on 2025-26 and checked on 2026-27
 - A designed website, the coach's board, on the same API
+- Rosters pasted on the website, with names checked against NBA data
+- Pickups against this week's opponent, including what was already played
 - Win chances per category for each roster, and waiver/trade ranking by expected categories won
 - Read-only GM tools: provisional add/drop comparison, one-for-one mutual trade heuristic, imported-news evidence
 - Position/bench/injury-slot matching with feasible/unknown/infeasible outcomes and current-period acquisition checks
@@ -24,15 +26,15 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 ## Next
 
 1. The user confirmed the three guiding principles: waiver/add-drop, mutually beneficial trades, and news/injury analysis. Refine their evaluation quality.
-2. Use this week's actual opponent and the games already played in the matchup, instead of an average opponent over the next 7 days.
+2. Suggest two or three moves that work together within the weekly limit, and say on which day to make them.
 3. Extend existing roster/acquisition checks to pending transactions, trade restrictions, schedule locks and machine-readable waiver rules.
 4. Add authorized news refresh and evidence for replacement/rotation opportunities beyond the existing typed-report follow-ups.
 5. Improve strategy customization, punt choices, combined-plan feasibility beyond existing shared-player conflict flags, and trade candidate quality.
 6. Build reviewable multi-step plans and scoped conversational memory on the persisted run/evidence archive.
-7. Move league setup and roster import from the Streamlit dashboard to the website.
+7. Move league rules from the Streamlit dashboard to the website.
 8. Evaluate a locally installed tool-capable model on real user goals; improve planning without letting models invent numerical evidence.
 9. Add optional scheduling and deduplicated notifications only after decision quality is validated.
 
 ## Not claimed
 
-The current optional local model integration is a bounded tool selector, not a fully autonomous GM. Win chances assume that every rostered game counts and that the opponent is an average of the league, not this week's actual opponent. No live-news connection or end-to-end local-model run has been verified. Yahoo transactions remain manual.
+The current optional local model integration is a bounded tool selector, not a fully autonomous GM. Win chances assume that every rostered game counts, so a matchup can differ from Yahoo's score, which only counts players in the lineup. No live-news connection or end-to-end local-model run has been verified. Yahoo transactions remain manual.
