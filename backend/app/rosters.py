@@ -17,6 +17,12 @@ from .schemas import Player, Snapshot
 
 POSITIONS = {"PG", "SG", "G", "SF", "PF", "F", "C", "UTIL"}
 TAIL = re.compile(r"\s+[A-Za-z]{2,4}\s*-\s*([A-Za-z+,/ ]+)$")
+# A line that only holds "NYK - PG,SG" belongs to the name above it.
+ONLY_TAIL = re.compile(
+    r"^[A-Za-z]{2,4}\s*-\s*(?:(?:PG|SG|G|SF|PF|F|C|Util|IL\+?)[,/ ]*)+$", re.IGNORECASE
+)
+# Link texts that come along when a Yahoo page is copied.
+NOISE = {"player note", "player notes", "new player note", "no new player notes", "video forecast"}
 MAX_TEAMS, MAX_PLAYERS = 30, 40
 
 
@@ -30,11 +36,21 @@ def read_line(line):
     return line[: found.start()].strip(), [p for p in listed if p in POSITIONS]
 
 
+def tidy(block):
+    """The lines of one team, without link texts and with split lines joined again."""
+    lines = []
+    for line in (line.strip() for line in block.splitlines()):
+        if not line or line.casefold() in NOISE:
+            continue
+        if ONLY_TAIL.match(line) and len(lines) > 1:
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+    return lines
+
+
 def read_teams(text):
-    blocks = [
-        [line.strip() for line in block.splitlines() if line.strip()]
-        for block in re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip())
-    ]
+    blocks = [tidy(b) for b in re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip())]
     teams = [block for block in blocks if block]
     if len(teams) < 2:
         raise ValueError("Paste at least two teams, with an empty line between them.")

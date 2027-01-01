@@ -16,7 +16,7 @@ const SPOKEN = {
 };
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
-let data, tab = "pickups", picked = null, token = "";
+let data, tab = "pickups", picked = null, token = "", whose = "ours";
 
 function surname(name) {
   const words = name.split(" ");
@@ -234,20 +234,37 @@ const CROSS = [
 const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
 const short = (iso, options) => day(iso).toLocaleDateString("en-US", options);
 
+// What the person knows about a player: nothing, out, out until a date, or playing.
+function marker(p) {
+  if (data.sample || !p.nba_team) return "";
+  const now = !p.marked ? "" : p.marked.status === "playing" ? "playing" : p.marked.back ? "until" : "out";
+  const choice = (value, text) => `<option value="${value}"${value === now ? " selected" : ""}>${text}</option>`;
+  const look = now === "playing" ? "on" : now ? "set" : "";
+  return `<span class="mark" data-id="${esc(p.id)}"><select class="${look}" aria-label="Is ${esc(p.name)} playing?">${
+    choice("", "Auto")}${choice("out", "Out")}${choice("until", "Out until")}${choice("playing", "Playing")}</select>${
+    now === "until" ? `<input class="set" type="date" value="${p.marked.back}" aria-label="${esc(p.name)} is back on">` : ""}</span>`;
+}
+
 // Days after Sunday belong to the next matchup.
 const later = (i) => (data.opponent && i >= data.days_left ? " later" : "");
 
 function roster() {
   $("roster").tHead.innerHTML = `<tr><th>Player</th>${data.days.map((d, i) =>
     `<th class="d${later(i)}">${short(d, { weekday: "short" }).slice(0, 2)}<br>${day(d).getDate()}</th>`).join("")}<th class="g">${data.opponent ? "Games left" : "Games"}</th></tr>`;
+  const theirs = whose === "theirs" && data.opponent;
+  $("whose").hidden = !data.opponent_roster.length;
+  $("tip").hidden = Boolean(data.sample);
+  $("theirs-tab").textContent = data.opponent || "";
+  $("ours").setAttribute("aria-pressed", !theirs);
+  $("theirs-tab").setAttribute("aria-pressed", Boolean(theirs));
   const row = (p, kind, r) => {
-    const out = p.chance < 0.5;
+    const out = p.chance < 0.5 && !p.marked;
     const last = p.last_played ? `last played ${short(p.last_played, { month: "short", day: "numeric" })}` : "no game this season";
-    return `<tr class="${kind}${out ? " faint" : ""}"><td><b>${esc(p.name)}</b>${out && kind !== "gone" ? `<small>${last}</small>` : ""}</td>${
+    return `<tr class="${kind}${out ? " faint" : ""}"><td><b>${esc(p.name)}</b>${out && kind !== "gone" ? `<small>${last}</small>` : ""}${kind === "gone" ? "" : marker(p)}</td>${
       p.days.map((on, i) => `<td class="d${later(i)}">${on ? `<svg viewBox="0 0 26 26" role="img" aria-label="plays"><path d="${CROSS[(r * 3 + i * 5) % 6]}"/></svg>` : ""}</td>`).join("")
     }<td class="g hand">${p.days.filter((on, i) => on && !later(i)).length}</td></tr>`;
   };
-  $("roster").tBodies[0].innerHTML = data.roster.map((p, r) =>
+  $("roster").tBodies[0].innerHTML = theirs ? data.opponent_roster.map((p, r) => row(p, "", r)).join("") : data.roster.map((p, r) =>
     picked?.leaves === p.id ? row(p, "gone", r) + row(picked.joins, "joins", r + 1) : row(p, "", r)).join("");
 }
 
@@ -354,6 +371,37 @@ $("update").addEventListener("click", async () => {
   $("update").textContent = "Update NBA data";
 });
 
+for (const [id, side] of [["ours", "ours"], ["theirs-tab", "theirs"]]) {
+  $(id).addEventListener("click", () => { whose = side; roster(); });
+}
+
+$("roster").addEventListener("change", async (e) => {
+  const box = e.target.closest(".mark");
+  if (!box) return;
+  const choice = box.querySelector("select").value;
+  let mark = null;
+  if (choice === "until") {
+    let date = box.querySelector("input");
+    if (!date) {
+      // Ask for the day first. Nothing changes until there is one.
+      date = Object.assign(document.createElement("input"), { type: "date", className: "set", min: data.days[1] });
+      date.setAttribute("aria-label", "Back on");
+      box.append(date);
+      date.focus();
+      return;
+    }
+    if (!date.value) return;
+    mark = { status: "out", back: date.value };
+  } else if (choice) mark = { status: choice };
+  try {
+    await call("/api/v1/availability", "PUT", { player_id: box.dataset.id, mark });
+    const keep = whose;
+    await load();
+    whose = keep;
+    roster();
+  } catch (error) { $("source").textContent = error.message; }
+});
+
 $("opponent").addEventListener("change", async (e) => {
   try {
     await call("/api/v1/opponent", "PUT", { team_id: e.target.value || null });
@@ -408,7 +456,15 @@ function problems(teams) {
 
 async function check() {
   const text = $("text").value;
-  const { teams } = await call("/api/v1/rosters/check", "POST", { text });
+  const ask = () => call("/api/v1/rosters/check", "POST", { text });
+  const { teams } = await ask().catch(async (error) => {
+    if (error.status !== 409) throw error;
+    // First use: names are checked against the box scores, so those have to be here.
+    $("wrong").textContent = "Downloading NBA data first. This happens once and takes up to a minute.";
+    await call("/api/v1/projections/refresh", "POST");
+    $("wrong").textContent = "";
+    return ask();
+  });
   checked = text;
   const mine = $("mine").value || saved.team_id, theirs = $("theirs").value || saved.opponent_id;
   $("mine").innerHTML = options(teams, mine, "Choose");

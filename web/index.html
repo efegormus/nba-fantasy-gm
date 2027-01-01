@@ -96,13 +96,18 @@
   </div>
   <div>
     <h2>Who plays when</h2>
+    <div class="tabs" id="whose" hidden>
+      <button id="ours" aria-pressed="true">My team</button>
+      <button id="theirs-tab" aria-pressed="false"></button>
+    </div>
+    <p id="tip" hidden>Know something the box scores don't? Say who is out and the whole board changes.</p>
     <table id="roster"><thead></thead><tbody></tbody></table>
   </div>
 </section>
 
 <footer>
   <p><b>How sure is this?</b> Over seven weeks this season, categories given 75% were won 75% of the time, and those given 85% were won 85% of the time.</p>
-  <p><b>What the coach can't see:</b> injury news. A faint cross means the player missed most of his team's last three games. Check before you drop or start him.</p>
+  <p><b>What the coach can't see:</b> injury news. A faint cross means the player missed most of his team's last three games. Mark players who are out under Who plays when.</p>
   <p id="about"></p>
 </footer>
 

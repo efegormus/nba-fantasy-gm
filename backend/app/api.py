@@ -12,7 +12,7 @@ from .config import Settings, get_settings
 from .demo import demo_snapshot
 from .projections import Projector, public
 from .providers import parse_import
-from .schemas import LeagueSetup, Mode, Snapshot
+from .schemas import Availability, LeagueSetup, Mode, Snapshot
 from .service import LeagueService
 from .storage import database
 from .rosters import as_text, build_snapshot, confirmed, read_rosters
@@ -41,6 +41,11 @@ class RosterImport(RosterText):
 
 class Opponent(BaseModel):
     team_id: str | None
+
+
+class Mark(BaseModel):
+    player_id: str
+    mark: Availability | None = Field(description="None leaves it to the model")
 
 
 class ImportRequest(BaseModel):
@@ -92,6 +97,9 @@ def create_app(
 
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
+    def projected(mode, snapshot):
+        return projector.for_snapshot(snapshot, availability=service.setup(mode).availability)
+
     @app.get("/health")
     def health():
         return {"status": "ok", "yahoo_api": "disabled"}
@@ -137,7 +145,7 @@ def create_app(
         status = service.status(mode, record=record)
         snapshot = Snapshot.model_validate(record.data) if record else None
         report = run_workflow(
-            GMTools(status, snapshot, projector.for_snapshot(snapshot)),
+            GMTools(status, snapshot, projected(mode, snapshot)),
             settings,
             payload.question,
             payload.use_local_ai,
@@ -150,7 +158,7 @@ def create_app(
     def projections(mode: Mode = "real"):
         setup, record = service.setup(mode), service.latest(mode)
         snapshot = Snapshot.model_validate(record.data) if record else None
-        result = projector.for_snapshot(snapshot)
+        result = projected(mode, snapshot)
         roster = []
         if result["status"] == "ready" and setup.managed_team_id:
             tools = GMTools(service.status(mode, record=record), snapshot, result)
@@ -162,7 +170,7 @@ def create_app(
         record = service.latest(mode)
         snapshot = Snapshot.model_validate(record.data) if record else None
         status = service.status(mode, record=record)
-        return board(GMTools(status, snapshot, projector.for_snapshot(snapshot)))
+        return board(GMTools(status, snapshot, projected(mode, snapshot)))
 
     def nba_players():
         table = projector.players()
@@ -220,6 +228,21 @@ def create_app(
         setup = service.setup("real").model_copy(update={"opponent_team_id": payload.team_id})
         service.save_setup("real", setup)
         return {"opponent_id": payload.team_id}
+
+    @app.put("/api/v1/availability", dependencies=[Depends(authorized)])
+    def set_availability(payload: Mark):
+        snapshot = latest_snapshot()
+        if snapshot is None or payload.player_id not in {p.id for p in snapshot.players}:
+            raise ValueError("This player is not in the current rosters.")
+        setup = service.setup("real")
+        marks = {k: v for k, v in setup.availability.items() if k != payload.player_id}
+        if payload.mark:
+            marks[payload.player_id] = payload.mark
+        setup = LeagueSetup.model_validate(
+            {**setup.model_dump(), "availability": {k: v.model_dump() for k, v in marks.items()}}
+        )
+        service.save_setup("real", setup)
+        return {"player_id": payload.player_id, "mark": payload.mark}
 
     @app.post("/api/v1/projections/refresh", dependencies=[Depends(authorized)])
     def refresh_projections():

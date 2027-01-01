@@ -37,7 +37,12 @@ class LeagueService:
         if mode == "real" and old.league_url != setup.league_url:
             # Changing leagues never carries a managed team or rules from the old league.
             setup = setup.model_copy(
-                update={"managed_team_id": None, "opponent_team_id": None, "rules": Rules()}
+                update={
+                    "managed_team_id": None,
+                    "opponent_team_id": None,
+                    "availability": {},
+                    "rules": Rules(),
+                }
             )
         if setup.managed_team_id or setup.opponent_team_id:
             record = self.latest(mode)
@@ -47,7 +52,7 @@ class LeagueService:
             if setup.managed_team_id == setup.opponent_team_id:
                 raise ValueError("You cannot be your own opponent")
         with self.sessions.begin() as session:
-            session.merge(Configuration(scope=mode, data=setup.model_dump()))
+            session.merge(Configuration(scope=mode, data=setup.model_dump(mode="json")))
         return setup
 
     def validate(self, mode: Mode, snapshot: Snapshot):
@@ -67,9 +72,12 @@ class LeagueService:
                 field: value if (value := getattr(config, field)) in teams else None
                 for field in ("managed_team_id", "opponent_team_id")
             }
-            if kept != config.model_dump(include=set(kept)):
-                config = config.model_copy(update=kept)
-                session.merge(Configuration(scope=mode, data=config.model_dump()))
+            known = {p.id for p in snapshot.players}
+            marked = {key: a for key, a in config.availability.items() if key in known}
+            changed = config.model_copy(update={**kept, "availability": marked})
+            if changed != config:
+                config = changed
+                session.merge(Configuration(scope=mode, data=config.model_dump(mode="json")))
         return self.status(mode)
 
     def status(self, mode: Mode, record=...) -> dict:
@@ -90,7 +98,7 @@ class LeagueService:
         return {
             "mode": mode,
             "league_id": "demo" if mode == "demo" else league_id_from_url(setup.league_url),
-            "setup": setup.model_dump(),
+            "setup": setup.model_dump(mode="json"),
             "connection": "fictional_demo"
             if mode == "demo" and record
             else "manual_import"

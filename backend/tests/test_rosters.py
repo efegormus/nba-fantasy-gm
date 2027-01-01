@@ -29,6 +29,15 @@ def test_lines_from_yahoo_and_plain_names():
     assert read_line("Shai Gilgeous-Alexander") == ("Shai Gilgeous-Alexander", [])
 
 
+def test_lines_split_by_a_copied_page_are_joined():
+    text = "A\nJalen Brunson\nNYK - PG,SG\nPlayer Note\nJalen Williams\n\nB\nNikola Jokic"
+    players = read_rosters(text, TABLE)[0]["players"]
+    assert [(p["name"], p["positions"]) for p in players] == [
+        ("Jalen Brunson", ["PG", "SG"]),
+        ("Jalen Williams", []),
+    ]
+
+
 def test_unclear_names_are_returned_with_suggestions_not_guessed():
     teams = read_rosters("A\nWilliams\nJalen Bronson\n\nB\nNikola Jokic", TABLE)
     unclear, typo = teams[0]["players"]

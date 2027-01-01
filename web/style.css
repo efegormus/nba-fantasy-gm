@@ -105,6 +105,10 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 #roster th.d { border: 0; font-size: 13px; }
 #roster .g { width: 62px; text-align: right; }
 #roster small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+#whose button { font-size: 18px; } #tip { font-size: 14px; color: var(--soft); margin: 2px 0 4px; }
+.mark { display: flex; flex-wrap: wrap; gap: 4px 10px; } #roster td:first-child { padding-block: 6px; }
+.mark select, .mark input { font: 500 14px/1 Print, Arial, sans-serif; color: var(--soft); background: none; border: 0; border-bottom: 1.5px dotted #a9b8c0; border-radius: 0; min-height: 30px; padding: 0; max-width: 150px; margin-left: -3px; }
+.mark .set { color: var(--red); font-weight: 650; } .mark .on { color: var(--green); }
 #roster .later { opacity: .38; }
 #roster svg { display: block; width: 22px; margin: auto; fill: none; stroke: var(--blue); stroke-width: 3.2; stroke-linecap: round; }
 #roster .faint svg { opacity: .32; }
@@ -148,7 +152,9 @@ textarea { display: block; width: 100%; font: 16px/1.5 Print, Arial, sans-serif;
   .sheet { margin-top: 22px; grid-template-columns: minmax(0, 1fr); padding: 16px 14px 20px; gap: 26px; }
   footer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
+@media (pointer: coarse) { .mark select, .mark input { min-height: 44px; font-size: 16px; } }
 @media (max-width: 560px) {
+  .mark select, .mark input { max-width: 108px; }
   #choose { grid-template-columns: 1fr; } .yes { grid-column: 1; } #form { border-width: 9px; }
   .board { border-width: 7px; }
   #court .name { font-size: 11px; } #court .odds { font-size: 14px; stroke-width: 4px; } #court .tip { font-size: 14px; }

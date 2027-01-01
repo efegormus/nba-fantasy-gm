@@ -64,6 +64,8 @@ python scripts/open_site.py
 
 Without a token, http://127.0.0.1:8000 shows a sample league.
 
+Under **Who plays when** you can mark any player, yours or the opponent's, as out, out until a date, or playing. That replaces the model's guess until you change it.
+
 Press **Rosters** to paste your league's teams and choose this week's opponent. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
 
 ```sh
@@ -83,7 +85,7 @@ These environment values initialize the target. Saved dashboard settings take pr
 
 ## NBA data
 
-Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
+Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask, except that the first roster check fetches them, because names are checked against them. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
 
 The projections also work on their own:
 

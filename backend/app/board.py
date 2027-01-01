@@ -45,6 +45,7 @@ def board(tools: GMTools) -> dict:
             "nba_team": known["nba_team"] if known else None,
             "days": known["week"]["days"] if known else [False] * 7,
             "chance": known["week"]["chance"] if known else 0.0,
+            "marked": known["marked"] if known else None,
             "last_played": known["last_played"] if known else None,
         }
 
@@ -106,6 +107,7 @@ def board(tools: GMTools) -> dict:
         "held_injured": waivers.get("held_injured", []),
         "too_good_to_drop": waivers.get("too_good_to_drop", []),
         "roster": [card(p.id) for p in rosters[me]],
+        "opponent_roster": [card(p.id) for p in rosters.get(tools.opponent_id, [])],
         "week": side(mine, against, days_left),
         "month": side(month[me], month_others),
         "pickups": pickups,

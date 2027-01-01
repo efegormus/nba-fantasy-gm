@@ -14,7 +14,7 @@ from fantasy_gm.categories import categories_won
 from fantasy_gm.project import project
 from fantasy_gm.trade import simplify
 
-from .schemas import Snapshot, Stats
+from .schemas import Availability, Snapshot, Stats
 
 HORIZONS = {"week": 7, "month": 28}
 GAMES_PER_WEEK = 3.5
@@ -74,6 +74,26 @@ def as_stats(row):
     return Stats.model_construct(**{NAMES.get(s, s): float(row[s]) for s in data.STATS})
 
 
+def expected_from(marked, today, last_played):
+    """First day the person expects him to play, or None to leave it to the model again."""
+    if marked.status == "playing":
+        return today
+    if marked.back is None:
+        return pd.Timestamp.max
+    back = pd.Timestamp(marked.back)
+    # Once he has played after his return, his own games say more than an old note.
+    return None if last_played >= back else back
+
+
+def with_games(row, games):
+    """The same player, certain to play this many games."""
+    row = row.copy()
+    row["games"], row["chance"] = games, float(games > 0)
+    for s in data.STATS:
+        row[s] = row[f"{s}_pg"] * games
+    return row
+
+
 class Projector:
     """Keeps the box scores in memory and rereads them only after a download."""
 
@@ -102,7 +122,12 @@ class Projector:
         season = games[games["season"] == games["season"].max()].sort_values("date")
         return season.groupby("player_id").agg(player=("player", "last"))
 
-    def for_snapshot(self, snapshot: Snapshot | None, now: datetime | None = None) -> dict:
+    def for_snapshot(
+        self,
+        snapshot: Snapshot | None,
+        now: datetime | None = None,
+        availability: dict[str, Availability] | None = None,
+    ) -> dict:
         def unavailable(reason, **more):
             return {"status": "unavailable", "reason": reason, **more}
 
@@ -160,18 +185,34 @@ class Projector:
         played = games[(games["date"] >= monday) & (games["date"] < today)]
         played = played.groupby("player_id")[list(data.STATS)].sum()
         nothing = pd.Series(0.0, index=list(data.STATS))
+        windows = {**HORIZONS, "matchup": days_left}
         players = {}
         for player_id, box_id in linked.items():
             week, month = projected["week"].loc[box_id], projected["month"].loc[box_id]
             matchup = projected["matchup"].loc[box_id]
+            team_days = busy.get(week["team"], set())
+            first_day = None
+            if marked := (availability or {}).get(player_id):
+                first_day = expected_from(marked, today, week["last_played"])
+            if first_day is not None:
+                # The person's word replaces the chance read from recent games.
+                coming = schedule[
+                    (schedule["team"] == week["team"]) & (schedule["date"] >= max(today, first_day))
+                ]["date"]
+                week, month, matchup = (
+                    with_games(row, (coming < today + pd.Timedelta(days=windows[name])).sum())
+                    for name, row in (("week", week), ("month", month), ("matchup", matchup))
+                )
+                team_days = {day for day in team_days if day >= first_day}
             healthy = pd.DataFrame([{s: week[f"{s}_pg"] * GAMES_PER_WEEK for s in data.STATS}])
             players[player_id] = {
                 "nba_team": week["team"],
+                "marked": marked.model_dump(mode="json") if marked else None,
                 "last_played": str(week["last_played"].date()),
                 "week": {
                     "games": int(week["games"]),
                     "chance": float(week["chance"]),
-                    "days": [day in busy.get(week["team"], ()) for day in dates],
+                    "days": [day in team_days for day in dates],
                     "stats": as_stats(week),
                 },
                 "matchup": {
