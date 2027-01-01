@@ -42,3 +42,24 @@ def test_a_decided_category_gets_no_tip(monkeypatch):
 def test_tips_depend_on_the_opponent(opponent):
     result = board(against(opponent))
     assert all(tip["category"] in result["categories"] for tip in result["advice"])
+
+
+def test_trade_advice_repairs_a_weak_category_and_says_why_they_would_listen():
+    result = board(tools(hurt_since=0))
+    assert result["trade_advice"]
+    teams = len(result["teams"]) + 1
+    for tip in result["trade_advice"]:
+        better = tip["after"]["chance"][tip["category"]] - tip["before"]["chance"][tip["category"]]
+        assert better >= 0.05 and tip["place"] > teams / 2
+        assert tip["gain"] > 0 and tip["partner_gain"] >= -0.05
+        if tip["partner_category"]:
+            assert tip["partner_changes"][tip["partner_category"]] >= WORTH_IT
+            assert tip["partner_place"] > teams / 2
+    pairs = [(t["leaves"], t["joins"]["id"]) for t in result["trade_advice"]]
+    assert len(pairs) == len(set(pairs))
+
+
+def test_free_agents_marked_by_hand_are_listed_so_that_it_can_be_undone():
+    t = tools()
+    t.status["setup"]["availability"] = {"free-big": {"status": "out", "back": None}}
+    assert board(t)["marked_free"] == [{"id": "free-big", "name": "Free Big"}]
