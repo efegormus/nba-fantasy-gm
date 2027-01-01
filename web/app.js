@@ -1,0 +1,328 @@
+// The board. Data comes from the local API when a token is known, otherwise from sample.json.
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pct = (v) => `${Math.round(v * 100)}%`;
+const total = (side) => Object.values(side.chance).reduce((a, b) => a + b, 0);
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// How the coach says each category, and whether it takes "is" or "are".
+const SPOKEN = {
+  "FG%": ["shooting", "is"], "FT%": ["free throws", "are"], "3PM": ["threes", "are"],
+  PTS: ["points", "are"], REB: ["rebounds", "are"], AST: ["assists", "are"],
+  STL: ["steals", "are"], BLK: ["blocks", "are"], TO: ["turnovers", "are"],
+};
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
+
+let data, tab = "pickups", picked = null, token = "";
+
+function surname(name) {
+  const words = name.split(" ");
+  const keep = /^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(words.at(-1)) ? 2 : 1;
+  return words.length > keep ? words.slice(words.length > 2 && keep === 1 ? 1 : -keep).join(" ") : name;
+}
+
+// Where things stand now: the sides before and after the picked play.
+function sides() {
+  const base = tab === "trades" ? data.month : data.week;
+  return picked ? { was: picked.before ?? base, now: picked.after } : { was: base, now: base };
+}
+
+/* ---------- court ---------- */
+
+// Drawn to the width it gets. The rim is a sure win and the three-point line is a coin toss.
+function geometry(width) {
+  const small = width < 560;
+  const scale = width / 1200;
+  const g = small
+    ? { x: width / 2, y: 40, sure: 58, even: width * 0.335, lost: width * 0.86, from: 27, r: 17, odds: 30 }
+    : { x: width / 2, y: 66 * scale + 10, sure: 128 * scale, even: 370 * scale, lost: 860 * scale, from: 19, r: 27, odds: 46 };
+  g.width = width;
+  g.small = small;
+  return g;
+}
+
+function spot(g, angle, chance) {
+  const a = (angle * Math.PI) / 180;
+  const wall = (g.width / 2 - g.r - 6) / Math.max(Math.abs(Math.cos(a)), 0.001);
+  const far = Math.max(g.even, Math.min(g.lost, wall));
+  const r = chance >= 0.5
+    ? g.even - (chance - 0.5) * 2 * (g.even - g.sure)
+    : g.even + (0.5 - chance) * 2 * (far - g.even);
+  return { x: g.x + r * Math.cos(a), y: g.y + r * Math.sin(a), angle, chance };
+}
+
+// One lane per category from left to right. Magnets that touch push each other along.
+function place(g, chance) {
+  const names = data.categories;
+  const step = (180 - 2 * g.from) / (names.length - 1);
+  const spots = names.map((n, i) => spot(g, 180 - g.from - i * step, chance[n]));
+  const wide = g.r * 2 + (g.small ? 3 : 8), tall = g.r + g.odds + 4;
+  for (let round = 0; round < 240; round++) {
+    for (let i = 0; i < spots.length; i++) {
+      for (let j = i + 1; j < spots.length; j++) {
+        const [a, b] = [spots[i], spots[j]];
+        if (Math.abs(a.x - b.x) < wide && Math.abs(a.y - b.y) < tall) {
+          spots[i] = spot(g, Math.min(a.angle + 0.5, 176), a.chance);
+          spots[j] = spot(g, Math.max(b.angle - 0.5, 4), b.chance);
+        }
+      }
+    }
+  }
+  return spots;
+}
+
+// Deep enough for the weakest category of every play, so the board never jumps between plays.
+function depth(g) {
+  const all = [data.week, data.month, ...[...data.pickups, ...data.trades].flatMap((m) => [m.before, m.after])];
+  const lowest = Math.max(...all.filter(Boolean).flatMap((side) => place(g, side.chance).map((s) => s.y)));
+  return Math.max(lowest, g.y + g.even) + g.odds + 14;
+}
+
+function floor(g) {
+  const k = g.even / 370;
+  const key = 128 * k, deep = 300 * k, side = g.even * Math.cos(0.24), drop = g.even * Math.sin(0.24);
+  return `
+    <rect class="paint" x="${g.x - key}" y="2" width="${key * 2}" height="${g.y + deep}"/>
+    <path class="floor" d="M${g.x - key} 2V${g.y + deep + 2}H${g.x + key}V2"/>
+    <circle class="floor" cx="${g.x}" cy="${g.y + deep}" r="${92 * k}"/>
+    <path class="floor" d="M${g.x - side} 2V${g.y + drop}A${g.even} ${g.even} 0 0 0 ${g.x + side} ${g.y + drop}V2"/>
+    <path class="floor" d="M2 ${g.height}V2H${g.width - 2}V${g.height}"/>
+    <path class="floor" d="M${g.x - 46 * k} ${g.y - 22 * k}H${g.x + 46 * k}" style="stroke:#5a6b75;stroke-width:5"/>
+    <circle class="rim" cx="${g.x}" cy="${g.y}" r="${20 * k}"/>`;
+}
+
+// A hand-drawn run: bends a little, and ends in an open arrowhead just short of the magnet.
+function route(a, b, g, i) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+  const u = { x: dx / d, y: dy / d };
+  const stop = g.r + 6 + Math.max(0, -u.y) * (g.odds - g.r + 4); // leave the number under a magnet free
+  if (d < stop + g.r) return "";
+  const bend = (i % 2 ? 1 : -1) * Math.min(26, d * 0.16);
+  const end = { x: b.x - u.x * stop, y: b.y - u.y * stop };
+  const mid = { x: (a.x + end.x) / 2 - u.y * bend, y: (a.y + end.y) / 2 + u.x * bend };
+  const t = Math.atan2(end.y - mid.y, end.x - mid.x), h = g.small ? 8 : 13;
+  const wing = (off) => `${end.x - h * Math.cos(t + off)} ${end.y - h * Math.sin(t + off)}`;
+  return `<path class="route ${b.chance > a.chance ? "up" : "down"}" pathLength="1" d="M${a.x} ${a.y}Q${mid.x} ${mid.y} ${end.x} ${end.y}M${wing(0.5)}L${end.x} ${end.y}L${wing(-0.55)}"/>`;
+}
+
+function magnet(name, s, g, i) {
+  const kind = s.chance > 0.55 ? "win" : s.chance < 0.45 ? "lose" : "even";
+  const fill = { win: "#1f5fd0", lose: "#d63a22", even: "#f2b211" }[kind];
+  return `<g class="${kind}" data-i="${i}" transform="translate(${s.x} ${s.y})"><g>
+    <circle cx="1.5" cy="3.5" r="${g.r}" fill="#22313a" opacity=".22"/><circle r="${g.r}" fill="${fill}"/>
+    <path d="M${-g.r * 0.68} ${-g.r * 0.3}A${g.r * 0.76} ${g.r * 0.76} 0 0 1 ${g.r * 0.1} ${-g.r * 0.74}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${g.r / 9}" stroke-linecap="round"/>
+    <text class="name" y="${g.small ? 4 : 6}">${esc(name)}</text>
+    <text class="odds" y="${g.odds}">${pct(s.chance)}</text></g></g>`;
+}
+
+let drawn = 0;
+function drawCourt(animate) {
+  const width = Math.round($("court").getBoundingClientRect().width);
+  if (!data?.week || !width) return;
+  drawn = width;
+  const g = geometry(width), { was, now } = sides();
+  g.height = depth(g);
+  const before = place(g, was.chance), spots = place(g, now.chance);
+  const moved = data.categories.map((n) => picked && Math.abs(now.chance[n] - was.chance[n]) >= 0.02);
+  const line = g.x - g.even * Math.cos(0.24);
+  $("court").setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
+  $("court").innerHTML = floor(g)
+    + `<text class="tip" x="${g.x + g.even * 0.16}" y="${g.small ? 18 : g.y - 12}">sure win</text>`
+    + `<text class="tip" x="${line - 8}" y="${g.small ? 18 : 28}" text-anchor="end">${g.small ? "50%" : "coin toss"}</text>`
+    + (g.small ? "" : `<text class="tip" x="${g.width - 18}" y="${g.height - 12}" text-anchor="end">long shot</text>`)
+    + before.map((s, i) => (moved[i] ? `<circle class="ghost" cx="${s.x}" cy="${s.y}" r="${g.r - 2}"/>` : "")).join("")
+    + before.map((s, i) => (moved[i] ? route(s, spots[i], g, i) : "")).join("")
+    + spots.map((s, i) => magnet(data.categories[i], s, g, i)).join("");
+  if (!animate || still.matches) return;
+  for (const el of $("court").querySelectorAll("[data-i]")) {
+    const a = before[el.dataset.i], b = spots[el.dataset.i];
+    if (a.x !== b.x || a.y !== b.y) {
+      el.firstElementChild.animate(
+        [{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: "none" }],
+        { duration: 520, easing: "cubic-bezier(.3,.9,.3,1)" },
+      );
+    }
+  }
+  for (const el of $("court").querySelectorAll(".route")) {
+    el.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { duration: 520 });
+  }
+}
+
+/* ---------- words ---------- */
+
+function coachSays() {
+  const { was, now } = sides();
+  if (!picked) {
+    const [a, b] = [...data.categories].sort((x, y) => was.chance[x] - was.chance[y]);
+    const worst = was.chance[a];
+    if (worst >= 0.5) return "Ahead everywhere. Don't get comfortable.";
+    return `We're getting beat on ${SPOKEN[a][0]} and ${SPOKEN[b][0]}. Pick a play.`;
+  }
+  const change = (n) => now.chance[n] - was.chance[n];
+  const order = [...data.categories].sort((x, y) => change(y) - change(x));
+  const [best, worst] = [order[0], order.at(-1)];
+  const [word, verb] = SPOKEN[best];
+  const taken = was.chance[best] < 0.5 && now.chance[best] >= 0.5;
+  const gain = taken ? `${capital(word)} ${verb} ours now.` : `That helps our ${word}.`;
+  const cost = change(worst) <= -0.05
+    ? worst === "TO" ? " But take care of the ball." : ` It costs us ${SPOKEN[worst][0]}.`
+    : " And it costs us next to nothing.";
+  if (tab === "pickups") return gain + cost;
+  return gain + cost + (picked.partner_gain >= 0 ? " They gain too, so call them." : " It's about even for them.");
+}
+
+function show(name, v) {
+  if (v === null) return "none";
+  if (name.endsWith("%")) return (v * 100).toFixed(1);
+  return name === "TO" || v >= 30 ? String(Math.round(v)) : v.toFixed(1);
+}
+
+function headline() {
+  const { was, now } = sides(), won = total(now).toFixed(1), of = data.categories.length;
+  $("title").textContent = picked
+    ? `${surname(picked.joins.name)} makes it ${won} of ${of}`
+    : `You should win ${won} of ${of}${tab === "trades" ? " in a normal week" : " this week"}`;
+  $("under").textContent = picked
+    ? `Up from ${total(was).toFixed(1)}. The closer to the rim, the surer the category.`
+    : "The closer to the rim, the surer the category.";
+  $("says").textContent = coachSays();
+  $("wipe").disabled = !picked;
+}
+
+/* ---------- lists and tables ---------- */
+
+function list() {
+  const names = Object.fromEntries(data.roster.map((p) => [p.id, p.name]));
+  for (const t of ["pickups", "trades"]) $(t).setAttribute("aria-pressed", t === tab);
+  $("list").innerHTML = data[tab].map((m, i) => `<li><button data-i="${i}" aria-pressed="${m === picked}">
+    <b>${esc(m.joins.name)}</b><small>for ${esc(surname(names[m.leaves]))}${m.partner ? `, with ${esc(m.partner)}` : ""}</small>
+    <i>+${m.gain.toFixed(2)}</i></button></li>`).join("");
+  const none = tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
+  $("unit").textContent = !data[tab].length ? none
+    : tab === "pickups" ? "Extra categories over the next seven days" : "Extra categories a week, over four weeks";
+}
+
+function numbers() {
+  const { was, now } = sides();
+  $("numbers").tBodies[0].innerHTML = data.categories.map((n) => {
+    const [a, b] = [show(n, was.you[n]), show(n, now.you[n])], c = now.chance[n];
+    return `<tr><td>${esc(n)}</td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
+      <td class="hand ${c > 0.55 ? "win" : c < 0.45 ? "lose" : ""}">${pct(c)}</td></tr>`;
+  }).join("");
+  $("hold").hidden = !data.held_injured.length;
+  $("hold").innerHTML = `<b>Don't drop</b> ${esc(data.held_injured.join(", "))}. Likely out now, but better than the free agents when healthy.`;
+}
+
+// Crosses drawn by hand, so that no two neighbours are the same.
+const CROSS = [
+  "M5 6C10 11 15 16 20 21M19 4C15 10 9 16 5 20", "M4 5C9 9 16 15 21 19M20 5C14 10 10 17 4 21",
+  "M6 4C10 10 14 17 19 21M21 7C15 11 9 15 3 19", "M4 7C10 11 15 15 22 20M17 3C14 11 10 15 7 22",
+  "M5 4C9 12 16 16 20 22M20 6C16 9 8 17 5 19", "M3 6C11 10 14 16 20 20M19 5C13 12 11 15 6 21",
+];
+const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+const short = (iso, options) => day(iso).toLocaleDateString("en-US", options);
+
+function roster() {
+  $("roster").tHead.innerHTML = `<tr><th>Player</th>${data.days.map((d) =>
+    `<th class="d">${short(d, { weekday: "short" }).slice(0, 2)}<br>${day(d).getDate()}</th>`).join("")}<th class="g">Games</th></tr>`;
+  const row = (p, kind, r) => {
+    const out = p.chance < 0.5;
+    const last = p.last_played ? `last played ${short(p.last_played, { month: "short", day: "numeric" })}` : "no game this season";
+    return `<tr class="${kind}${out ? " faint" : ""}"><td><b>${esc(p.name)}</b>${out && kind !== "gone" ? `<small>${last}</small>` : ""}</td>${
+      p.days.map((on, i) => `<td class="d">${on ? `<svg viewBox="0 0 26 26" role="img" aria-label="plays"><path d="${CROSS[(r * 3 + i * 5) % 6]}"/></svg>` : ""}</td>`).join("")
+    }<td class="g hand">${p.days.filter(Boolean).length}</td></tr>`;
+  };
+  $("roster").tBodies[0].innerHTML = data.roster.map((p, r) =>
+    picked?.leaves === p.id ? row(p, "gone", r) + row(picked.joins, "joins", r + 1) : row(p, "", r)).join("");
+}
+
+function render(animate = false) {
+  list(); headline(); numbers(); roster(); drawCourt(animate);
+}
+
+function pick(move) {
+  picked = move;
+  for (const b of $("list").querySelectorAll("button")) b.setAttribute("aria-pressed", data[tab][b.dataset.i] === picked);
+  headline(); numbers(); roster(); drawCourt(true);
+  const coach = document.querySelector(".coach");
+  coach.classList.remove("tap");
+  void coach.offsetWidth; // restarts the animation
+  coach.classList.add("tap");
+}
+
+$("list").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) pick(data[tab][b.dataset.i] === picked ? null : data[tab][b.dataset.i]);
+});
+for (const t of ["pickups", "trades"]) $(t).addEventListener("click", () => { tab = t; picked = null; render(); });
+$("wipe").addEventListener("click", () => { pick(null); $("says").textContent = "Clean board. Go again."; });
+new ResizeObserver(() => { if (Math.round($("court").getBoundingClientRect().width) !== drawn) drawCourt(false); }).observe($("court"));
+
+/* ---------- loading ---------- */
+
+function blank(title, text, says) {
+  document.querySelector(".board").classList.add("empty");
+  $("title").textContent = title;
+  $("under").textContent = text;
+  $("says").textContent = says;
+  $("wipe").disabled = true;
+}
+
+function open(loaded) {
+  data = loaded;
+  picked = null;
+  document.querySelector(".board").classList.remove("empty");
+  const through = short(data.data_through, { month: "long", day: "numeric", year: "numeric" });
+  $("source").textContent = data.stale ? `Last box score is from ${through}. Update the data.` : `Box scores up to ${through}`;
+  $("about").innerHTML = data.sample
+    ? "<b>This is a sample league.</b> The players and box scores are real. To see your own team, start the app and run <code>python scripts/open_site.py</code>."
+    : `<b>${esc(data.team)}.</b> Opponents are the average of your league.${data.unmatched.length ? ` Without NBA data, and counted as zero: ${esc(data.unmatched.join(", "))}.` : ""}`;
+  render();
+}
+
+async function call(path, method = "GET") {
+  const answer = await fetch(path, { method, headers: { Authorization: `Bearer ${token}` } });
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok) throw Object.assign(new Error(body.detail || "Something went wrong."), { status: answer.status });
+  return body;
+}
+
+async function load() {
+  // open_site.py passes the token after #. Keep it for this tab and take it out of the address.
+  if (/^#[\w-]{32,}$/.test(location.hash)) {
+    token = location.hash.slice(1);
+    history.replaceState(null, "", location.pathname);
+    try { sessionStorage.setItem("token", token); } catch { /* the token lasts until the tab reloads */ }
+  } else {
+    try { token = sessionStorage.getItem("token") || ""; } catch { /* private window: show the sample */ }
+  }
+  if (!token) return open(await (await fetch("sample.json")).json());
+  $("update").hidden = false;
+  try {
+    const board = await call("/api/v1/board");
+    if (board.status === "ready") open(board);
+    else blank("Nothing on the board yet", board.reason, "No roster, no game plan.");
+  } catch (error) {
+    if (error.status === 401) {
+      try { sessionStorage.removeItem("token"); } catch { /* nothing was stored */ }
+      blank("This link has expired", "Run python scripts/open_site.py again to open your board.", "Back to the locker room.");
+    } else blank("The app is not answering", "Start it with: python -m uvicorn app.api:app --host 127.0.0.1 --port 8000", "I can't coach an empty gym.");
+  }
+}
+
+$("update").addEventListener("click", async () => {
+  $("update").disabled = true;
+  $("update").textContent = "Downloading box scores";
+  try {
+    await call("/api/v1/projections/refresh", "POST");
+    await load();
+  } catch (error) {
+    $("source").textContent = error.message;
+  }
+  $("update").disabled = false;
+  $("update").textContent = "Update NBA data";
+});
+
+load().catch(() => blank("The board could not load", "Reload the page to try again.", "Shake it off."));

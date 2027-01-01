@@ -1,0 +1,1051 @@
+{
+ "status": "ready",
+ "team": "Team 5",
+ "categories": [
+  "FG%",
+  "FT%",
+  "3PM",
+  "PTS",
+  "REB",
+  "AST",
+  "STL",
+  "BLK",
+  "TO"
+ ],
+ "days": [
+  "2027-01-01",
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04",
+  "2027-01-05",
+  "2027-01-06",
+  "2027-01-07"
+ ],
+ "data_through": "2026-12-31",
+ "stale": false,
+ "unmatched": [],
+ "held_injured": [
+  "LeBron James",
+  "Tari Eason"
+ ],
+ "roster": [
+  {
+   "id": "3936299",
+   "name": "Jamal Murray",
+   "nba_team": "DEN",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4065648",
+   "name": "Jayson Tatum",
+   "nba_team": "BOS",
+   "days": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-30"
+  },
+  {
+   "id": "1966",
+   "name": "LeBron James",
+   "nba_team": "PHI",
+   "days": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "chance": 0.3333333333333333,
+   "last_played": "2026-12-29"
+  },
+  {
+   "id": "4066383",
+   "name": "Miles Bridges",
+   "nba_team": "PHX",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4277905",
+   "name": "Trae Young",
+   "nba_team": "WSH",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-30"
+  },
+  {
+   "id": "2991230",
+   "name": "Fred VanVleet",
+   "nba_team": "HOU",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.6666666666666666,
+   "last_played": "2026-12-29"
+  },
+  {
+   "id": "4433192",
+   "name": "Tari Eason",
+   "nba_team": "HOU",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.3333333333333333,
+   "last_played": "2026-12-27"
+  },
+  {
+   "id": "3157465",
+   "name": "Duncan Robinson",
+   "nba_team": "DET",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-30"
+  },
+  {
+   "id": "4712849",
+   "name": "Anthony Black",
+   "nba_team": "ORL",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4433287",
+   "name": "Brandon Miller",
+   "nba_team": "CHA",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4592492",
+   "name": "Bones Hyland",
+   "nba_team": "MIN",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.0,
+   "last_played": "2026-12-23"
+  },
+  {
+   "id": "4396971",
+   "name": "Naz Reid",
+   "nba_team": "CHA",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.6666666666666666,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4592829",
+   "name": "Quenton Jackson",
+   "nba_team": "IND",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "chance": 0.0,
+   "last_played": "2026-12-02"
+  }
+ ],
+ "week": {
+  "you": {
+   "FG%": 0.4407,
+   "FT%": 0.8236,
+   "3PM": 81.4003,
+   "PTS": 602.1841,
+   "REB": 166.071,
+   "AST": 155.6232,
+   "STL": 37.1194,
+   "BLK": 18.3531,
+   "TO": 72.5763
+  },
+  "them": {
+   "FG%": 0.4805,
+   "FT%": 0.7973,
+   "3PM": 59.9866,
+   "PTS": 553.8855,
+   "REB": 195.0332,
+   "AST": 125.9936,
+   "STL": 37.4399,
+   "BLK": 22.3844,
+   "TO": 64.6096
+  },
+  "chance": {
+   "FG%": 0.156,
+   "FT%": 0.6459,
+   "3PM": 0.8682,
+   "PTS": 0.6539,
+   "REB": 0.2778,
+   "AST": 0.8009,
+   "STL": 0.4869,
+   "BLK": 0.3364,
+   "TO": 0.3269
+  }
+ },
+ "month": {
+  "you": {
+   "FG%": 0.4456,
+   "FT%": 0.818,
+   "3PM": 79.1649,
+   "PTS": 583.4319,
+   "REB": 166.7105,
+   "AST": 149.5721,
+   "STL": 37.2231,
+   "BLK": 18.5274,
+   "TO": 70.1337
+  },
+  "them": {
+   "FG%": 0.4804,
+   "FT%": 0.7971,
+   "3PM": 58.4632,
+   "PTS": 540.559,
+   "REB": 188.9008,
+   "AST": 122.8636,
+   "STL": 36.1354,
+   "BLK": 21.7352,
+   "TO": 62.9134
+  },
+  "chance": {
+   "FG%": 0.1869,
+   "FT%": 0.6151,
+   "3PM": 0.8621,
+   "PTS": 0.6346,
+   "REB": 0.3048,
+   "AST": 0.7772,
+   "STL": 0.5356,
+   "BLK": 0.3621,
+   "TO": 0.3421
+  }
+ },
+ "pickups": [
+  {
+   "joins": {
+    "id": "4017837",
+    "name": "Ivica Zubac",
+    "nba_team": "IND",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.532,
+   "after": {
+    "you": {
+     "FG%": 0.4508,
+     "FT%": 0.8152,
+     "3PM": 81.6534,
+     "PTS": 652.8296,
+     "REB": 206.7405,
+     "AST": 163.4962,
+     "STL": 38.2695,
+     "BLK": 20.2857,
+     "TO": 79.0737
+    },
+    "them": {
+     "FG%": 0.4805,
+     "FT%": 0.7973,
+     "3PM": 59.9866,
+     "PTS": 553.8855,
+     "REB": 195.0332,
+     "AST": 125.9936,
+     "STL": 37.4399,
+     "BLK": 22.3844,
+     "TO": 64.6096
+    },
+    "chance": {
+     "FG%": 0.225,
+     "FT%": 0.6,
+     "3PM": 0.871,
+     "PTS": 0.7854,
+     "REB": 0.603,
+     "AST": 0.8544,
+     "STL": 0.5257,
+     "BLK": 0.4114,
+     "TO": 0.209
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4432165",
+    "name": "Jalen Suggs",
+    "nba_team": "ORL",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.531,
+   "after": {
+    "you": {
+     "FG%": 0.438,
+     "FT%": 0.8216,
+     "3PM": 88.505,
+     "PTS": 655.0074,
+     "REB": 185.0303,
+     "AST": 176.8247,
+     "STL": 43.696,
+     "BLK": 20.065,
+     "TO": 84.1377
+    },
+    "them": {
+     "FG%": 0.4805,
+     "FT%": 0.7973,
+     "3PM": 59.9866,
+     "PTS": 553.8855,
+     "REB": 195.0332,
+     "AST": 125.9936,
+     "STL": 37.4399,
+     "BLK": 22.3844,
+     "TO": 64.6096
+    },
+    "chance": {
+     "FG%": 0.1401,
+     "FT%": 0.6349,
+     "3PM": 0.9326,
+     "PTS": 0.7903,
+     "REB": 0.4254,
+     "AST": 0.9202,
+     "STL": 0.7005,
+     "BLK": 0.4026,
+     "TO": 0.1374
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4576087",
+    "name": "Peyton Watson",
+    "nba_team": "CLE",
+    "days": [
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.529,
+   "after": {
+    "you": {
+     "FG%": 0.4429,
+     "FT%": 0.8145,
+     "3PM": 86.6104,
+     "PTS": 650.3045,
+     "REB": 183.3232,
+     "AST": 163.0612,
+     "STL": 40.7251,
+     "BLK": 23.0754,
+     "TO": 78.2411
+    },
+    "them": {
+     "FG%": 0.4805,
+     "FT%": 0.7973,
+     "3PM": 59.9866,
+     "PTS": 553.8855,
+     "REB": 195.0332,
+     "AST": 125.9936,
+     "STL": 37.4399,
+     "BLK": 22.3844,
+     "TO": 64.6096
+    },
+    "chance": {
+     "FG%": 0.1694,
+     "FT%": 0.5964,
+     "3PM": 0.9184,
+     "PTS": 0.7796,
+     "REB": 0.4114,
+     "AST": 0.8518,
+     "STL": 0.6074,
+     "BLK": 0.5254,
+     "TO": 0.2225
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4277961",
+    "name": "Jaren Jackson Jr.",
+    "nba_team": "UTAH",
+    "days": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-30"
+   },
+   "leaves": "4592492",
+   "gain": 0.526,
+   "after": {
+    "you": {
+     "FG%": 0.4424,
+     "FT%": 0.8165,
+     "3PM": 86.4182,
+     "PTS": 662.5497,
+     "REB": 185.6902,
+     "AST": 163.3126,
+     "STL": 40.8754,
+     "BLK": 22.2491,
+     "TO": 80.0782
+    },
+    "them": {
+     "FG%": 0.4805,
+     "FT%": 0.7973,
+     "3PM": 59.9866,
+     "PTS": 553.8855,
+     "REB": 195.0332,
+     "AST": 125.9936,
+     "STL": 37.4399,
+     "BLK": 22.3844,
+     "TO": 64.6096
+    },
+    "chance": {
+     "FG%": 0.1665,
+     "FT%": 0.6076,
+     "3PM": 0.9168,
+     "PTS": 0.8066,
+     "REB": 0.4308,
+     "AST": 0.8533,
+     "STL": 0.6123,
+     "BLK": 0.4914,
+     "TO": 0.1933
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4397140",
+    "name": "Kevin Porter Jr.",
+    "nba_team": "ORL",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4592492",
+   "gain": 0.509,
+   "after": {
+    "you": {
+     "FG%": 0.4435,
+     "FT%": 0.8257,
+     "3PM": 85.9618,
+     "PTS": 658.3433,
+     "REB": 182.7649,
+     "AST": 173.5749,
+     "STL": 42.3242,
+     "BLK": 19.4155,
+     "TO": 81.5007
+    },
+    "them": {
+     "FG%": 0.4805,
+     "FT%": 0.7973,
+     "3PM": 59.9866,
+     "PTS": 553.8855,
+     "REB": 195.0332,
+     "AST": 125.9936,
+     "STL": 37.4399,
+     "BLK": 22.3844,
+     "TO": 64.6096
+    },
+    "chance": {
+     "FG%": 0.1733,
+     "FT%": 0.6567,
+     "3PM": 0.913,
+     "PTS": 0.7976,
+     "REB": 0.4069,
+     "AST": 0.9068,
+     "STL": 0.6586,
+     "BLK": 0.3771,
+     "TO": 0.1723
+    }
+   }
+  }
+ ],
+ "trades": [
+  {
+   "joins": {
+    "id": "3934672",
+    "name": "Jalen Brunson",
+    "nba_team": "NY",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4277905",
+   "partner": "Team 8",
+   "gain": 0.043,
+   "partner_gain": 0.006,
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4806,
+     "FT%": 0.7972,
+     "3PM": 59.893,
+     "PTS": 547.2658,
+     "REB": 188.3629,
+     "AST": 122.2156,
+     "STL": 35.5591,
+     "BLK": 22.5438,
+     "TO": 63.5955
+    },
+    "chance": {
+     "FG%": 0.1864,
+     "FT%": 0.6127,
+     "3PM": 0.8496,
+     "PTS": 0.6143,
+     "REB": 0.3109,
+     "AST": 0.7797,
+     "STL": 0.5566,
+     "BLK": 0.3263,
+     "TO": 0.3581
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4466,
+     "FT%": 0.8125,
+     "3PM": 79.7954,
+     "PTS": 616.9615,
+     "REB": 168.6104,
+     "AST": 145.0566,
+     "STL": 36.3714,
+     "BLK": 18.7361,
+     "TO": 69.8739
+    },
+    "them": {
+     "FG%": 0.4806,
+     "FT%": 0.7972,
+     "3PM": 59.893,
+     "PTS": 547.2658,
+     "REB": 188.3629,
+     "AST": 122.2156,
+     "STL": 35.5591,
+     "BLK": 22.5438,
+     "TO": 63.5955
+    },
+    "chance": {
+     "FG%": 0.1936,
+     "FT%": 0.5824,
+     "3PM": 0.8575,
+     "PTS": 0.7122,
+     "REB": 0.3261,
+     "AST": 0.7413,
+     "STL": 0.5265,
+     "BLK": 0.3348,
+     "TO": 0.3636
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "6440",
+    "name": "Tobias Harris",
+    "nba_team": "SA",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "2991230",
+   "partner": "Team 10",
+   "gain": 0.03,
+   "partner_gain": 0.005,
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4815,
+     "FT%": 0.792,
+     "3PM": 57.4939,
+     "PTS": 544.8391,
+     "REB": 192.9237,
+     "AST": 123.1989,
+     "STL": 35.7494,
+     "BLK": 21.656,
+     "TO": 64.0413
+    },
+    "chance": {
+     "FG%": 0.1793,
+     "FT%": 0.6447,
+     "3PM": 0.8724,
+     "PTS": 0.6202,
+     "REB": 0.2678,
+     "AST": 0.7705,
+     "STL": 0.5497,
+     "BLK": 0.3666,
+     "TO": 0.3647
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4489,
+     "FT%": 0.8212,
+     "3PM": 77.3179,
+     "PTS": 587.1042,
+     "REB": 174.9229,
+     "AST": 143.7305,
+     "STL": 36.4371,
+     "BLK": 18.6824,
+     "TO": 69.9082
+    },
+    "them": {
+     "FG%": 0.4815,
+     "FT%": 0.792,
+     "3PM": 57.4939,
+     "PTS": 544.8391,
+     "REB": 192.9237,
+     "AST": 123.1989,
+     "STL": 35.7494,
+     "BLK": 21.656,
+     "TO": 64.0413
+    },
+    "chance": {
+     "FG%": 0.2025,
+     "FT%": 0.6626,
+     "3PM": 0.8508,
+     "PTS": 0.6313,
+     "REB": 0.3356,
+     "AST": 0.7187,
+     "STL": 0.5222,
+     "BLK": 0.3728,
+     "TO": 0.3696
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "5160992",
+    "name": "Alex Sarr",
+    "nba_team": "WSH",
+    "days": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-30"
+   },
+   "leaves": "4065648",
+   "partner": "Team 1",
+   "gain": 0.027,
+   "partner_gain": 0.0,
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.481,
+     "FT%": 0.7959,
+     "3PM": 58.3381,
+     "PTS": 539.0146,
+     "REB": 188.3102,
+     "AST": 121.927,
+     "STL": 36.5145,
+     "BLK": 21.1955,
+     "TO": 62.2759
+    },
+    "chance": {
+     "FG%": 0.1834,
+     "FT%": 0.621,
+     "3PM": 0.859,
+     "PTS": 0.6383,
+     "REB": 0.3113,
+     "AST": 0.7829,
+     "STL": 0.5209,
+     "BLK": 0.383,
+     "TO": 0.3285
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.452,
+     "FT%": 0.8082,
+     "3PM": 75.5411,
+     "PTS": 555.9838,
+     "REB": 165.8968,
+     "AST": 137.884,
+     "STL": 36.3268,
+     "BLK": 23.0272,
+     "TO": 64.7447
+    },
+    "them": {
+     "FG%": 0.481,
+     "FT%": 0.7959,
+     "3PM": 58.3381,
+     "PTS": 539.0146,
+     "REB": 188.3102,
+     "AST": 121.927,
+     "STL": 36.5145,
+     "BLK": 21.1955,
+     "TO": 62.2759
+    },
+    "chance": {
+     "FG%": 0.2305,
+     "FT%": 0.5669,
+     "3PM": 0.8117,
+     "PTS": 0.555,
+     "REB": 0.3049,
+     "AST": 0.6775,
+     "STL": 0.4893,
+     "BLK": 0.5766,
+     "TO": 0.4431
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "4278039",
+    "name": "Nickeil Alexander-Walker",
+    "nba_team": "ATL",
+    "days": [
+     false,
+     true,
+     false,
+     true,
+     true,
+     false,
+     true
+    ],
+    "chance": 1.0,
+    "last_played": "2026-12-31"
+   },
+   "leaves": "4065648",
+   "partner": "Team 3",
+   "gain": 0.025,
+   "partner_gain": 0.002,
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.481,
+     "FT%": 0.7964,
+     "3PM": 56.6319,
+     "PTS": 533.9481,
+     "REB": 189.357,
+     "AST": 124.3008,
+     "STL": 35.8205,
+     "BLK": 21.2744,
+     "TO": 62.7221
+    },
+    "chance": {
+     "FG%": 0.1835,
+     "FT%": 0.6176,
+     "3PM": 0.8923,
+     "PTS": 0.6562,
+     "REB": 0.3024,
+     "AST": 0.7633,
+     "STL": 0.5471,
+     "BLK": 0.3807,
+     "TO": 0.3397
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4433,
+     "FT%": 0.8284,
+     "3PM": 81.1944,
+     "PTS": 582.1009,
+     "REB": 156.1628,
+     "AST": 143.1894,
+     "STL": 37.5872,
+     "BLK": 19.0909,
+     "TO": 66.8758
+    },
+    "them": {
+     "FG%": 0.481,
+     "FT%": 0.7964,
+     "3PM": 56.6319,
+     "PTS": 533.9481,
+     "REB": 189.357,
+     "AST": 124.3008,
+     "STL": 35.8205,
+     "BLK": 21.2744,
+     "TO": 62.7221
+    },
+    "chance": {
+     "FG%": 0.1682,
+     "FT%": 0.6731,
+     "3PM": 0.9121,
+     "PTS": 0.6523,
+     "REB": 0.2257,
+     "AST": 0.7046,
+     "STL": 0.5598,
+     "BLK": 0.4041,
+     "TO": 0.408
+    }
+   }
+  },
+  {
+   "joins": {
+    "id": "3917376",
+    "name": "Jaylen Brown",
+    "nba_team": "PHI",
+    "days": [
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "chance": 0.6666666666666666,
+    "last_played": "2026-12-30"
+   },
+   "leaves": "3157465",
+   "partner": "Team 7",
+   "gain": 0.025,
+   "partner_gain": 0.002,
+   "before": {
+    "you": {
+     "FG%": 0.4456,
+     "FT%": 0.818,
+     "3PM": 79.1649,
+     "PTS": 583.4319,
+     "REB": 166.7105,
+     "AST": 149.5721,
+     "STL": 37.2231,
+     "BLK": 18.5274,
+     "TO": 70.1337
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.1832,
+     "FT%": 0.6096,
+     "3PM": 0.8572,
+     "PTS": 0.6361,
+     "REB": 0.3053,
+     "AST": 0.7668,
+     "STL": 0.5494,
+     "BLK": 0.352,
+     "TO": 0.3431
+    }
+   },
+   "after": {
+    "you": {
+     "FG%": 0.4497,
+     "FT%": 0.8076,
+     "3PM": 73.5343,
+     "PTS": 605.3377,
+     "REB": 176.3494,
+     "AST": 153.2742,
+     "STL": 38.1768,
+     "BLK": 18.7711,
+     "TO": 74.4984
+    },
+    "them": {
+     "FG%": 0.4811,
+     "FT%": 0.7977,
+     "3PM": 58.4987,
+     "PTS": 539.6717,
+     "REB": 189.0397,
+     "AST": 123.7096,
+     "STL": 35.758,
+     "BLK": 21.9782,
+     "TO": 62.8629
+    },
+    "chance": {
+     "FG%": 0.2127,
+     "FT%": 0.5519,
+     "3PM": 0.7793,
+     "PTS": 0.6985,
+     "REB": 0.3848,
+     "AST": 0.7971,
+     "STL": 0.5826,
+     "BLK": 0.3617,
+     "TO": 0.2591
+    }
+   }
+  }
+ ],
+ "sample": true
+}

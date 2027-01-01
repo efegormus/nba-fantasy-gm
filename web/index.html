@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach's board</title>
+<meta name="description" content="A coach's whiteboard for a nine-category fantasy basketball team. Each category is a magnet on the court: the closer to the rim, the better your chance of winning it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f5fd0'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<section class="board" aria-labelledby="title">
+  <div class="court">
+    <h1 id="title">Coach's board</h1>
+    <p id="under"></p>
+    <svg id="court" role="img" aria-labelledby="title"></svg>
+  </div>
+
+  <div class="plays">
+    <div class="tabs">
+      <button id="pickups" aria-pressed="true">Pickups</button>
+      <button id="trades" aria-pressed="false">Trades</button>
+    </div>
+    <ol id="list"></ol>
+    <p id="unit"></p>
+  </div>
+
+  <div class="coach">
+    <p id="says" aria-live="polite"></p>
+    <svg viewBox="0 0 340 330" aria-hidden="true">
+      <!-- clipboard arm -->
+      <path d="M262 214c34 20 46 62 40 116h-62z" fill="#1c6a58"/>
+      <!-- blazer -->
+      <path d="M84 330c-4-44-2-84 14-104 14-16 44-22 66-28h42c24 6 52 12 66 28 16 22 20 58 20 104z" fill="#238068"/>
+      <path d="M232 205c20 5 32 11 40 21 16 22 20 58 20 104h-44c6-50 2-92-16-125z" fill="#1c6a58"/>
+      <!-- shirt, tie -->
+      <path d="M152 202l33 20 34-20 6 8-34 120h-10l-36-120z" fill="#fff"/>
+      <path d="M177 224h17l5 14-7 9 9 83h-31l9-83-7-9z" fill="#f2b211"/>
+      <path d="M179 262l15-9M177 284l19-11M175 308l23-13" stroke="#c98a00" stroke-width="5"/>
+      <!-- lapels -->
+      <path d="M150 200l-24 22 8 24 14-4 30 88h-14z" fill="#2d9a7e"/>
+      <path d="M221 200l24 22-8 24-14-4-30 88h14z" fill="#2d9a7e"/>
+      <!-- whistle -->
+      <path d="M150 206c2 34 10 54 24 66M220 206c0 30-10 52-30 66" fill="none" stroke="#e0492f" stroke-width="4"/>
+      <path d="M166 272h26v8c8 2 9 16-2 19-10 3-17-4-17-13h-7z" fill="#dfe6ea" stroke="#22313a" stroke-width="3" stroke-linejoin="round"/>
+      <!-- neck and head -->
+      <path d="M160 168h50v34c-14 18-36 18-50 0z" fill="#7a4a2e"/>
+      <path d="M134 98c0-40 22-58 52-58s52 18 52 58c0 48-22 86-52 86s-52-38-52-86z" fill="#96603c"/>
+      <path d="M214 50c16 10 24 26 24 48 0 46-20 82-48 86 22-22 30-82 24-134z" fill="#7f4f31"/>
+      <path d="M134 100c-12-5-17 4-14 16 3 11 9 17 17 14zM238 100c12-5 17 4 14 16-3 11-9 17-17 14z" fill="#8a5636"/>
+      <!-- hair -->
+      <path d="M130 100c-6-36 2-62 20-70 20-10 52-10 72 0 18 8 26 34 20 70-6-4-8-22-12-32-22 6-66 6-88 0-4 10-6 28-12 32z" fill="#c9d0d3"/>
+      <path d="M222 30c18 8 26 34 20 70-6-4-8-22-12-32 0-14-2-26-8-38z" fill="#a9b3b8"/>
+      <!-- brows, glasses, nose -->
+      <path d="M143 88l32 8M229 86l-32 10" stroke="#aab3b7" stroke-width="8" stroke-linecap="round"/>
+      <g fill="#fff" stroke="#22313a" stroke-width="4"><circle cx="161" cy="112" r="16"/><circle cx="211" cy="112" r="16"/></g>
+      <path d="M177 110c5-4 13-4 18 0M145 108l-12-3M227 108l12-3" fill="none" stroke="#22313a" stroke-width="4"/>
+      <g id="eyes" fill="#22313a"><circle cx="157" cy="113" r="5"/><circle cx="207" cy="113" r="5"/></g>
+      <path d="M185 114c-2 12-10 18-6 24 4 4 12 4 16 0" fill="none" stroke="#6b3f26" stroke-width="4" stroke-linecap="round"/>
+      <!-- moustache, mouth -->
+      <path d="M186 142c-12-4-30 0-36 16 14 4 28 0 36-6 8 6 22 10 36 6-6-16-24-20-36-16z" fill="#c9d0d3"/>
+      <path d="M172 167c9-4 19-4 28 0" stroke="#5b331d" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- pointing arm -->
+      <g id="arm">
+        <path d="M118 236L60 268 34 196" fill="none" stroke="#2d9a7e" stroke-width="46" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M52 176l-32 11" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+        <path d="M18 168c-8-16-6-30 6-36 12-4 24 2 28 16l4 20-28 12z" fill="#96603c"/>
+        <path d="M24 142L10 96" stroke="#96603c" stroke-width="13" stroke-linecap="round"/>
+        <path d="M30 154l18-6M33 165l18-6" stroke="#7a4a2e" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="tray">
+    <i style="--c:#1f5fd0"></i><i style="--c:#e0492f"></i><i style="--c:#23855f"></i>
+    <button id="wipe">Wipe the board</button>
+    <button id="update" hidden>Update NBA data</button>
+    <p id="source"></p>
+  </div>
+</section>
+
+<section class="board sheet">
+  <div>
+    <h2>The numbers</h2>
+    <table id="numbers">
+      <thead><tr><th>Category</th><th>You</th><th>Others</th><th>Chance</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="hold" hidden></p>
+  </div>
+  <div>
+    <h2>Who plays when</h2>
+    <table id="roster"><thead></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<footer>
+  <p><b>How sure is this?</b> Over seven weeks this season, categories given 75% were won 75% of the time, and those given 85% were won 85% of the time.</p>
+  <p><b>What the coach can't see:</b> injury news. A faint cross means the player missed most of his team's last three games. Check before you drop or start him.</p>
+  <p id="about"></p>
+</footer>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

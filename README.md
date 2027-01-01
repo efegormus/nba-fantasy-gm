@@ -1,8 +1,12 @@
 # Fantasy NBA GM
 
+![The coach's board: nine categories as magnets on a half court, a list of pickups, and the coach](docs/board.png)
+
+*Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
+
 A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You import who owns whom; the projections come from real NBA box scores.
 
-The main product is the Streamlit **GM Workspace**, backed by FastAPI and SQLite. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
+The **board** is the website for everyday use. The Streamlit **GM Workspace** is where you set up the league, import rosters and review evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
 ## Current capabilities
 
@@ -52,7 +56,15 @@ Start the API:
 python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
-In another terminal, activate the same environment and launch the dashboard:
+Open the board in another terminal. It signs your browser in with the local token:
+
+```sh
+python scripts/open_site.py
+```
+
+Without a token, http://127.0.0.1:8000 shows a sample league.
+
+For setup and imports, launch the dashboard:
 
 ```sh
 python -m streamlit run dashboard/main.py --server.address 127.0.0.1
