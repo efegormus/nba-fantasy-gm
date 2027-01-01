@@ -1,0 +1,130 @@
+{
+  "chosen_on_2025_26": {
+    "week": {
+      "half_life": 20,
+      "prior_games": 10,
+      "window": 3,
+      "window_prior": 0
+    },
+    "month": {
+      "half_life": 20,
+      "prior_games": 10,
+      "window": 5,
+      "window_prior": 1
+    },
+    "gap_slope": 4.383,
+    "average": {
+      "FG%": 0.4834,
+      "FT%": 0.7993
+    },
+    "spread": {
+      "FG%": 15.61,
+      "FT%": 7.39,
+      "3PTM": 21.47,
+      "PTS": 149.65,
+      "REB": 54.78,
+      "AST": 42.62,
+      "ST": 11.64,
+      "BLK": 10.65,
+      "TO": 19.67
+    }
+  },
+  "in_the_code": {
+    "average": {
+      "FG%": 0.483,
+      "FT%": 0.799
+    },
+    "spread": {
+      "FG%": 15.6,
+      "FT%": 7.4,
+      "3PTM": 21.5,
+      "PTS": 149.4,
+      "REB": 55.1,
+      "AST": 42.5,
+      "ST": 11.5,
+      "BLK": 10.6,
+      "TO": 19.9
+    },
+    "gap_slope": 4.4
+  },
+  "test_weeks": 7,
+  "test_until": "2026-12-31",
+  "categories_called_right": {
+    "season average": 0.6633,
+    "season average x chance to play": 0.7207,
+    "projection": 0.7272
+  },
+  "gain_95_interval": {
+    "season average": [
+      0.0519,
+      0.0754
+    ],
+    "season average x chance to play": [
+      0.004,
+      0.0092
+    ]
+  },
+  "by_category": {
+    "season average": {
+      "FG%": 0.624,
+      "FT%": 0.63,
+      "3PTM": 0.695,
+      "PTS": 0.673,
+      "REB": 0.726,
+      "AST": 0.728,
+      "ST": 0.579,
+      "BLK": 0.668,
+      "TO": 0.647
+    },
+    "season average x chance to play": {
+      "FG%": 0.647,
+      "FT%": 0.644,
+      "3PTM": 0.741,
+      "PTS": 0.765,
+      "REB": 0.791,
+      "AST": 0.79,
+      "ST": 0.662,
+      "BLK": 0.715,
+      "TO": 0.731
+    },
+    "projection": {
+      "FG%": 0.66,
+      "FT%": 0.659,
+      "3PTM": 0.743,
+      "PTS": 0.765,
+      "REB": 0.792,
+      "AST": 0.789,
+      "ST": 0.673,
+      "BLK": 0.727,
+      "TO": 0.735
+    }
+  },
+  "four_week_pairs_right": 0.72,
+  "calibration": [
+    {
+      "said": 0.549,
+      "right": 0.57,
+      "pairs": 16729
+    },
+    {
+      "said": 0.647,
+      "right": 0.704,
+      "pairs": 13380
+    },
+    {
+      "said": 0.747,
+      "right": 0.822,
+      "pairs": 9681
+    },
+    {
+      "said": 0.846,
+      "right": 0.91,
+      "pairs": 6451
+    },
+    {
+      "said": 0.937,
+      "right": 0.982,
+      "pairs": 1955
+    }
+  ]
+}
