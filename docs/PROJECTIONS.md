@@ -52,6 +52,26 @@ The commands judge a trade for an average team. The GM Workspace knows every ros
 |---|---|---|---|---|---|---|---|
 | Categories called right | 73% | 77% | 80% | 83% | 86% | 89% | 92% |
 
+## The rest of the season
+
+The league view plays the season 10,000 times. Every team starts from what its roster should produce each week, and misses it the way rosters really do. Two things matter and were measured on 2025-26: categories move together (the misses of points and rebounds correlate at 0.74), and a miss partly stays with a team for weeks, because an injury does not end on Sunday.
+
+Checked on 2024-25, which was not used for any setting, with 160 made-up leagues whose rosters stay together:
+
+| Forecast | Chance given | How often it happened |
+|---|---|---|
+| Playoffs | 5% | 5% |
+| | 37% | 35% |
+| | 63% | 62% |
+| | 91% | 92% |
+| Title | 5% | 7% |
+| | 16% | 15% |
+| | 33% | 25% |
+
+**Title favourites are still trusted a little too much**, and a champion is hard to name: on average the forecast is only a little better than giving all twelve teams the same chance. Real managers also change their rosters, which no replay can show, so real seasons are less certain than this.
+
+A player who is out without a date is taken to be back after four weeks. Once the playoffs have begun, only the places in each category are shown.
+
 **Trades are close to zero-sum.** In a test league drafted from real players, 1.3% of 22,308 one-for-one swaps helped both teams, and the best of them added less than 0.04 categories a week to the side that gained less. The analyzer therefore also lists swaps that cost the partner at most 0.05.
 
 ## Limits

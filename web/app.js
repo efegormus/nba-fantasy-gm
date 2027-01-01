@@ -243,7 +243,7 @@ $("gone").addEventListener("click", (e) => {
 // Saves something and redraws. The board fades while it works, and problems appear on top of it.
 async function change(action) {
   document.body.classList.add("busy");
-  try { await action(); await load(); } catch (error) { notice(esc(error.message)); roster(); }
+  try { await action(); await reload(); } catch (error) { notice(esc(error.message)); roster(); }
   document.body.classList.remove("busy");
 }
 
@@ -334,6 +334,103 @@ for (const t of ["pickups", "trades"]) $(t).addEventListener("click", () => { ta
 $("wipe").addEventListener("click", () => { pick(null); $("says").textContent = "Clean board. Go again."; });
 new ResizeObserver(() => { if (Math.round($("court").getBoundingClientRect().width) !== drawn) drawCourt(false); }).observe($("court"));
 
+/* ---------- league ---------- */
+
+const ROUND = { 1: "Final", 2: "Semifinals", 4: "Quarterfinals", 8: "Round of 16" };
+const TROPHY = `<svg viewBox="0 0 104 104" aria-hidden="true"><path d="M29 12h46c2 26-4 46-23 49-19-3-25-23-23-49z" fill="#f2b211"/><path d="M58 12h17c2 26-4 46-23 49 10-10 9-30 6-49z" fill="#d99a06"/><path d="M29 20C12 16 10 42 34 45M75 20c17-4 19 22-5 25" fill="none" stroke="#d99a06" stroke-width="6" stroke-linecap="round"/><path d="M47 60h10l3 20H44z" fill="#d99a06"/><path d="M32 80h40v13H32z" fill="#39474f"/><path d="M37 20c0 12 2 21 7 28" fill="none" stroke="#fff3c9" stroke-width="5" stroke-linecap="round"/></svg>`;
+const ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+let forecast = null;
+
+// The same coach stands next to the league board.
+const twin = document.querySelector(".coach svg").cloneNode(true);
+for (const el of twin.querySelectorAll("[id]")) el.removeAttribute("id");
+$("league-coach").after(twin);
+
+function teamLine(team, game) {
+  if (!team) return "";
+  const won = team.id === game.winner;
+  const note = game.chance === null ? "straight through" : won ? pct(game.chance) : "";
+  return `<p class="${won ? "through" : "beaten"}${team.mine ? " ours" : ""}"><span>${esc(team.name)}</span><small>${esc(note)}</small></p>`;
+}
+
+function leagueTables() {
+  const { season, teams: rows, categories } = forecast;
+  $("leaders").tHead.innerHTML = `<tr><th>Team</th>${categories.map((c) => `<th title="${esc(FULL[c] ?? c)}">${esc(c)}</th>`).join("")}<th>Average</th></tr>`;
+  $("leaders").tBodies[0].innerHTML = rows.map((t) => `<tr class="${t.mine ? "ours" : ""}"><td>${esc(t.name)}</td>${categories.map((c) => {
+    const place = t.places[c], look = place <= 3 ? "top" : place > rows.length - 3 ? "low" : "";
+    return `<td title="${esc(show(c, t.values[c]))} a week"><span class="p ${look}">${place}</span></td>`;
+  }).join("")}<td class="avg">${t.average_place.toFixed(1)}</td></tr>`).join("");
+  for (const el of document.querySelectorAll(".playoffs, .tables")) el.hidden = !season;
+  document.querySelector("#league-view").classList.toggle("ranks-only", !season);
+  if (!season) return;
+  $("standings").tBodies[0].innerHTML = season.table.map((t) => {
+    const look = [t.mine ? "ours" : "", t.place === season.playoff_teams ? "cut" : ""].join(" ");
+    const record = (...parts) => parts.map(Math.round).join("-");
+    return `<tr class="${look}"><td><i>${t.place}</i>${esc(t.name)}</td><td>${record(...(t.now[2] ? t.now : t.now.slice(0, 2)))}</td><td>${record(t.wins, t.losses)}</td><td>${esc(pct(t.playoffs))}</td><td>${esc(pct(t.champion))}</td></tr>`;
+  }).join("");
+  $("matchups-title").textContent = `Week ${season.week}`;
+  $("matchups").innerHTML = season.matchups.map(({ teams: [a, b], won }) => {
+    const side = (t, ahead) => `<span class="${ahead ? "ahead" : ""}${t.mine ? " ours" : ""}">${esc(t.name)}</span>`;
+    return `<li>${side(a, won[0] > won[1])}<b>${won[0].toFixed(1)} : ${won[1].toFixed(1)}</b>${side(b, won[1] > won[0])}</li>`;
+  }).join("");
+}
+
+function playoffs() {
+  const { season } = forecast;
+  if (!season) return;
+  const byTitle = [...season.table].sort((a, b) => b.champion - a.champion), top = byTitle[0];
+  const final = season.bracket.at(-1)[0], winner = season.table.find((t) => t.id === final.winner);
+  const name = (t) => (t.mine ? "You" : t.name), next = byTitle[1];
+  // Within three points nobody is the favourite, they just share the best chances.
+  $("favourite").textContent = top.champion - next.champion < 0.03 ? `The title is between ${top.mine ? "you" : top.name} and ${next.mine ? "you" : next.name}`
+    : top.mine ? "You are the title favourite" : `${top.name} is the title favourite`;
+  $("favourite-why").textContent = `In 10,000 simulated seasons, ${name(top)} won ${pct(top.champion)} and ${name(next)} ${pct(next.champion)}. Below are the playoffs if every favourite wins, with the favourite's chance in each game.`;
+  $("bracket").innerHTML = season.bracket.map((games) => `<div class="round"><h3>${ROUND[games.length] ?? "Round"}</h3><div>${
+    games.map((g) => `<div class="game">${g.teams.map((t) => teamLine(t, g)).join("")}</div>`).join("")}</div></div>`).join("")
+    + `<div class="champion">${TROPHY}${esc(winner.name)}<small>champion if every favourite wins</small></div>`;
+  const me = season.table.find((t) => t.mine), mine = forecast.teams.find((t) => t.mine);
+  const weak = [...forecast.categories].sort((a, b) => mine.places[b] - mine.places[a])[0];
+  $("league-coach").textContent = me.playoffs > 0.9 ? `We should finish ${ordinal(me.place)}. Now get better at ${SPOKEN[weak][0]}, where we are ${ordinal(mine.places[weak])}.`
+    : `We're heading for ${ordinal(me.place)}, with a ${pct(me.playoffs)} chance of the playoffs. Start with ${SPOKEN[weak][0]}: we are ${ordinal(mine.places[weak])} there.`;
+}
+
+async function league() {
+  const message = (title, text) => {
+    for (const el of document.querySelectorAll("#league-view .board")) el.hidden = !el.matches(".playoffs");
+    $("favourite").textContent = title;
+    $("favourite-why").textContent = text;
+    $("bracket").replaceChildren();
+    $("league-coach").textContent = "I coach teams, not guesses.";
+  };
+  if (data?.sample) forecast = data.forecast;
+  else {
+    if (!forecast) message("Playing 10,000 seasons", "This takes a few seconds.");
+    try { forecast = await call("/api/v1/league/forecast"); } catch (error) { message("The league could not be read", error.message); return; }
+  }
+  if (forecast.status !== "ready") {
+    message("The whole league, once Yahoo is connected", `${forecast.reason} Then you see where every team stands in all nine categories, how the table should end, and who should win the title.`);
+    forecast = null;
+    return;
+  }
+  for (const el of document.querySelectorAll("#league-view .board")) el.hidden = false;
+  leagueTables();
+  playoffs();
+}
+
+// Two views in one page. The address remembers which, and the back button works.
+function view() {
+  const inLeague = location.hash === "#league";
+  $("league-view").hidden = !inLeague;
+  $("week-view").hidden = inLeague;
+  for (const a of document.querySelectorAll("nav a")) {
+    if ((a.hash === "#league") === inLeague) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  $("sure-league").hidden = !inLeague;
+  if (inLeague) league();
+}
+window.addEventListener("hashchange", () => { view(); window.scrollTo(0, 0); });
+
 /* ---------- loading ---------- */
 
 function blank(title, text, says) {
@@ -369,6 +466,8 @@ function showBoard(loaded) {
   } else notice("");
   render();
 }
+// After every load the league is stale, so it is read again when it is looked at.
+const reload = async () => { await load(); forecast = null; view(); };
 const confirmRosters = () => change(() => call("/api/v1/rosters/confirm", "POST"));
 
 async function call(path, method = "GET", body) {
@@ -402,8 +501,9 @@ async function load() {
     if (mine !== asked) return;
     if (board.status === "ready") showBoard(board);
     else {
-      blank("Nothing on the board yet", board.source ? board.reason : "Add your players and your opponent's, and the coach will have a plan.", "No roster, no game plan.");
-      button("Add players", sheetButton);
+      const { configured } = await call("/api/v1/yahoo");
+      blank("Nothing on the board yet", board.source ? board.reason : configured ? "Connect Yahoo, and the coach reads your whole league." : "Add your players and your opponent's, and the coach will have a plan.", "No roster, no game plan.");
+      button(configured ? "Connect Yahoo" : "Add players", sheetButton);
     }
   } catch (error) {
     if (error.status === 401) {
@@ -419,7 +519,7 @@ $("update").addEventListener("click", async () => {
   try {
     await call("/api/v1/projections/refresh", "POST");
     if (data?.source === "yahoo" && (await call("/api/v1/yahoo")).connected) await readLeague(data.league_id);
-    await load();
+    await reload();
   } catch (error) {
     notice(esc(error.message));
   }
@@ -512,13 +612,15 @@ async function openSheet() {
   $("lead").textContent = "Getting the players. The first time this takes up to a minute.";
   const [saved, yahoo] = await Promise.all([call("/api/v1/rosters"), call("/api/v1/yahoo")]);
   showYahoo(yahoo).catch((error) => wrong(error.message));
+  // With Yahoo there is nothing to type. Typing two teams is only for the wait until then.
+  $("pair").classList.toggle("yahoo-only", yahoo.configured);
+  $("sheet-title").textContent = yahoo.configured ? "Your league" : "Who's playing?";
+  if (yahoo.configured) { $("lead").textContent = ""; opened = draft(); return; }
   people = await getPeople();
   teams = { mine: [...saved.matchup.mine], theirs: [...saved.matchup.theirs] };
   $("rival").value = saved.complete === false ? saved.teams.find((t) => t.id === saved.opponent_id)?.name.replace(/^Opponent$/, "") ?? "" : "";
   opened = draft();
-  $("lead").textContent = yahoo.configured
-    ? "Or enter just this matchup. Type a few letters and press Enter."
-    : "Just this matchup: your players and your opponent's. Type a few letters and press Enter.";
+  $("lead").textContent = "Just this matchup: your players and your opponent's. Type a few letters and press Enter.";
   for (const side of SIDES) drawTeam(side);
   for (const f of fields) f.disabled = false;
   $("add-mine").focus();
@@ -592,7 +694,7 @@ $("pair").addEventListener("submit", (e) => {
   work($("go"), "Saving", async () => {
     await call("/api/v1/matchup", "POST", { ...teams, opponent: $("rival").value.trim() || "Opponent" });
     $("sheet").close();
-    await load();
+    await reload();
   });
 });
 $("rosters").addEventListener("click", sheetButton);
@@ -643,11 +745,11 @@ $("sync").addEventListener("click", () => work($("sync"), "Reading your league",
   await getPeople();
   await readLeague($("league").value);
   $("sheet").close();
-  await load();
+  await reload();
 }));
 $("leave").addEventListener("click", () => work($("leave"), "Disconnecting", async () => {
   await call("/api/v1/yahoo", "DELETE");
   await showYahoo({ configured: true, connected: false });
 }));
 
-load().catch(() => blank("The board could not load", "Reload the page to try again.", "Shake it off."));
+load().then(view).catch(() => blank("The board could not load", "Reload the page to try again.", "Shake it off."));

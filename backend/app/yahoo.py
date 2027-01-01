@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import httpx
 
 from .projections import link_players
-from .schemas import Player, Rules, Snapshot
+from .schemas import LeagueTable, Player, Rules, Snapshot
 
 LOGIN = "https://api.login.yahoo.com/oauth2"
 API = "https://fantasysports.yahooapis.com/fantasy/v2"
@@ -141,6 +141,28 @@ class Yahoo:
             read_matchups(self.get(f"{key}/scoreboard")),
         )
 
+    def table(self, league_id, settings):
+        """Standings and every remaining matchup, or None once the playoffs have begun."""
+        key = f"league/nba.l.{league_id}"
+        now, last = settings["current_week"], settings["end_week"]
+        playoffs = settings["playoff_start"]
+        if not (now and last and playoffs and settings["playoff_teams"]) or now >= playoffs:
+            return None
+        weeks = ",".join(str(n) for n in range(now, last + 1))
+        return LeagueTable(
+            current_week=now,
+            each_category=settings["scoring"] != "headone",
+            playoff_teams=settings["playoff_teams"],
+            playoff_start=playoffs,
+            reseed=settings["reseed"],
+            weeks=read_weeks(
+                self.get("game/nba/game_weeks"),
+                self.get(f"{key}/scoreboard;week={weeks}"),
+                range(now, last + 1),
+            ),
+            record=read_standings(self.get(f"{key}/standings")),
+        )
+
 
 # Yahoo's XML. Names are matched without the namespace.
 
@@ -170,6 +192,40 @@ def read_leagues(root):
     ]
 
 
+def number(root, name):
+    found = next((n.text for n in every(root, name) if n.text), None)
+    return int(found) if found and found.strip().isdigit() else None
+
+
+def read_weeks(calendar, scoreboard, wanted):
+    """The dates of every week, and its matchups as far as Yahoo knows them."""
+    pairs = {}
+    for node in every(scoreboard, "matchup"):
+        week, keys = text(node, "week"), [text(t, "team_key") for t in every(node, "team")]
+        if week and len(keys) == 2 and text(node, "is_consolation") != "1":
+            pairs.setdefault(int(week), []).append(tuple(keys))
+    return [
+        {
+            "week": int(text(node, "week")),
+            "start": text(node, "start"),
+            "end": text(node, "end"),
+            "pairs": pairs.get(int(text(node, "week")), []),
+        }
+        for node in every(calendar, "game_week")
+        if int(text(node, "week")) in wanted
+    ]
+
+
+def read_standings(root):
+    return {
+        text(team, "team_key"): tuple(
+            int(text(team, "team_standings", "outcome_totals", kind) or 0)
+            for kind in ("wins", "losses", "ties")
+        )
+        for team in every(root, "team")
+    }
+
+
 def read_settings(root):
     slots = {}
     for node in every(root, "roster_position"):
@@ -186,6 +242,11 @@ def read_settings(root):
         "rules": Rules(roster_slots=slots, weekly_acquisition_limit=int(adds) if adds else None),
         "categories": names - {None},
         "scoring": next((n.text for n in every(root, "scoring_type") if n.text), None),
+        "current_week": number(root, "current_week"),
+        "end_week": number(root, "end_week"),
+        "playoff_start": number(root, "playoff_start_week"),
+        "playoff_teams": number(root, "num_playoff_teams"),
+        "reseed": number(root, "uses_playoff_reseeding") == 1,
     }
 
 
@@ -229,7 +290,7 @@ def read_matchups(root):
     return pairs
 
 
-def to_snapshot(teams, table, league_id):
+def to_snapshot(teams, table, league_id, league=None):
     """An import with every team, and everybody else in the box scores as a free agent."""
     players = [
         Player(
@@ -262,6 +323,7 @@ def to_snapshot(teams, table, league_id):
         mode="real",
         league_id=league_id,
         source="yahoo",
+        league=league,
         effective_at=datetime.now(timezone.utc),
         teams=[{"id": t["id"], "name": t["name"]} for t in teams],
         players=[p.model_dump() for p in players + free],

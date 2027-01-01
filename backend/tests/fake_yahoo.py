@@ -1,5 +1,6 @@
 """Answers like Yahoo's sign-in and fantasy API, for tests without an account."""
 
+from datetime import date, timedelta
 from urllib.parse import parse_qs
 from xml.sax.saxutils import escape
 
@@ -14,6 +15,8 @@ class FakeYahoo:
         """teams: [(name, [(player name, "PG,SG", status or None), ...]), ...]"""
         self.teams, self.league_id, self.mine, self.pairs = teams, league_id, mine, pairs
         self.approved, self.valid, self.calls, self.stats = True, {"first"}, [], STATS
+        # This week is week 11; two weeks are left before three weeks of playoffs.
+        self.week, self.playoffs, self.playoff_teams = 11, 13, 2
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def key(self, n):
@@ -39,12 +42,12 @@ class FakeYahoo:
         path = request.url.path
         if "/users;use_login=1/" in path:
             body = f"<league><league_key>466.l.{self.league_id}</league_key><league_id>{self.league_id}</league_id><name>Private league</name></league>"
-        elif f"nba.l.{self.league_id}/" not in path:
+        elif f"nba.l.{self.league_id}/" not in path and "/game/nba/" not in path:
             return httpx.Response(403, text="You are not allowed to view this page")
         elif path.endswith("/settings"):
             slots = {"PG": 1, "SG": 1, "G": 1, "SF": 1, "PF": 1, "F": 1, "C": 2, "Util": 2}
             slots |= {"BN": 3, "IL": 1}
-            body = "<league><settings><scoring_type>head</scoring_type><max_weekly_adds>4</max_weekly_adds><roster_positions>"
+            body = f"<league><current_week>{self.week}</current_week><end_week>15</end_week><settings><scoring_type>head</scoring_type><playoff_start_week>{self.playoffs}</playoff_start_week><num_playoff_teams>{self.playoff_teams}</num_playoff_teams><uses_playoff_reseeding>0</uses_playoff_reseeding><max_weekly_adds>4</max_weekly_adds><roster_positions>"
             body += "".join(
                 f"<roster_position><position>{p}</position><count>{n}</count></roster_position>"
                 for p, n in slots.items()
@@ -56,6 +59,31 @@ class FakeYahoo:
         elif path.endswith("/teams/roster"):
             body = "<league><teams>" + "".join(map(self.team, range(len(self.teams))))
             body += "</teams></league>"
+        elif path.endswith("/game/nba/game_weeks"):
+            monday = date.today() - timedelta(days=date.today().weekday())
+            body = "<game><game_weeks>"
+            for week in range(1, 24):
+                start = monday + timedelta(days=7 * (week - self.week))
+                body += f"<game_week><week>{week}</week><start>{start}</start>"
+                body += f"<end>{start + timedelta(days=6)}</end></game_week>"
+            body += "</game_weeks></game>"
+        elif path.endswith("/standings"):
+            body = "<league><standings><teams>"
+            for n in range(len(self.teams)):
+                totals = f"<wins>{50 - n}</wins><losses>{40 + n}</losses><ties>0</ties>"
+                body += f"<team><team_key>{self.key(n)}</team_key><team_standings>"
+                body += f"<outcome_totals>{totals}</outcome_totals></team_standings></team>"
+            body += "</teams></standings></league>"
+        elif "/scoreboard;week=" in path:
+            body = "<league><scoreboard><matchups>"
+            for week in range(self.week, self.playoffs):
+                for pair in self.pairs:
+                    body += f"<matchup><week>{week}</week><teams>"
+                    body += "".join(
+                        f"<team><team_key>{self.key(n)}</team_key></team>" for n in pair
+                    )
+                    body += "</teams></matchup>"
+            body += "</matchups></scoreboard></league>"
         elif path.endswith("/scoreboard"):
             body = "<league><scoreboard><matchups>"
             for pair in self.pairs:

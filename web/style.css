@@ -24,7 +24,10 @@ h1, h2, p, ol { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
-#brand { font: 700 22px/1 Marker, cursive; margin: 0 4px 12px; }
+nav { display: flex; align-items: center; gap: 4px 24px; margin: 0 4px 8px; flex-wrap: wrap; }
+#brand { font: 700 23px/1 Marker, cursive; margin-right: auto; }
+nav a { font: 600 19px/44px Marker, cursive; color: #6b4a1e; text-decoration: none; }
+nav a[aria-current] { color: var(--ink); text-decoration: underline 3px var(--blue); text-underline-offset: 7px; }
 #notice { grid-area: 1 / 1 / 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; background: #ffe9a8; padding: 8px 26px; border-radius: 3px 3px 0 0; font-weight: 600; }
 #notice[hidden] { display: none; }
 #notice button { color: var(--blue); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
@@ -133,6 +136,7 @@ dialog::backdrop { background: #22313a99; }
 #yahoo { background: #ffe9a8; border-radius: 4px 12px 5px 9px; padding: 14px 16px; margin-bottom: 18px; } #yahoo p { font-size: 15px; margin-top: 8px; }
 #yahoo-on > button { font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; padding: 0; }
 .line { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 0 !important; } .line input { flex: 1 1 220px; width: auto !important; }
+.yahoo-only .sides, .yahoo-only .name, .yahoo-only #go { display: none !important; }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
 .search { position: relative; margin-top: 4px; }
 .search ul { position: absolute; z-index: 3; inset: 100% 0 auto; margin: 3px 0 0; padding: 4px; list-style: none; background: #fff; border: 1.5px solid #a9b8c0; border-radius: 6px 9px 7px 8px; box-shadow: 0 8px 0 -3px #22313a22; }
@@ -152,7 +156,36 @@ dialog::backdrop { background: #22313a99; }
 .empty { grid-template-columns: minmax(0, 1fr) 330px; }
 .empty .court { padding-bottom: 60px; } .empty #under { max-width: 34em; }
 
+/* the league */
+#league-view .board { display: block; padding: 22px 26px 26px; } #league-view .board + .board { margin-top: 26px; }
+.headline h1 { max-width: 20em; } #favourite-why { font: 400 18px/1.35 Marker, cursive; color: var(--soft); margin-top: 6px; max-width: 46em; }
+#bracket { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 46px; margin-top: 20px; }
+.round { display: flex; flex-direction: column; } .round h3 { font: 600 17px/1 Marker, cursive; color: var(--soft); margin: 0 0 8px; }
+.round > div { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 14px; }
+.game { position: relative; border: 2.5px solid var(--ink); border-radius: 7px 11px 6px 10px; background: #fff; font: 500 17px/1.2 Marker, cursive; }
+.round:nth-child(even) .game { border-radius: 10px 6px 12px 7px; }
+.game p { display: flex; justify-content: space-between; gap: 10px; padding: 7px 11px; } .game p + p { border-top: 2px solid var(--line); }
+.game .through { font-weight: 700; } .game .beaten { color: #7d8d96; } .game .ours, td.ours { color: var(--blue); }
+.game small { font: 500 14px/1.4 Print, Arial, sans-serif; color: var(--soft); flex: none; }
+/* a marker line from every game to the next round */
+.round:not(:last-child) .game::after { content: ""; position: absolute; left: 100%; top: 50%; width: 46px; border-top: 2.5px solid var(--ink); transform: rotate(-.8deg); transform-origin: left; }
+.champion { align-self: center; text-align: center; font: 700 26px/1.15 Marker, cursive; } .champion svg { display: block; width: 104px; margin: 0 auto 8px; } .champion small { display: block; font: 500 15px/1.4 Print, Arial, sans-serif; color: var(--soft); }
+.aside { display: flex; align-items: flex-end; gap: 6px; margin: 8px 0 -26px; } .aside p { font: 600 20px/1.3 Marker, cursive; color: var(--blue); max-width: 30em; margin: 0 0 54px; order: 2; } .aside svg { width: 190px; flex: none; margin-left: -6px; transform: scaleX(-1); }
+#league-view .tables { display: grid; grid-template-rows: auto; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
+#standings :is(th, td):nth-child(n + 2) { text-align: right; padding-left: 10px; white-space: nowrap; } #standings td { font-variant-numeric: tabular-nums; }
+#standings td:first-child i { font: 600 18px/1 Marker, cursive; color: var(--soft); display: inline-block; width: 30px; }
+#standings .cut td { border-bottom: 3px dashed var(--red); }
+#league-view tr.ours td { background: #eaf1fd; } #league-view tr.ours td:first-child { box-shadow: -8px 0 0 #eaf1fd; }
+#matchups { list-style: none; } #matchups li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1.5px solid var(--line); padding: 10px 0; line-height: 1.2; }
+#matchups li > :last-child { text-align: right; } #matchups b { font: 700 20px/1 Marker, cursive; white-space: nowrap; } #matchups .ahead { font-weight: 700; } #matchups .ours { color: var(--blue); }
+.hint { font-size: 15px; color: var(--soft); margin-bottom: 4px; } .scroll { overflow-x: auto; }
+#leaders :is(th, td):nth-child(n + 2) { text-align: center; } #leaders td { min-width: 46px; } #leaders td:first-child { min-width: 104px; }
+#leaders .p { font: 600 18px/30px Marker, cursive; display: inline-block; width: 32px; height: 32px; color: var(--soft); }
+#leaders .top { color: var(--blue); border: 2.5px solid var(--blue); border-radius: 52% 46% 55% 44%; line-height: 27px; } #leaders .low { color: var(--red); }
+#leaders .avg { font-variant-numeric: tabular-nums; }
+
 @media (max-width: 940px) {
+  #league-view .board { padding: 16px 14px 20px; } #league-view .tables { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   #notice, .court, .plays, .coach, .tray { grid-area: auto; }
   #notice { padding: 8px 12px; }
@@ -168,7 +201,12 @@ dialog::backdrop { background: #22313a99; }
   footer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 @media (pointer: coarse) { .mark select, .mark input { min-height: 44px; font-size: 16px; } }
+@media (max-width: 700px) {
+  #bracket { grid-auto-flow: row; gap: 20px; } .round:not(:last-child) .game::after { display: none; }
+  #standings .narrow, #standings td:nth-child(2) { display: none; }
+}
 @media (max-width: 560px) {
+  nav { gap: 0 16px; } #brand { font-size: 20px; } nav a { font-size: 17px; } .aside { margin-bottom: -20px; } .aside svg { width: 120px; } .aside p { font-size: 18px; margin-bottom: 30px; }
   .mark select, .mark input { max-width: 108px; }
   #clipboard { border-width: 9px; } .sides { grid-template-columns: 1fr; }
   .board { border-width: 7px; }

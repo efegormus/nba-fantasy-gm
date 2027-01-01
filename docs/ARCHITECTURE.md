@@ -22,6 +22,7 @@ API routes:
 - `GET /api/v1/rosters`, `POST /api/v1/rosters/confirm`: what is saved, and that it is still right
 - `GET /api/v1/players`, `POST /api/v1/matchup`, `PUT /api/v1/taken`: names to choose from, this week's two teams, and who is not free after all
 - `/api/v1/yahoo`, `/start`, `/finish`, `/leagues`, `/sync`: sign in with Yahoo and read one league
+- `GET /api/v1/league/forecast`: places in every category, and the simulated season when Yahoo gave a schedule and standings
 - `PUT /api/v1/availability`: mark a player as out, out until a date, or playing, or leave him to the model. Kept per league and dropped when he leaves the rosters
 - `PUT /api/v1/opponent`: this week's opponent, or none for the league average
 - `POST /api/v1/projections/refresh`: download the latest box scores and schedule

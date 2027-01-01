@@ -12,6 +12,7 @@ from .config import Settings, get_settings
 from .demo import demo_snapshot
 from .projections import Projector, public
 from .providers import parse_import
+from .league import forecast
 from .schemas import Availability, LeagueSetup, Mode, Snapshot
 from .service import LeagueService
 from .storage import database
@@ -112,7 +113,7 @@ def create_app(
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
     def projected(mode, snapshot):
-        return projector.for_snapshot(snapshot, availability=service.setup(mode).availability)
+        return projector.current(snapshot, service.setup(mode).availability)
 
     @app.exception_handler(YahooError)
     async def yahoo_problem(request, exc):
@@ -256,6 +257,13 @@ def create_app(
         use(snapshot, managed_team_id="matchup-mine", opponent_team_id="matchup-theirs")
         return {"saved": 2}
 
+    @app.get("/api/v1/league/forecast", dependencies=[Depends(authorized)])
+    def league_forecast(mode: Mode = "real"):
+        record = service.latest(mode)
+        snapshot = Snapshot.model_validate(record.data) if record else None
+        status = service.status(mode, record=record)
+        return forecast(GMTools(status, snapshot, projected(mode, snapshot), lenient=True))
+
     @app.put("/api/v1/taken", dependencies=[Depends(authorized)])
     def set_taken(payload: Taken):
         setup = service.setup("real")
@@ -303,7 +311,7 @@ def create_app(
             update={"waiver_settings": service.setup("real").rules.waiver_settings}
         )
         use(
-            to_snapshot(teams, table, league_id),
+            to_snapshot(teams, table, league_id, yahoo.table(league_id, league)),
             managed_team_id=mine,
             opponent_team_id=matchups.get(mine),
             rules=rules,

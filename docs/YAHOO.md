@@ -1,6 +1,6 @@
 # Connect Yahoo
 
-With Yahoo connected, one click reads every team in your league, this week's opponent, the league's rules and the injuries Yahoo reports. Private leagues work, because you sign in with your own account on Yahoo's page. The app never sees your password and only reads.
+With Yahoo connected, one click reads every team in your league, this week's opponent, the schedule and standings, the league's rules and the injuries Yahoo reports. Typing players by hand disappears. Private leagues work, because you sign in with your own account on Yahoo's page. The app never sees your password and only reads.
 
 ## Yahoo has to approve the app first
 

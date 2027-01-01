@@ -146,7 +146,27 @@ class NewsEvent(StrictModel):
         return value
 
 
+class LeagueWeek(StrictModel):
+    week: int = Field(ge=1, le=40)
+    start: date
+    end: date
+    pairs: list[tuple[str, str]] = Field(default_factory=list, max_length=50)
+
+
+class LeagueTable(StrictModel):
+    """Schedule and standings, for forecasting the rest of the season."""
+
+    current_week: int = Field(ge=1, le=40)
+    each_category: bool
+    playoff_teams: int = Field(ge=2, le=32)
+    playoff_start: int = Field(ge=2, le=40)
+    reseed: bool = False
+    weeks: list[LeagueWeek] = Field(min_length=1, max_length=40)
+    record: dict[str, tuple[int, int, int]]
+
+
 class Snapshot(StrictModel):
+    league: LeagueTable | None = None
     mode: Mode
     league_id: str
     stats_horizon: str | None = Field(default=None, min_length=1, max_length=300)
@@ -184,6 +204,10 @@ class Snapshot(StrictModel):
                     "Acquisition usage period must contain the snapshot effective timestamp"
                 )
         teams = {t.id for t in self.teams}
+        if self.league:
+            named = {team for week in self.league.weeks for pair in week.pairs for team in pair}
+            if not named <= teams or set(self.league.record) != teams:
+                raise ValueError("Schedule and standings must name the imported teams")
         if any(p.team_id is not None and p.team_id not in teams for p in self.players):
             raise ValueError("Player references an unknown team")
         for key in ("yahoo_id", "nba_id", "espn_id"):

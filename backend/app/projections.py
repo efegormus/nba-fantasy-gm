@@ -12,6 +12,7 @@ import pandas as pd
 from fantasy_gm import data
 from fantasy_gm.categories import categories_won
 from fantasy_gm.project import project
+from fantasy_gm.season import SEASON
 from fantasy_gm.trade import simplify
 
 from .schemas import Availability, Snapshot, Stats
@@ -20,6 +21,8 @@ HORIZONS = {"week": 7, "month": 28}
 GAMES_PER_WEEK = 3.5
 MIN_MATCHED = 0.75  # below this share of rostered players, team totals mean little
 STALE_DAYS = 3
+# Nobody says when an injured player returns. For the season forecast he is back after this.
+BACK_AFTER = 28
 # What Yahoo says about a player who will not play. GTD and the like stay with the model.
 REPORTED_OUT = {"INJ", "O", "OFS", "SUSP", "NA"}
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
@@ -76,6 +79,31 @@ def as_stats(row):
     return Stats.model_construct(**{NAMES.get(s, s): float(row[s]) for s in data.STATS})
 
 
+def weekly_games(schedule, league, today):
+    """Game days of every NBA team in every week of the league from today on."""
+    if league is None:
+        return []
+    found = []
+    for week in league.weeks:
+        start, end = max(pd.Timestamp(week.start), today), pd.Timestamp(week.end)
+        days = schedule[(schedule["date"] >= start) & (schedule["date"] <= end)]
+        found.append(days.groupby("team")["date"].agg(list).to_dict())
+    return found
+
+
+def weekly_lines(row, calendar, first_day, today):
+    """What a player should produce in every week of the league, as rows in the order of STATS."""
+    per_game = row[[f"{s}_pg" for s in data.STATS]].to_numpy(dtype=float)
+    if first_day == pd.Timestamp.max:
+        first_day = today + pd.Timedelta(days=BACK_AFTER)
+    lines = []
+    for week in calendar:
+        days = week.get(row["team"], [])
+        games = len(days) if first_day is None else sum(day >= first_day for day in days)
+        lines.append((per_game * row["chance"] * games).tolist())
+    return lines
+
+
 def expected_from(marked, today, last_played):
     """First day the person expects him to play, or None to leave it to the model again."""
     if marked.status == "playing":
@@ -102,6 +130,7 @@ class Projector:
     def __init__(self, load=data.load, ready=data.downloaded, download=data.load):
         self._load, self._ready, self._download = load, ready, download
         self._tables = None
+        self._last = (None, None)
         self._lock = threading.Lock()
 
     def refresh(self):
@@ -123,6 +152,17 @@ class Projector:
         games, _ = tables
         season = games[games["season"] == games["season"].max()].sort_values("date")
         return season.groupby("player_id").agg(player=("player", "last"), team=("team", "last"))
+
+    def current(self, snapshot, availability):
+        """for_snapshot as of now. The board and the league view ask for the same thing in a row."""
+        if snapshot is None:
+            return self.for_snapshot(None)
+        marks = sorted((key, mark.model_dump_json()) for key, mark in availability.items())
+        day = datetime.now(ZoneInfo("America/New_York")).date()
+        key = (snapshot.model_dump_json(), tuple(marks), day, id(self.tables()))
+        if self._last[0] != key:
+            self._last = (key, self.for_snapshot(snapshot, availability=availability))
+        return self._last[1]
 
     def for_snapshot(
         self,
@@ -152,6 +192,8 @@ class Projector:
             # Yahoo's matchups run from Monday to Sunday.
             days_left = 7 - today.weekday()
             projected["matchup"] = project(games, schedule, today, days_left)
+            if snapshot.league:
+                projected["season"] = project(games, schedule, today, 7, SEASON)
         except ValueError as exc:
             return unavailable(f"No projection is possible: {exc}.")
         linked, unmatched = link_players(snapshot.players, projected["week"])
@@ -188,6 +230,7 @@ class Projector:
         played = played.groupby("player_id")[list(data.STATS)].sum()
         nothing = pd.Series(0.0, index=list(data.STATS))
         people = {p.id: p for p in snapshot.players}
+        calendar = weekly_games(schedule, snapshot.league, today)
         windows = {**HORIZONS, "matchup": days_left}
         players = {}
         for player_id, box_id in linked.items():
@@ -237,6 +280,9 @@ class Projector:
                     # Weekly average over four weeks, so both horizons read as one week.
                     "stats": as_stats(month[list(data.STATS)] / 4),
                 },
+                "season": weekly_lines(projected["season"].loc[box_id], calendar, first_day, today)
+                if snapshot.league
+                else None,
                 "healthy_value": float(categories_won(healthy).iloc[0].sum()),
             }
         return {"status": "ready", "reason": None, **about, "players": players}

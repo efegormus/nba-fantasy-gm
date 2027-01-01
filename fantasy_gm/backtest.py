@@ -24,6 +24,7 @@ from .categories import (
 from .data import STATS, load
 from .matchup import ERROR, LEFT, normal_cdf, lines
 from .project import COLUMNS, Params, project
+from .season import SEASON, League, round_robin, simulate
 from .trade import GAP_SLOPE, TRADE_DAYS
 
 RESULTS = Path(__file__).parent.parent / "results" / "backtest.json"
@@ -186,6 +187,80 @@ def midweek(games, schedule, season, params):
     return [{**row, "miss": round(float((row["miss"] / whole_week).mean()), 3)} for row in table]
 
 
+def made_up_seasons(games, schedule, season, leagues=40, seed=0):
+    """Forecast made-up leagues from the middle of a season, and see who really won.
+
+    Twelve random rosters stay together all season. Their real weeks decide the table and the
+    playoffs, so every forecast has an outcome. Real managers change their rosters, which no
+    replay can show.
+    """
+    rng = np.random.default_rng(seed)
+    dates = games.loc[games["season"] == season, "date"]
+    first = dates.min() + pd.Timedelta(days=(7 - dates.min().weekday()) % 7)
+    regular, rounds = 20, 3
+    weeks = [first + pd.Timedelta(days=7 * n) for n in range(regular + rounds)]
+    all_pairs = round_robin(TEAMS, regular)
+    said = {"playoffs": [], "champion": []}
+    happened = {"playoffs": [], "champion": []}
+    for start in (6, 9, 12, 15):
+        table = project(games, schedule, weeks[start], 7, SEASON)
+        best = categories_won(plain(table, "_avg")).sum(axis=1).nlargest(POOL).index
+        table = table.loc[best]
+        per_game = plain(table, "_pg").mul(table["chance"], axis=0)
+        guess, real = [], []
+        for monday in weeks:
+            days = (schedule["date"] >= monday) & (schedule["date"] < monday + pd.Timedelta(days=7))
+            count = schedule[days].groupby("team").size()
+            guess.append(per_game.mul(table["team"].map(count).fillna(0), axis=0))
+            inside = (games["date"] >= monday) & (games["date"] < monday + pd.Timedelta(days=7))
+            done = games[inside].groupby("player_id")[COLUMNS].sum()
+            real.append(done.reindex(best).fillna(0))
+        teams = np.array(
+            [rng.permutation(np.repeat(np.arange(TEAMS), ROSTER)) for _ in range(LEAGUES)]
+        )
+        guess = np.stack([team_lines(g, teams) for g in guess], axis=1)
+        real = np.stack([team_lines(r, teams) for r in real], axis=1)
+        for n in range(leagues):
+            record = np.zeros((TEAMS, 3))
+            for week in range(start):
+                for i, j in all_pairs[week]:
+                    won = np.nansum(real[n, week, i] > real[n, week, j])
+                    record[i] += (won, len(CATEGORIES) - won, 0)
+                    record[j] += (len(CATEGORIES) - won, won, 0)
+            left = len(weeks) - start
+            league = League(
+                lines=np.nan_to_num(guess[n, start:]),
+                pairs=all_pairs[start:],
+                record=record,
+                playoff_weeks=[[left - rounds + r] for r in range(rounds)],
+            )
+            forecast = simulate(league, runs=2000, seed=n)
+            # The same rules, played once with what really happened.
+            league.lines = np.nan_to_num(real[n, start:])
+            truth = simulate(league, runs=1, seed=n, exact=True)
+            for name in said:
+                said[name].append(forecast[name])
+                happened[name].append(truth[name])
+    result = {"leagues": leagues * 4}
+    for name in said:
+        p, y = np.concatenate(said[name]), np.concatenate(happened[name])
+        edges = [0, 0.02, 0.1, 0.25, 0.5, 0.75, 1.01]
+        result[name] = {
+            "brier": round(float(((p - y) ** 2).mean()), 4),
+            "brier_if_all_teams_were_equal": round(float(y.mean() * (1 - y.mean())), 4),
+            "calibration": [
+                {
+                    "said": round(float(p[k].mean()), 3),
+                    "happened": round(float(y[k].mean()), 3),
+                    "teams": int(k.sum()),
+                }
+                for a, b in itertools.pairwise(edges)
+                if (k := (p >= a) & (p < b)).any()
+            ],
+        }
+    return result
+
+
 def measure_league(rows, seed=0):
     """Average percentages, and how far apart two random teams end up in a week."""
     real = plain(rows, "_real")
@@ -320,6 +395,10 @@ def run():
         "during_the_week": {
             "2025_26": midweek(games, schedule, TUNE, week),
             "2026_27": midweek(games, schedule, TEST, week),
+        },
+        "made_up_seasons": {
+            "2025_26": made_up_seasons(games, schedule, TUNE),
+            "2024_25": made_up_seasons(*load((TUNE - 2, TUNE - 1)), TUNE - 1),
         },
         "four_week_pairs_right": round(float(sign.mean()), 3),
         "calibration": calibration(gap, sign, slope),

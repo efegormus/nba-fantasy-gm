@@ -236,6 +236,148 @@
       }
     ]
   },
+  "made_up_seasons": {
+    "2025_26": {
+      "leagues": 160,
+      "playoffs": {
+        "brier": 0.1271,
+        "brier_if_all_teams_were_equal": 0.25,
+        "calibration": [
+          {
+            "said": 0.005,
+            "happened": 0.0,
+            "teams": 180
+          },
+          {
+            "said": 0.055,
+            "happened": 0.069,
+            "teams": 174
+          },
+          {
+            "said": 0.17,
+            "happened": 0.168,
+            "teams": 244
+          },
+          {
+            "said": 0.374,
+            "happened": 0.338,
+            "teams": 370
+          },
+          {
+            "said": 0.627,
+            "happened": 0.642,
+            "teams": 346
+          },
+          {
+            "said": 0.912,
+            "happened": 0.924,
+            "teams": 606
+          }
+        ]
+      },
+      "champion": {
+        "brier": 0.0708,
+        "brier_if_all_teams_were_equal": 0.0764,
+        "calibration": [
+          {
+            "said": 0.007,
+            "happened": 0.005,
+            "teams": 611
+          },
+          {
+            "said": 0.055,
+            "happened": 0.07,
+            "teams": 733
+          },
+          {
+            "said": 0.161,
+            "happened": 0.172,
+            "teams": 442
+          },
+          {
+            "said": 0.328,
+            "happened": 0.221,
+            "teams": 131
+          },
+          {
+            "said": 0.553,
+            "happened": 0.333,
+            "teams": 3
+          }
+        ]
+      }
+    },
+    "2024_25": {
+      "leagues": 160,
+      "playoffs": {
+        "brier": 0.1246,
+        "brier_if_all_teams_were_equal": 0.25,
+        "calibration": [
+          {
+            "said": 0.006,
+            "happened": 0.0,
+            "teams": 200
+          },
+          {
+            "said": 0.053,
+            "happened": 0.049,
+            "teams": 185
+          },
+          {
+            "said": 0.171,
+            "happened": 0.194,
+            "teams": 253
+          },
+          {
+            "said": 0.37,
+            "happened": 0.349,
+            "teams": 312
+          },
+          {
+            "said": 0.626,
+            "happened": 0.616,
+            "teams": 333
+          },
+          {
+            "said": 0.914,
+            "happened": 0.923,
+            "teams": 637
+          }
+        ]
+      },
+      "champion": {
+        "brier": 0.0698,
+        "brier_if_all_teams_were_equal": 0.0764,
+        "calibration": [
+          {
+            "said": 0.006,
+            "happened": 0.015,
+            "teams": 687
+          },
+          {
+            "said": 0.053,
+            "happened": 0.069,
+            "teams": 664
+          },
+          {
+            "said": 0.159,
+            "happened": 0.151,
+            "teams": 405
+          },
+          {
+            "said": 0.332,
+            "happened": 0.247,
+            "teams": 158
+          },
+          {
+            "said": 0.591,
+            "happened": 0.667,
+            "teams": 6
+          }
+        ]
+      }
+    }
+  },
   "four_week_pairs_right": 0.72,
   "calibration": [
     {
