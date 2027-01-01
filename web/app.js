@@ -18,6 +18,10 @@ const FULL = {
   "FG%": "Field goals", "FT%": "Free throws", "3PM": "Threes", PTS: "Points", REB: "Rebounds",
   AST: "Assists", STL: "Steals", BLK: "Blocks", TO: "Turnovers, low wins",
 };
+// Categories given up by choice, and those that still count.
+const punted = (n) => data.punt.includes(n);
+const fought = () => data.categories.filter((n) => !punted(n));
+const spokenList = (names) => names.map((n) => SPOKEN[n][0]).join(" and ");
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
 // Every page, in the order of the menu: what it shows on the court, and what it is for.
@@ -25,7 +29,7 @@ const PAGES = {
   matchup: { list: "advice", name: "Matchup", what: "Your chance in all nine categories this week, and the coach's advice for the close ones." },
   pickups: { list: "pickups", name: "Pickups", what: "Whom to add and whom to drop, best first." },
   trades: { list: "trades", name: "Trades", what: "Trades that help you and that the other team could accept." },
-  team: { name: "My team", what: "Who plays on which day. Mark players who are out here." },
+  team: { name: "My team", what: "Who plays on which day, who is out, and your strategy: give up a category or fight for all nine." },
   standings: { name: "Standings", what: "How the table should end, and this week's matchups.", league: true },
   playoffs: { name: "Playoffs", what: "The bracket round by round, up to the champion.", league: true },
   categories: { name: "Categories", what: "Where every team stands in points, rebounds and the rest.", league: true },
@@ -128,8 +132,8 @@ function route(a, b, g, i) {
 }
 
 function magnet(name, s, g, i) {
-  const kind = s.chance > 0.55 ? "win" : s.chance < 0.45 ? "lose" : "even";
-  const fill = { win: "#1f5fd0", lose: "#d63a22", even: "#f2b211" }[kind];
+  const kind = punted(name) ? "given" : s.chance > 0.55 ? "win" : s.chance < 0.45 ? "lose" : "even";
+  const fill = { win: "#1f5fd0", lose: "#d63a22", even: "#f2b211", given: "#8b989f" }[kind];
   return `<g class="${kind}" data-i="${i}" transform="translate(${s.x} ${s.y})"><g>
     <circle cx="1.5" cy="3.5" r="${g.r}" fill="#22313a" opacity=".22"/><circle r="${g.r}" fill="${fill}"/>
     <path d="M${-g.r * 0.68} ${-g.r * 0.3}A${g.r * 0.76} ${g.r * 0.76} 0 0 1 ${g.r * 0.1} ${-g.r * 0.74}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${g.r / 9}" stroke-linecap="round"/>
@@ -176,7 +180,7 @@ const nameOf = (id) => data.roster.find((p) => p.id === id)?.name ?? "";
 
 // A category that is gone is worth saying too: it frees the move for another one.
 function letGo(side) {
-  const gone = data.opponent ? data.categories.filter((n) => side.chance[n] < 0.03) : [];
+  const gone = data.opponent ? fought().filter((n) => side.chance[n] < 0.03) : [];
   return gone.length ? ` Forget ${gone.slice(0, 2).map((n) => SPOKEN[n][0]).join(" and ")}, ${gone.length > 1 ? "they are" : `${SPOKEN[gone[0]][1] === "is" ? "it is" : "they are"}`} gone.` : "";
 }
 
@@ -198,13 +202,13 @@ function coachSays() {
     return `Start with ${best.joins.name}. He has ${games(best.joins)}, and ${nameOf(best.leaves)} can go.`;
   }
   if (!picked) {
-    const [a, b] = [...data.categories].sort((x, y) => was.chance[x] - was.chance[y]);
+    const [a, b] = fought().sort((x, y) => was.chance[x] - was.chance[y]);
     if (weekly() && data.advice.length) {
       const tip = data.advice[0], [word, verb] = SPOKEN[tip.category];
       return `${capital(word)} ${verb} close. Drop ${nameOf(tip.leaves)}, pick up ${tip.joins.name}.${letGo(was)}`;
     }
     if (weekly() && data.opponent) {
-      const open = data.categories.filter((n) => was.chance[n] > 0.25 && was.chance[n] < 0.75);
+      const open = fought().filter((n) => was.chance[n] > 0.25 && was.chance[n] < 0.75);
       if (!open.length) return "This week is mostly decided. Think about the next one.";
       return `${capital(SPOKEN[open[0]][0])} ${SPOKEN[open[0]][1]} close, but nobody free helps. Set your lineup every day.`;
     }
@@ -213,7 +217,7 @@ function coachSays() {
     return `We're getting beat on ${SPOKEN[a][0]} and ${SPOKEN[b][0]}. Pick a play.`;
   }
   const change = (n) => now.chance[n] - was.chance[n];
-  const order = [...data.categories].sort((x, y) => change(y) - change(x));
+  const order = fought().sort((x, y) => change(y) - change(x));
   const [best, worst] = [picked.category ?? order[0], order.at(-1)];
   const [word, verb] = SPOKEN[best];
   const taken = was.chance[best] < 0.5 && now.chance[best] >= 0.5;
@@ -222,8 +226,10 @@ function coachSays() {
   const cost = change(worst) <= -0.05
     ? worst === "TO" ? " But take care of the ball." : ` It costs us ${SPOKEN[worst][0]}.`
     : " And it costs us next to nothing.";
-  if (weekly()) return gain + cost;
-  return gain + cost + theirSide(picked);
+  const worse = data.punt.filter((n) => change(n) <= -0.05);
+  const given = worse.length ? ` ${capital(spokenList(worse))} ${worse.length > 1 || SPOKEN[worse[0]][1] === "are" ? "get" : "gets"} worse, but we gave that up.` : "";
+  if (weekly()) return gain + cost + given;
+  return gain + cost + given + theirSide(picked);
 }
 
 function show(name, v) {
@@ -238,9 +244,9 @@ function headline() {
   $("title").textContent = picked
     ? `${surname(picked.joins.name)} makes it ${won} of ${of}`
     : `You should win ${won} of ${of}${tab === "trades" ? " in a normal week" : week}`;
-  $("under").textContent = picked
-    ? `Up from ${total(was).toFixed(1)}. The closer to the rim, the surer the category.`
-    : "The closer to the rim, the surer the category.";
+  const before = total(was).toFixed(1);
+  $("under").textContent = `${!picked ? "" : won === before ? "About the same as before. " : `${Number(won) > Number(before) ? "Up" : "Down"} from ${before}. `}The closer to the rim, the surer the category.${
+    data.punt.length ? ` We gave up ${spokenList(data.punt)}.` : ""}`;
   $("says").textContent = coachSays();
   $("wipe").disabled = !picked;
   takenLine();
@@ -273,8 +279,10 @@ function list() {
   const unit = { advice: `One move for each close category${against}. Tap one to see it on the court.`,
     pickups: data.opponent ? `Extra categories${against}, ${data.days_left === 1 ? "on the last day" : `with ${data.days_left} days left`}` : "Extra categories over the next seven days",
     trades: "Extra categories a week, over the next four weeks. The coach's picks come first." };
-  $("unit").textContent = moves.length ? unit[tab] : none[tab];
-  $("more").innerHTML = tab === "advice" ? `<a href="#pickups">All pickups</a> <a href="#trades">Trade ideas</a>` : "";
+  const without = data.punt.length && tab !== "advice" ? ` ${capital(spokenList(data.punt))} not counted.` : "";
+  $("unit").textContent = moves.length ? unit[tab].replace(/([^.])$/, without ? "$1." : "$1") + without : none[tab];
+  $("more").innerHTML = (tab === "advice" ? `<a href="#pickups">All pickups</a> <a href="#trades">Trade ideas</a> ` : "")
+    + `<a href="#team" data-to="strategy">${data.punt.length ? "Change strategy" : "Strategy: balanced"}</a>`;
 }
 
 // The coach's trades lead the list, followed by the others.
@@ -346,7 +354,7 @@ function numbers() {
   $("numbers").tHead.rows[0].cells[2].textContent = data.opponent && weekly() ? data.opponent : "Others";
   $("numbers").tBodies[0].innerHTML = data.categories.map((n) => {
     const [a, b] = [show(n, was.you[n]), show(n, now.you[n])], c = now.chance[n];
-    return `<tr><td>${esc(n)}<small>${FULL[n] ?? ""}</small></td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
+    return `<tr class="${punted(n) ? "given" : ""}"><td>${esc(n)}<small>${punted(n) ? "Given up" : FULL[n] ?? ""}</small></td><td class="hand">${a === b ? a : `<s>${a}</s>${b}`}</td><td>${show(n, now.them[n])}</td>
       <td class="hand ${c > 0.55 ? "win" : c < 0.45 ? "lose" : ""}">${esc(pct(c))}</td></tr>`;
   }).join("");
   $("hold").hidden = !data.held_injured.length;
@@ -394,6 +402,49 @@ function roster() {
   $("roster").tBodies[0].innerHTML = theirs ? data.opponent_roster.map((p, r) => row(p, "", r)).join("") : data.roster.map((p, r) => row(p, "", r)).join("");
 }
 
+/* ---------- strategy ---------- */
+
+let compared = 0;
+async function strategy() {
+  const full = data.punt.length >= 2;
+  $("punts").innerHTML = data.categories.map((n) => {
+    const on = punted(n), off = data.sample ? !data.plays[n] && !on : full && !on;
+    return `<button type="button" data-n="${esc(n)}" aria-pressed="${on}"${off ? " disabled" : ""} aria-label="Give up ${SPOKEN[n][0]}"><b>${esc(n)}</b><small>${esc(pct(data.month.chance[n]))}</small></button>`;
+  }).join("");
+  $("plans").hidden = true;
+  $("plans-note").textContent = "";
+  $("plan-says").textContent = data.punt.length ? `We gave up ${spokenList(data.punt)}. Let me see what it costs.` : "Let me look at the other rosters.";
+  const mine = ++compared;
+  let result;
+  try { result = data.sample ? data.strategy : await call("/api/v1/strategy"); } catch (error) { result = { reason: error.message }; }
+  if (mine !== compared) return; // another choice was made meanwhile
+  if (result.status !== "ready") {
+    $("plan-says").textContent = data.punt.length ? `We gave up ${spokenList(data.punt)}. I won't bring it up again.` : "Without the other rosters I can't compare plans. You can still choose.";
+    $("plans-note").textContent = result.reason;
+    return;
+  }
+  const same = (a, b) => a.length === b.length && a.every((n) => b.includes(n));
+  const balanced = result.plans.find((p) => !p.punt.length), chosen = result.plans.find((p) => same(p.punt, data.punt));
+  const cheap = result.plans.filter((p) => p.punt.length === 1).sort((a, b) => b.expected - a.expected)[0];
+  const cost = balanced.expected - (chosen ?? balanced).expected;
+  $("plan-says").textContent = !data.punt.length
+    ? `Stay balanced and keep all nine alive.${cheap ? ` If you want to give one up, make it ${SPOKEN[cheap.punt[0]][0]}. That costs the least.` : ""}`
+    : cost >= 0.1 ? `Giving up ${spokenList(data.punt)} costs us about ${cost.toFixed(2)} categories a week. Balanced looks better.`
+      : `Giving up ${spokenList(data.punt)} costs us next to nothing. I can work with that.`;
+  $("plans").hidden = false;
+  const order = [balanced, ...result.plans.filter((p) => p !== balanced).sort((a, b) => b.expected - a.expected)];
+  $("plans").tBodies[0].innerHTML = order.map((p) => `<tr class="${p === chosen ? "ours" : ""}"><td>${p.punt.length ? `Give up ${esc(p.punt.join(" and "))}` : "Balanced"}</td><td class="hand">${p.expected.toFixed(2)}</td></tr>`).join("");
+  $("plans-note").textContent = `Of nine, after your best ${result.moves} moves under each plan, if the other teams agree. Today it is ${result.now.toFixed(2)}. Plans less than 0.1 apart are a tie. In replays of two real seasons, giving up a category did not win more than staying balanced.${data.sample ? " This sample only has plans for its weakest categories." : ""}`;
+}
+$("punts").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const n = b.dataset.n, punt = punted(n) ? data.punt.filter((c) => c !== n) : [...data.punt, n];
+  // The sample league has the plays of a few plans with it, one category at a time.
+  if (data.sample) { Object.assign(data, data.plays[punted(n) ? "" : n], { all_trades: null }); picked = null; strategy(); return; }
+  change(() => call("/api/v1/strategy", "PUT", { punt })).then(() => $("punts").querySelector(`[data-n="${CSS.escape(n)}"]`)?.focus({ preventScroll: true }));
+});
+
 function render(animate = false) {
   list(); headline(); numbers(); drawCourt(animate);
 }
@@ -426,6 +477,7 @@ let forecast = null;
 const twin = document.querySelector(".coach svg").cloneNode(true);
 for (const el of twin.querySelectorAll("[id]")) el.removeAttribute("id");
 $("league-coach").after(twin);
+$("plan-says").after(twin.cloneNode(true));
 
 function teamLine(team, game) {
   if (!team) return "";
@@ -468,7 +520,7 @@ function playoffs() {
     games.map((g) => `<div class="game">${g.teams.map((t) => teamLine(t, g)).join("")}</div>`).join("")}</div></div>`).join("")
     + `<div class="champion">${TROPHY}${esc(winner.name)}<small>champion if every favourite wins</small></div>`;
   const me = season.table.find((t) => t.mine), mine = forecast.teams.find((t) => t.mine);
-  const weak = [...forecast.categories].sort((a, b) => mine.places[b] - mine.places[a])[0];
+  const weak = forecast.categories.filter((n) => !punted(n)).sort((a, b) => mine.places[b] - mine.places[a])[0];
   $("league-coach").textContent = me.playoffs > 0.9 ? `We should finish ${ordinal(me.place)}. Now get better at ${SPOKEN[weak][0]}, where we are ${ordinal(mine.places[weak])}.`
     : `We're heading for ${ordinal(me.place)}, with a ${pct(me.playoffs)} chance of the playoffs. Start with ${SPOKEN[weak][0]}: we are ${ordinal(mine.places[weak])} there.`;
 }
@@ -526,11 +578,17 @@ function view() {
   if (empty) { location.hash = "#setup"; return; }
   if (!data) $("scores").hidden = true;
   else if (next) render();
-  else if (page === "team") roster();
+  else if (page === "team") { roster(); strategy(); }
   if (page === "setup") setup();
   if (PAGES[page].league) league();
 }
-window.addEventListener("hashchange", () => { view(); window.scrollTo(0, 0); });
+let target = null; // the part of the next page that a link asked for
+document.addEventListener("click", (e) => { target = e.target.closest("a[data-to]")?.dataset.to ?? null; });
+window.addEventListener("hashchange", () => {
+  view();
+  if (target) $(target).scrollIntoView(); else window.scrollTo(0, 0);
+  target = null;
+});
 
 /* ---------- loading ---------- */
 
