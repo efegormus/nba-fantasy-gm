@@ -22,7 +22,7 @@ from .categories import (
     contributions,
 )
 from .data import STATS, load
-from .matchup import ERROR, normal_cdf, lines
+from .matchup import ERROR, LEFT, normal_cdf, lines
 from .project import COLUMNS, Params, project
 from .trade import GAP_SLOPE, TRADE_DAYS
 
@@ -144,6 +144,48 @@ def score_chances(rows, error):
     return {"brier": round(float(((said - won) ** 2).mean()), 4), "calibration": table}
 
 
+def midweek(games, schedule, season, params):
+    """How sure a week gets while it is played: the miss of projected gaps for every day of it.
+
+    Day 0 is Monday morning. Later days add what was already played to a projection of the rest.
+    """
+    dates = games.loc[games["season"] == season, "date"]
+    first, last = dates.min() + pd.Timedelta(days=14), dates.max() - pd.Timedelta(days=6)
+    i, j = np.triu_indices(TEAMS, 1)
+    table = []
+    for day in range(7):
+        rng = np.random.default_rng(0)
+        guess, real = [], []
+        for monday in pd.date_range(first, last, freq="W-MON"):
+            now = monday + pd.Timedelta(days=day)
+            rows = project(games, schedule, now, 7 - day, params)
+            best = categories_won(plain(rows, "_avg")).sum(axis=1).nlargest(POOL).index
+            rows = rows.loc[best]
+            week = games[
+                (games["date"] >= monday) & (games["date"] < monday + pd.Timedelta(days=7))
+            ]
+            played, whole = (
+                part.groupby("player_id")[COLUMNS].sum().reindex(best).fillna(0)
+                for part in (week[week["date"] < now], week)
+            )
+            teams = random_teams(len(best), rng)
+            for found, stats in ((guess, played + rows[COLUMNS]), (real, whole)):
+                line = team_lines(stats, teams)
+                found.append((line[:, i] - line[:, j]).reshape(-1, len(CATEGORIES)))
+        guess, real = np.concatenate(guess), np.concatenate(real)
+        decided = ~np.isnan(guess) & ~np.isnan(real) & (real != 0)
+        miss = np.sqrt(np.nanmean((guess - real) ** 2, axis=0))
+        table.append(
+            {
+                "days_left": 7 - day,
+                "miss": miss / np.array([ERROR[c] for c in CATEGORIES]),
+                "right": round(float((np.sign(guess) == np.sign(real))[decided].mean()), 3),
+            }
+        )
+    whole_week = table[0]["miss"]
+    return [{**row, "miss": round(float((row["miss"] / whole_week).mean()), 3)} for row in table]
+
+
 def measure_league(rows, seed=0):
     """Average percentages, and how far apart two random teams end up in a week."""
     real = plain(rows, "_real")
@@ -262,6 +304,7 @@ def run():
             "spread": SPREAD,
             "gap_slope": GAP_SLOPE,
             "matchup_error": ERROR,
+            "left": {str(days): share for days, share in LEFT.items()},
         },
         "test_weeks": int(rows["week"].nunique()),
         "test_until": str(games["date"].max().date()),
@@ -274,6 +317,10 @@ def run():
             for name, table in right.items()
         },
         "win_chances": score_chances(rows, error),
+        "during_the_week": {
+            "2025_26": midweek(games, schedule, TUNE, week),
+            "2026_27": midweek(games, schedule, TEST, week),
+        },
         "four_week_pairs_right": round(float(sign.mean()), 3),
         "calibration": calibration(gap, sign, slope),
     }

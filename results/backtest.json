@@ -67,6 +67,15 @@
       "ST": 10.3,
       "BLK": 8.39,
       "TO": 15.5
+    },
+    "left": {
+      "7": 1.0,
+      "6": 0.9,
+      "5": 0.8,
+      "4": 0.69,
+      "3": 0.58,
+      "2": 0.44,
+      "1": 0.33
     }
   },
   "test_weeks": 7,
@@ -148,6 +157,82 @@
         "said": 0.951,
         "right": 0.944,
         "categories": 31816
+      }
+    ]
+  },
+  "during_the_week": {
+    "2025_26": [
+      {
+        "days_left": 7,
+        "miss": 1.0,
+        "right": 0.713
+      },
+      {
+        "days_left": 6,
+        "miss": 0.902,
+        "right": 0.752
+      },
+      {
+        "days_left": 5,
+        "miss": 0.801,
+        "right": 0.785
+      },
+      {
+        "days_left": 4,
+        "miss": 0.688,
+        "right": 0.822
+      },
+      {
+        "days_left": 3,
+        "miss": 0.583,
+        "right": 0.854
+      },
+      {
+        "days_left": 2,
+        "miss": 0.442,
+        "right": 0.893
+      },
+      {
+        "days_left": 1,
+        "miss": 0.329,
+        "right": 0.924
+      }
+    ],
+    "2026_27": [
+      {
+        "days_left": 7,
+        "miss": 1.0,
+        "right": 0.727
+      },
+      {
+        "days_left": 6,
+        "miss": 0.868,
+        "right": 0.774
+      },
+      {
+        "days_left": 5,
+        "miss": 0.813,
+        "right": 0.795
+      },
+      {
+        "days_left": 4,
+        "miss": 0.684,
+        "right": 0.834
+      },
+      {
+        "days_left": 3,
+        "miss": 0.606,
+        "right": 0.856
+      },
+      {
+        "days_left": 2,
+        "miss": 0.488,
+        "right": 0.887
+      },
+      {
+        "days_left": 1,
+        "miss": 0.367,
+        "right": 0.916
       }
     ]
   },
