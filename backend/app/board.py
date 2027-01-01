@@ -30,7 +30,9 @@ def board(tools: GMTools) -> dict:
     if reason is None and not tools.projected:
         reason = tools.projections["reason"]
     if reason:
-        return {"status": "blocked", "reason": reason}
+        # Rosters older than a day only need a look and a yes, not a new import.
+        old = tools.snapshot is not None and tools.status["freshness"] in ("AGING", "STALE")
+        return {"status": "blocked", "reason": reason, "confirm": old}
     people = {p.id: p for p in tools.snapshot.players}
     teams = {t.id: t.name for t in tools.snapshot.teams}
     me = tools.team_id
@@ -46,35 +48,31 @@ def board(tools: GMTools) -> dict:
             "last_played": known["last_played"] if known else None,
         }
 
-    def side(mine, others):
+    def side(mine, others, days_left=7):
         return {
             "you": shown(lines(mine)),
             "them": average(others),
-            "chance": chances(win_chances(mine, others)),
+            "chance": chances(win_chances(mine, others, days_left=days_left)),
         }
 
-    def swapped(totals, leaves, joins, horizon):
-        return totals[me] - tools.line(people[leaves], horizon) + tools.line(people[joins], horizon)
+    def swapped(leaves, joins):
+        return month[me] - tools.line(people[leaves], "month") + tools.line(people[joins], "month")
 
-    views = {}
-    for horizon in ("week", "month"):
-        rosters, totals = tools.projected_teams(horizon)
-        others = np.array([total for team, total in totals.items() if team != me])
-        if not len(others):
-            return {"status": "blocked", "reason": "No opposing roster."}
-        views[horizon] = (rosters, totals, others)
-    rosters, week, week_others = views["week"]
-    _, month, month_others = views["month"]
-
+    horizon, rosters, mine, against, days_left = tools.week()
+    _, month = tools.projected_teams("month")
+    month_others = np.array([total for team, total in month.items() if team != me])
+    if not len(against) or not len(month_others):
+        return {"status": "blocked", "reason": "No opposing roster."}
     waivers, pickups, trades = tools.waiver_scout(), [], []
     for c in waivers["candidates"]:
-        after = swapped(week, c["drop"], c["add"], "week")
+        after = mine - tools.line(people[c["drop"]], horizon)
+        after = after + tools.line(people[c["add"]], horizon)
         pickups.append(
             {
                 "joins": card(c["add"]),
                 "leaves": c["drop"],
                 "gain": c["category_gain"],
-                "after": side(after, week_others),
+                "after": side(after, against, days_left),
             }
         )
     for c in tools.trade_analyzer()["candidates"]:
@@ -89,21 +87,26 @@ def board(tools: GMTools) -> dict:
                 "partner_gain": c["partner_category_gain"],
                 # A partner changes too, so both sides of a trade are measured without him.
                 "before": side(month[me], rest),
-                "after": side(swapped(month, c["offer"], c["request"], "month"), rest),
+                "after": side(swapped(c["offer"], c["request"]), rest),
             }
         )
     start = date.fromisoformat(tools.projections["starts"])
     return {
         "status": "ready",
         "team": teams[me],
+        "teams": [{"id": key, "name": name} for key, name in teams.items() if key != me],
+        "opponent_id": tools.opponent_id,
+        "opponent": teams[tools.opponent_id] if tools.opponent_id else None,
+        "days_left": days_left,
         "categories": ORDER,
         "days": [str(start + timedelta(days=n)) for n in range(7)],
         "data_through": tools.projections["data_through"],
         "stale": tools.projections["stale"],
         "unmatched": [p["name"] for p in tools.projections["unmatched"] if p["rostered"]],
         "held_injured": waivers.get("held_injured", []),
+        "too_good_to_drop": waivers.get("too_good_to_drop", []),
         "roster": [card(p.id) for p in rosters[me]],
-        "week": side(week[me], week_others),
+        "week": side(mine, against, days_left),
         "month": side(month[me], month_others),
         "pickups": pickups,
         "trades": trades,

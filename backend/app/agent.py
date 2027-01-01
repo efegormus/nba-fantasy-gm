@@ -35,6 +35,9 @@ MIN_GAIN = 0.02  # categories per week; smaller gains are noise
 # small is far inside the week-to-week noise, and is reported as about even for the partner.
 ABOUT_EVEN = 0.05
 LIKELY_OUT = 0.5
+# A good player is not dropped for a good week. Somebody is replaceable when the free agents
+# hold a healthy player who is about as good in the long run.
+REPLACEABLE = 0.05
 TOOL_NAMES = ("inspect_league", "waiver_scout", "trade_analyzer", "news_monitor")
 
 
@@ -51,6 +54,9 @@ class GMTools:
             "reason": "No projections were supplied.",
         }
         self.projected = self.projections["status"] == "ready"
+        opponent = status["setup"].get("opponent_team_id")
+        teams = {t.id for t in snapshot.teams} if snapshot else set()
+        self.opponent_id = opponent if opponent in teams and opponent != self.team_id else None
 
     def call(self, name: str) -> dict:
         if name not in TOOL_NAMES:
@@ -144,6 +150,29 @@ class GMTools:
             return np.zeros(len(STAT_ORDER))
         return np.array([getattr(known[horizon]["stats"], s) for s in STAT_ORDER])
 
+    def week(self):
+        """The week that pickups are judged on: my total, the other side, and what is still open.
+
+        With an opponent it is this matchup, including what both rosters already produced since
+        Monday. Without one it is the next seven days against every other team.
+        """
+        horizon = "matchup" if self.opponent_id else "week"
+        rosters, totals = self.projected_teams(horizon)
+        if self.opponent_id:
+            for team, players in rosters.items():
+                totals[team] = totals[team] + np.sum([self.played(p) for p in players], axis=0)
+            others = [totals[self.opponent_id]] if self.opponent_id in totals else []
+        else:
+            others = [total for team, total in totals.items() if team != self.team_id]
+        days_left = self.projections["days_left"] if self.opponent_id else 7
+        return horizon, rosters, totals[self.team_id], np.array(others), days_left
+
+    def played(self, player):
+        known = self.projections["players"].get(player.id)
+        if known is None:
+            return np.zeros(len(STAT_ORDER))
+        return np.array([getattr(known["played"], s) for s in STAT_ORDER])
+
     def outlook(self, player, horizon):
         known = self.projections["players"].get(player.id)
         if known is None:
@@ -180,8 +209,7 @@ class GMTools:
         return {c: round(float(d), 3) for c, d in zip(ORDER, after - before, strict=True)}
 
     def projected_waivers(self, rules, acquisitions):
-        rosters, totals = self.projected_teams("week")
-        others = np.array([total for team, total in totals.items() if team != self.team_id])
+        horizon, rosters, total, others, days_left = self.week()
         if not len(others):
             return {"status": "blocked", "reason": "No opposing roster.", "candidates": []}
         mine, known = rosters[self.team_id], self.projections["players"]
@@ -190,12 +218,18 @@ class GMTools:
             for p in self.snapshot.players
             if p.availability in ("free_agent", "waiver") and p.id in known
         ]
-        before = win_chances(totals[self.team_id], others)
-        ideas, held = [], set()
+        before = win_chances(total, others, days_left=days_left)
+        healthy = [known[p.id] for p in available if known[p.id]["week"]["chance"] >= LIKELY_OUT]
+        replacement = max((k["healthy_value"] for k in healthy), default=0.0)
+        ideas, held, kept = [], set(), set()
         for drop in mine:
             hurt = drop.id not in known or known[drop.id]["week"]["chance"] < LIKELY_OUT
             worth = known[drop.id]["healthy_value"] if drop.id in known else None
-            base = totals[self.team_id] - self.line(drop, "week")
+            if not hurt and worth > replacement + REPLACEABLE:
+                kept.add(drop.name)
+                continue
+            # What a dropped player already produced this week stays on the scoreboard.
+            base = total - self.line(drop, horizon)
             options = []
             for add in available:
                 # One bad week is no reason to drop an injured player who is better when he plays.
@@ -206,7 +240,11 @@ class GMTools:
                 if hurt and available:
                     held.add(drop.name)
                 continue
-            after = win_chances(base + np.array([self.line(p, "week") for p in options]), others)
+            after = win_chances(
+                base + np.array([self.line(p, horizon) for p in options]),
+                others,
+                days_left=days_left,
+            )
             for add, chances in zip(options, after, strict=True):
                 gain = float((chances - before).sum())
                 if gain >= MIN_GAIN:
@@ -223,7 +261,7 @@ class GMTools:
                 rejected += 1
                 continue
             used.add(add.id)
-            change = self.line(add, "week") - self.line(drop, "week")
+            change = self.line(add, horizon) - self.line(drop, horizon)
             results.append(
                 {
                     "add": add.id,
@@ -236,8 +274,8 @@ class GMTools:
                     "win_chance_changes": self.chance_changes(before, chances),
                     "stat_changes": dict(zip(STAT_ORDER, change.round(1).tolist(), strict=True)),
                     "outlook": {
-                        "add": self.outlook(add, "week"),
-                        "drop": self.outlook(drop, "week"),
+                        "add": self.outlook(add, horizon),
+                        "drop": self.outlook(drop, horizon),
                     },
                     "provisional": True,
                 }
@@ -250,10 +288,15 @@ class GMTools:
             "win_chances": dict(zip(ORDER, before.round(3).tolist(), strict=True)),
             "target_categories": [ORDER[i] for i in np.argsort(before)[:3]],
             "held_injured": sorted(held),
+            "too_good_to_drop": sorted(kept),
             "rejected_roster_pairs": rejected,
             "candidates": results,
             "search_truncated": False,
-            "method": "Change in the expected number of categories won over the next 7 days, averaged over every other team in the league.",
+            "opponent_team_id": self.opponent_id,
+            "days_left": days_left,
+            "method": "Change in the expected number of categories won in this matchup, counting what both rosters produced since Monday and the games left until Sunday."
+            if self.opponent_id
+            else "Change in the expected number of categories won over the next 7 days, averaged over every other team in the league.",
             "risk": "Alternatives, not a combined plan. Every rostered player's games count, so daily lineup limits can shrink a gain. Injury news, schedule locks, pending transactions and waiver priority are not evaluated; confirm in Yahoo.",
         }
 

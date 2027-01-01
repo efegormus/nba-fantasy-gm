@@ -125,7 +125,11 @@ def render_report(report, prefix="current"):
         if observation.get("win_chances"):
             st.write(
                 f"Your roster is expected to win {observation['expected_categories']:.1f} of 9 "
-                "categories against an average opponent over the next 7 days."
+                + (
+                    "categories in this week's matchup."
+                    if observation.get("opponent_team_id")
+                    else "categories against an average opponent over the next 7 days."
+                )
             )
             st.dataframe(
                 [{name: f"{chance:.0%}" for name, chance in observation["win_chances"].items()}],
@@ -351,6 +355,9 @@ with st.form("setup"):
                         "waiver_settings": waivers or None,
                     },
                     "managed_team_id": selected,
+                    "opponent_team_id": config.get("opponent_team_id")
+                    if config.get("opponent_team_id") != selected
+                    else None,
                 },
             )
             if result:

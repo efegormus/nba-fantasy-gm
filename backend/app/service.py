@@ -36,11 +36,16 @@ class LeagueService:
         old = self.setup(mode)
         if mode == "real" and old.league_url != setup.league_url:
             # Changing leagues never carries a managed team or rules from the old league.
-            setup = setup.model_copy(update={"managed_team_id": None, "rules": Rules()})
-        if setup.managed_team_id:
+            setup = setup.model_copy(
+                update={"managed_team_id": None, "opponent_team_id": None, "rules": Rules()}
+            )
+        if setup.managed_team_id or setup.opponent_team_id:
             record = self.latest(mode)
-            if not record or setup.managed_team_id not in {t["id"] for t in record.data["teams"]}:
+            teams = {t["id"] for t in record.data["teams"]} if record else set()
+            if not {setup.managed_team_id, setup.opponent_team_id} - {None} <= teams:
                 raise ValueError("Select a team from the current league import")
+            if setup.managed_team_id == setup.opponent_team_id:
+                raise ValueError("You cannot be your own opponent")
         with self.sessions.begin() as session:
             session.merge(Configuration(scope=mode, data=setup.model_dump()))
         return setup
@@ -57,8 +62,13 @@ class LeagueService:
             record = ImportSnapshot(scope=scope, data=snapshot.model_dump(mode="json"))
             session.add(record)
             config = self.setup(mode)
-            if config.managed_team_id not in {t.id for t in snapshot.teams}:
-                config.managed_team_id = None
+            teams = {t.id for t in snapshot.teams}
+            kept = {
+                field: value if (value := getattr(config, field)) in teams else None
+                for field in ("managed_team_id", "opponent_team_id")
+            }
+            if kept != config.model_dump(include=set(kept)):
+                config = config.model_copy(update=kept)
                 session.merge(Configuration(scope=mode, data=config.model_dump()))
         return self.status(mode)
 
