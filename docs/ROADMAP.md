@@ -14,7 +14,7 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Coach's advice: one move for every category that is still close
 - Coach's trades for the weakest categories, with the need of the other team
 - Strategy: give up as many as two categories, and see what that costs compared with staying balanced
-- One page per question: matchup, pickups, trades, team, standings, playoffs, categories, setup
+- Website in four sections that opens with the score of the week and the best move, made for phone and desktop
 - League view: places in every category, final table, playoffs and title chances
 - A designed website on the same API, started with one click
 - A reminder to change the opponent when a new week begins
