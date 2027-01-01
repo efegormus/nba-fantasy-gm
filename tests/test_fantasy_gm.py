@@ -1,4 +1,5 @@
 """Small made-up league, so the tests need no download."""
+
 import math
 
 import numpy as np
@@ -9,6 +10,7 @@ from fantasy_gm.__main__ import main
 from fantasy_gm.backtest import fit_slope, matchups, measure_league, team_lines
 from fantasy_gm.categories import AVERAGE, CATEGORIES, SPREAD, categories_won, contributions
 from fantasy_gm.data import STATS, clean_games, clean_schedule
+from fantasy_gm.matchup import ERROR, win_chances
 from fantasy_gm.project import MONTH, WEEK, project, values
 from fantasy_gm.trade import find, weigh
 
@@ -26,9 +28,16 @@ DATE = "2026-11-29"  # every team has played 20 games before this date
 def league(skip=()):
     """Each player has his own team, which plays every other day. skip: (player_id, game) he sat out."""
     days = pd.date_range("2026-10-20", periods=40, freq="2D")
-    schedule = pd.DataFrame([(2027, d, f"T{i}") for d in days for i in NAMES], columns=["season", "date", "team"])
+    schedule = pd.DataFrame(
+        [(2027, d, f"T{i}") for d in days for i in NAMES], columns=["season", "date", "team"]
+    )
     games = pd.DataFrame(
-        [(2027, d, i, NAMES[i], "G", f"T{i}", 30, *LINES[i]) for n, d in enumerate(days) for i in NAMES if (i, n) not in skip],
+        [
+            (2027, d, i, NAMES[i], "G", f"T{i}", 30, *LINES[i])
+            for n, d in enumerate(days)
+            for i in NAMES
+            if (i, n) not in skip
+        ],
         columns=["season", "date", "player_id", "player", "position", "team", "minutes", *STATS],
     )
     return games, schedule
@@ -63,7 +72,9 @@ def test_projection_cannot_see_the_future():
 def test_totals_count_only_games_in_the_window():
     games, schedule = league()
     p = project(games, schedule, DATE, days=7).loc[1]
-    expected = schedule[(schedule["team"] == "T1") & schedule["date"].between("2026-11-29", "2026-12-05")]
+    expected = schedule[
+        (schedule["team"] == "T1") & schedule["date"].between("2026-11-29", "2026-12-05")
+    ]
     assert p["games"] == len(expected)
     assert p["pts"] == pytest.approx(p["pts_pg"] * p["games"])
 
@@ -137,7 +148,9 @@ def test_trade_fills_the_empty_spot_with_somebody_else(monkeypatch):
     assert result["confidence"] is None
     assert result["gain"] == pytest.approx(result["change"].sum())
     # The only player left over is Jaylin Williams.
-    assert result["gain"] == pytest.approx(table["value"][1] + table["value"][3] - table["value"][2] - table["value"][4])
+    assert result["gain"] == pytest.approx(
+        table["value"][1] + table["value"][3] - table["value"][2] - table["value"][4]
+    )
 
 
 def test_trade_is_symmetric_and_rejects_the_same_player_twice():
@@ -151,15 +164,36 @@ def test_trade_is_symmetric_and_rejects_the_same_player_twice():
 
 def test_cleaning_drops_all_star_teams_and_players_who_sat():
     dates = pd.date_range("2026-10-20", periods=82)
-    raw = pd.DataFrame({"season": 2027, "season_type": 2, "game_date": dates, "home_abbreviation": "NY", "away_abbreviation": "BOS"})
+    raw = pd.DataFrame(
+        {
+            "season": 2027,
+            "season_type": 2,
+            "game_date": dates,
+            "home_abbreviation": "NY",
+            "away_abbreviation": "BOS",
+        }
+    )
     star = raw.head(1).assign(home_abbreviation="EAST", away_abbreviation="WEST")
     schedule = clean_schedule(pd.concat([raw, star]))
     assert set(schedule["team"]) == {"NY", "BOS"}
     row = {column: 1.0 for column in STATS.values()} | {
-        "season": 2027, "season_type": 2, "game_date": "2026-10-20", "athlete_id": 1.0, "athlete_display_name": "A",
-        "athlete_position_abbreviation": "G", "team_abbreviation": "NY", "minutes": 20.0,
+        "season": 2027,
+        "season_type": 2,
+        "game_date": "2026-10-20",
+        "athlete_id": 1.0,
+        "athlete_display_name": "A",
+        "athlete_position_abbreviation": "G",
+        "team_abbreviation": "NY",
+        "minutes": 20.0,
     }
-    box = pd.DataFrame([row, row | {"minutes": np.nan}, row | {"team_abbreviation": "EAST"}, row | {"season_type": 3}])
+    box = pd.DataFrame(
+        [
+            row,
+            row | {"minutes": np.nan},
+            row | {"team_abbreviation": "EAST"},
+            row | {"season_type": 3},
+        ]
+    )
     assert len(clean_games(box, {"NY", "BOS"})) == 1
 
 
@@ -173,7 +207,13 @@ def made_up_weeks():
 
 def test_a_perfect_projection_calls_every_category():
     rows = made_up_weeks()
-    right = matchups(rows, {"perfect": rows[list(STATS)], "noise": rows[list(STATS)].sample(frac=1, random_state=0).set_axis(rows.index)})
+    right = matchups(
+        rows,
+        {
+            "perfect": rows[list(STATS)],
+            "noise": rows[list(STATS)].sample(frac=1, random_state=0).set_axis(rows.index),
+        },
+    )
     assert np.allclose(right["perfect"], 1)
     assert right["noise"].mean() < 0.6
 
@@ -205,3 +245,15 @@ def test_commands(monkeypatch, capsys):
     assert main(["--date", DATE, "trade", "--give", "Doncic", "--get", "Sharpe"]) == 0
     assert "lose about" in capsys.readouterr().out
     assert main(["--date", DATE, "player", "Williams"]) == 1
+
+
+def test_win_chances_follow_the_gap():
+    team = np.full(len(STATS), 50.0)
+    better = team.copy()
+    better[list(STATS).index("reb")] += ERROR["REB"]
+    better[list(STATS).index("to")] += ERROR["TO"]
+    chances = dict(zip(CATEGORIES, win_chances(better, team[None]), strict=True))
+    assert chances["REB"] == pytest.approx(0.841, abs=0.001)
+    assert chances["TO"] == pytest.approx(0.159, abs=0.001)
+    assert chances["PTS"] == 0.5
+    assert win_chances(np.zeros(len(STATS)), team[None])[0] == 0.5  # no attempts on one side

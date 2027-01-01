@@ -1,5 +1,13 @@
-data/
+.env
+.venv/
+.bootstrap/
+.node/
 __pycache__/
 .pytest_cache/
-.venv/
-.env
+.ruff_cache/
+*.egg-info/
+*.db
+*.db-*
+node_modules/
+extension/dist/
+data/

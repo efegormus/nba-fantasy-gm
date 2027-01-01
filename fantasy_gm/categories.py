@@ -8,6 +8,7 @@ winning it by about d / (s * sqrt(2 * pi)).
 Shooting percentages need one more step. What counts is not a player's percentage but
 how many more shots he makes than an average shooter would from the same attempts.
 """
+
 import math
 
 import pandas as pd
@@ -19,7 +20,17 @@ POOL = TEAMS * ROSTER
 # Measured by backtest.py on 2025-26: average percentages of rostered players, and the
 # standard deviation of the weekly difference between two random teams, in each category.
 AVERAGE = {"FG%": 0.483, "FT%": 0.799}
-SPREAD = {"FG%": 15.6, "FT%": 7.4, "3PTM": 21.5, "PTS": 149.4, "REB": 55.1, "AST": 42.5, "ST": 11.5, "BLK": 10.6, "TO": 19.9}
+SPREAD = {
+    "FG%": 15.6,
+    "FT%": 7.4,
+    "3PTM": 21.5,
+    "PTS": 149.4,
+    "REB": 55.1,
+    "AST": 42.5,
+    "ST": 11.5,
+    "BLK": 10.6,
+    "TO": 19.9,
+}
 
 
 def contributions(stats, average=None):
@@ -28,8 +39,13 @@ def contributions(stats, average=None):
     columns = {
         "FG%": stats["fgm"] - average["FG%"] * stats["fga"],
         "FT%": stats["ftm"] - average["FT%"] * stats["fta"],
-        "3PTM": stats["3ptm"], "PTS": stats["pts"], "REB": stats["reb"], "AST": stats["ast"],
-        "ST": stats["st"], "BLK": stats["blk"], "TO": -stats["to"],
+        "3PTM": stats["3ptm"],
+        "PTS": stats["pts"],
+        "REB": stats["reb"],
+        "AST": stats["ast"],
+        "ST": stats["st"],
+        "BLK": stats["blk"],
+        "TO": -stats["to"],
     }
     return pd.DataFrame(columns, index=stats.index)
 

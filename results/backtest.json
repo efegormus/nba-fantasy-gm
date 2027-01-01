@@ -27,6 +27,17 @@
       "ST": 11.64,
       "BLK": 10.65,
       "TO": 19.67
+    },
+    "matchup_error": {
+      "FG%": 0.0377,
+      "FT%": 0.0627,
+      "3PTM": 15.6,
+      "PTS": 112.0,
+      "REB": 39.8,
+      "AST": 29.7,
+      "ST": 10.3,
+      "BLK": 8.39,
+      "TO": 15.5
     }
   },
   "in_the_code": {
@@ -45,7 +56,18 @@
       "BLK": 10.6,
       "TO": 19.9
     },
-    "gap_slope": 4.4
+    "gap_slope": 4.4,
+    "matchup_error": {
+      "FG%": 0.0377,
+      "FT%": 0.0627,
+      "3PTM": 15.6,
+      "PTS": 112.0,
+      "REB": 39.8,
+      "AST": 29.7,
+      "ST": 10.3,
+      "BLK": 8.39,
+      "TO": 15.5
+    }
   },
   "test_weeks": 7,
   "test_until": "2026-12-31",
@@ -98,6 +120,36 @@
       "BLK": 0.727,
       "TO": 0.735
     }
+  },
+  "win_chances": {
+    "brier": 0.1789,
+    "calibration": [
+      {
+        "said": 0.55,
+        "right": 0.55,
+        "categories": 49476
+      },
+      {
+        "said": 0.649,
+        "right": 0.655,
+        "categories": 46377
+      },
+      {
+        "said": 0.749,
+        "right": 0.752,
+        "categories": 41760
+      },
+      {
+        "said": 0.848,
+        "right": 0.846,
+        "categories": 35239
+      },
+      {
+        "said": 0.951,
+        "right": 0.944,
+        "categories": 31816
+      }
+    ]
   },
   "four_week_pairs_right": 0.72,
   "calibration": [
