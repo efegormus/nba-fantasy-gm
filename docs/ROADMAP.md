@@ -11,6 +11,7 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Real/demo isolation, manual import preview/validation/confirmation
 - Nine-category descriptive totals
 - Player projections from daily box scores and the schedule, tuned on 2025-26 and checked on 2026-27
+- A designed website, the coach's board, on the same API
 - Win chances per category for each roster, and waiver/trade ranking by expected categories won
 - Read-only GM tools: provisional add/drop comparison, one-for-one mutual trade heuristic, imported-news evidence
 - Position/bench/injury-slot matching with feasible/unknown/infeasible outcomes and current-period acquisition checks
@@ -28,7 +29,7 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 4. Add authorized news refresh and evidence for replacement/rotation opportunities beyond the existing typed-report follow-ups.
 5. Improve strategy customization, punt choices, combined-plan feasibility beyond existing shared-player conflict flags, and trade candidate quality.
 6. Build reviewable multi-step plans and scoped conversational memory on the persisted run/evidence archive.
-7. Replace the Streamlit dashboard with a designed website on the same API.
+7. Move league setup and roster import from the Streamlit dashboard to the website.
 8. Evaluate a locally installed tool-capable model on real user goals; improve planning without letting models invent numerical evidence.
 9. Add optional scheduling and deduplicated notifications only after decision quality is validated.
 
