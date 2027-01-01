@@ -19,6 +19,8 @@ API routes:
 - `GET /api/v1/agent/runs/{id}?mode=real|demo`: historical report and its original evidence, with scoped lookup
 - `GET /api/v1/projections?mode=real|demo`: projection status, unmatched players and the managed roster's next 7 days
 - `GET /api/v1/board?mode=real|demo`: everything the website shows, or the reason it cannot
+- `GET /api/v1/rosters`, `POST /api/v1/rosters/check`, `POST /api/v1/rosters`, `POST /api/v1/rosters/confirm`: pasted rosters for the real league. Saving needs the person's word that every team is included
+- `PUT /api/v1/opponent`: this week's opponent, or none for the league average
 - `POST /api/v1/projections/refresh`: download the latest box scores and schedule
 - `GET /api/v1/recommendations`: compatibility empty state directing users to GM Workspace
 

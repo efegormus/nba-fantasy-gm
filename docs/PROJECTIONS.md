@@ -46,6 +46,12 @@ The commands judge a trade for an average team. The GM Workspace knows every ros
 | 85% | 85% |
 | 95% | 94% |
 
+**A week gets clearer as it is played.** The chances in a running matchup use what both rosters already produced, and a miss that shrinks by day. The size was measured on 2025-26. Checked on 2026-27, between random teams:
+
+| Morning of | Mo | Tu | We | Th | Fr | Sa | Su |
+|---|---|---|---|---|---|---|---|
+| Categories called right | 73% | 77% | 80% | 83% | 86% | 89% | 92% |
+
 **Trades are close to zero-sum.** In a test league drafted from real players, 1.3% of 22,308 one-for-one swaps helped both teams, and the best of them added less than 0.04 categories a week to the side that gained less. The analyzer therefore also lists swaps that cost the partner at most 0.05.
 
 ## Limits

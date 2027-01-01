@@ -15,6 +15,9 @@
   <div class="court">
     <h1 id="title">Coach's board</h1>
     <p id="under"></p>
+    <p id="versus" hidden><label for="opponent">This week's opponent</label>
+      <select id="opponent"></select></p>
+    <p id="next"></p>
     <svg id="court" role="img" aria-labelledby="title"></svg>
   </div>
 
@@ -76,6 +79,7 @@
   <div class="tray">
     <i style="--c:#1f5fd0"></i><i style="--c:#e0492f"></i><i style="--c:#23855f"></i>
     <button id="wipe">Wipe the board</button>
+    <button id="rosters" hidden>Rosters</button>
     <button id="update" hidden>Update NBA data</button>
     <p id="source"></p>
   </div>
@@ -103,6 +107,27 @@
 </footer>
 
 </main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form id="form">
+    <div class="clip" aria-hidden="true"></div>
+    <h2 id="sheet-title">Rosters</h2>
+    <p>Paste every team in your league. Put the team's name first, one player per line, and an empty line between teams. Lines copied from Yahoo work too, and bring positions along.</p>
+    <label for="text">All teams</label>
+    <textarea id="text" rows="12" spellcheck="false" placeholder="My team&#10;Jalen Brunson NYK - PG&#10;Alex Sarr WAS - PF,C&#10;&#10;Their team&#10;Trae Young WAS - PG"></textarea>
+    <div id="problems" aria-live="polite"></div>
+    <div id="choose" hidden>
+      <p><label for="mine">My team</label><select id="mine"></select></p>
+      <p><label for="theirs">This week's opponent</label><select id="theirs"></select></p>
+      <p class="yes"><input type="checkbox" id="complete"><label for="complete">Every team is here, so everyone else is a free agent</label></p>
+    </div>
+    <p id="wrong" role="alert"></p>
+    <div class="ends">
+      <button type="button" id="close">Close</button>
+      <button id="go">Check names</button>
+    </div>
+  </form>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>

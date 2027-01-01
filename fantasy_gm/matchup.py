@@ -24,6 +24,9 @@ ERROR = {
     "BLK": 8.39,
     "TO": 15.5,
 }
+# Share of that miss left when this many days of a Monday to Sunday week are still to be played,
+# today included. Measured by backtest.py on 2025-26.
+LEFT = {7: 1.0, 6: 0.9, 5: 0.8, 4: 0.69, 3: 0.58, 2: 0.44, 1: 0.33}
 normal_cdf = np.vectorize(lambda z: 0.5 * math.erfc(-z / math.sqrt(2)), otypes=[float])
 
 
@@ -42,13 +45,14 @@ def lines(totals):
     return np.stack([*shares, *rest, -stat["to"]], axis=-1).astype(float)
 
 
-def win_chances(mine, others, error=None):
+def win_chances(mine, others, error=None, days_left=7):
     """Average chance of winning each category against the other teams.
 
     mine is one team or many (... x stats), others is teams x stats, both as weekly totals.
-    A category that one side cannot fill counts as even.
+    A category that one side cannot fill counts as even. Totals of a week that has begun include
+    what was already played, and days_left says how much can still change.
     """
     error = error or ERROR
-    spread = np.array([error[c] for c in CATEGORIES])
+    spread = np.array([error[c] for c in CATEGORIES]) * LEFT[days_left]
     gap = lines(mine)[..., None, :] - lines(others)
     return normal_cdf(np.nan_to_num(gap / spread)).mean(axis=-2)

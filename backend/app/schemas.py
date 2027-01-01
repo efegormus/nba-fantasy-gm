@@ -34,6 +34,7 @@ class LeagueSetup(StrictModel):
     )
     rules: Rules = Field(default_factory=Rules)
     managed_team_id: str | None = None
+    opponent_team_id: str | None = None
 
     @field_validator("league_url")
     @classmethod

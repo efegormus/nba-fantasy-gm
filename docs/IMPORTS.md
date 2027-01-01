@@ -1,5 +1,9 @@
 # Manual import contract
 
+Most leagues only need the website: press **Rosters** and paste every team, with an empty line between teams. Names have to fit exactly one NBA player; unclear ones are listed with suggestions. Everyone who is on no team becomes a free agent, which you confirm before saving. After a day the site asks whether the rosters are still right.
+
+The rest of this page describes JSON and CSV files for the dashboard.
+
 Use only data you are authorized to access. Yahoo does not necessarily offer export on every page. The application does not retrieve private league information from a URL.
 
 A JSON snapshot has:
