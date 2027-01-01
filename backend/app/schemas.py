@@ -42,6 +42,7 @@ class Availability(StrictModel):
 
 class LeagueSetup(StrictModel):
     availability: dict[str, Availability] = Field(default_factory=dict, max_length=500)
+    taken: list[str] = Field(default_factory=list, max_length=500)
     league_url: str
     scoring_format: Literal["Head-to-Head 9 Categories", "Head-to-Head Points", "Rotisserie"] = (
         "Head-to-Head 9 Categories"
@@ -105,6 +106,7 @@ class Player(StrictModel):
     yahoo_id: str | None = None
     nba_id: str | None = None
     espn_id: int | None = Field(default=None, gt=0)
+    reported_status: str | None = Field(default=None, max_length=20)
     positions: list[Literal["PG", "SG", "SF", "PF", "C", "G", "F", "UTIL"]] = Field(
         default_factory=list
     )
@@ -149,7 +151,9 @@ class Snapshot(StrictModel):
     league_id: str
     stats_horizon: str | None = Field(default=None, min_length=1, max_length=300)
     news: list[NewsEvent] = Field(default_factory=list, max_length=100)
-    source: Literal["manual", "fictional_demo"]
+    source: Literal["manual", "yahoo", "fictional_demo"]
+    # False when only some teams are known, so that "free agent" means "not on a known team".
+    complete: bool = True
     effective_at: datetime
     teams: list[Team] = Field(min_length=1, max_length=100)
     players: list[Player] = Field(max_length=10000)

@@ -1,21 +1,9 @@
-"""Providers never infer access from a public league identifier."""
+"""Reading league files."""
 
 import csv
 import io
 import json
-from typing import Protocol
 from .schemas import Snapshot
-
-
-class FantasyLeagueProvider(Protocol):
-    def fetch(self) -> Snapshot: ...
-
-
-class YahooProvider:
-    def fetch(self) -> Snapshot:
-        raise RuntimeError(
-            "Yahoo API disabled. Use manual import; approved user-initiated OAuth is not implemented."
-        )
 
 
 def parse_import(text: str, file_format: str, metadata: dict | None = None) -> Snapshot:

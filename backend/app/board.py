@@ -32,7 +32,13 @@ def board(tools: GMTools) -> dict:
     if reason:
         # Rosters older than a day only need a look and a yes, not a new import.
         old = tools.snapshot is not None and tools.status["freshness"] in ("AGING", "STALE")
-        return {"status": "blocked", "reason": reason, "confirm": old}
+        return {
+            "status": "blocked",
+            "reason": reason,
+            "confirm": old,
+            "source": tools.snapshot.source if tools.snapshot else None,
+            "league_id": tools.status["league_id"],
+        }
     people = {p.id: p for p in tools.snapshot.players}
     teams = {t.id: t.name for t in tools.snapshot.teams}
     me = tools.team_id
@@ -46,6 +52,7 @@ def board(tools: GMTools) -> dict:
             "days": known["week"]["days"] if known else [False] * 7,
             "chance": known["week"]["chance"] if known else 0.0,
             "marked": known["marked"] if known else None,
+            "reported": player.reported_status,
             "last_played": known["last_played"] if known else None,
         }
 
@@ -95,6 +102,9 @@ def board(tools: GMTools) -> dict:
     return {
         "status": "ready",
         "team": teams[me],
+        "complete": tools.snapshot.complete,
+        "source": tools.snapshot.source,
+        "league_id": tools.status["league_id"],
         "teams": [{"id": key, "name": name} for key, name in teams.items() if key != me],
         "opponent_id": tools.opponent_id,
         "opponent": teams[tools.opponent_id] if tools.opponent_id else None,

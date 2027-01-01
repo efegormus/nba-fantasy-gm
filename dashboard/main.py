@@ -356,6 +356,7 @@ with st.form("setup"):
                     },
                     "managed_team_id": selected,
                     "availability": config.get("availability", {}),
+                    "taken": config.get("taken", []),
                     "opponent_team_id": config.get("opponent_team_id")
                     if config.get("opponent_team_id") != selected
                     else None,

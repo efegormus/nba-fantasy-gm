@@ -15,7 +15,8 @@ from .providers import parse_import
 from .schemas import Availability, LeagueSetup, Mode, Snapshot
 from .service import LeagueService
 from .storage import database
-from .rosters import as_text, build_snapshot, confirmed, read_rosters
+from .yahoo import NINE, Yahoo, YahooError, to_snapshot
+from .rosters import confirmed, two_teams
 from .run_history import RunHistory
 
 
@@ -29,18 +30,27 @@ class AgentRequest(BaseModel):
     use_local_ai: bool = False
 
 
-class RosterText(BaseModel):
-    text: str = Field(max_length=60_000)
-
-
-class RosterImport(RosterText):
-    team_id: str
-    opponent_id: str | None = None
-    complete: bool = Field(description="The person confirmed that every team is included")
-
-
 class Opponent(BaseModel):
     team_id: str | None
+
+
+class Matchup(BaseModel):
+    mine: list[int] = Field(max_length=40)
+    theirs: list[int] = Field(max_length=40)
+    opponent: str = Field(default="Opponent", min_length=1, max_length=60)
+
+
+class Taken(BaseModel):
+    player_id: str
+    taken: bool = True
+
+
+class YahooLeague(BaseModel):
+    league_id: str = Field(pattern=r"^[1-9][0-9]{0,11}$")
+
+
+class YahooAnswer(BaseModel):
+    answer: str = Field(min_length=1, max_length=3000)
 
 
 class Mark(BaseModel):
@@ -55,7 +65,10 @@ class ImportRequest(BaseModel):
 
 
 def create_app(
-    settings: Settings | None = None, sessions=None, projector: Projector | None = None
+    settings: Settings | None = None,
+    sessions=None,
+    projector: Projector | None = None,
+    yahoo: Yahoo | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     if sessions is None:
@@ -64,6 +77,7 @@ def create_app(
     service = LeagueService(sessions, settings)
     history = RunHistory(sessions)
     projector = projector or Projector()
+    yahoo = yahoo or Yahoo(settings)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -100,9 +114,15 @@ def create_app(
     def projected(mode, snapshot):
         return projector.for_snapshot(snapshot, availability=service.setup(mode).availability)
 
+    @app.exception_handler(YahooError)
+    async def yahoo_problem(request, exc):
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(status_code=502, content={"detail": str(exc)})
+
     @app.get("/health")
     def health():
-        return {"status": "ok", "yahoo_api": "disabled"}
+        return {"status": "ok", "yahoo_api": "configured" if yahoo.configured else "disabled"}
 
     @app.get("/api/v1/league", dependencies=[Depends(authorized)])
     def league(mode: Mode = "real"):
@@ -186,34 +206,23 @@ def create_app(
     def rosters():
         setup, snapshot = service.setup("real"), latest_snapshot()
         return {
-            "text": as_text(snapshot) if snapshot else "",
             "teams": [t.model_dump(include={"id", "name"}) for t in snapshot.teams]
             if snapshot
             else [],
             "team_id": setup.managed_team_id,
             "opponent_id": setup.opponent_team_id,
+            "source": snapshot.source if snapshot else None,
+            "complete": snapshot.complete if snapshot else None,
+            "matchup": {
+                side: [p.espn_id for p in snapshot.players if p.team_id == team and p.espn_id]
+                if snapshot and team
+                else []
+                for side, team in (
+                    ("mine", setup.managed_team_id),
+                    ("theirs", setup.opponent_team_id),
+                )
+            },
         }
-
-    @app.post("/api/v1/rosters/check", dependencies=[Depends(authorized)])
-    def check_rosters(payload: RosterText):
-        return {"teams": read_rosters(payload.text, nba_players())}
-
-    @app.post("/api/v1/rosters", dependencies=[Depends(authorized)])
-    def save_rosters(payload: RosterImport):
-        if not payload.complete:
-            raise ValueError("Confirm that every team is included. Everyone else is a free agent.")
-        league_id = service.status("real")["league_id"]
-        snapshot = build_snapshot(payload.text, nba_players(), league_id)
-        teams = {team.id for team in snapshot.teams}
-        chosen = {payload.team_id, payload.opponent_id} - {None}
-        if not chosen <= teams or payload.team_id == payload.opponent_id:
-            raise ValueError("Choose your team, and an opponent other than yourself.")
-        service.import_snapshot("real", snapshot)
-        setup = service.setup("real").model_copy(
-            update={"managed_team_id": payload.team_id, "opponent_team_id": payload.opponent_id}
-        )
-        service.save_setup("real", setup)
-        return {"saved": len(snapshot.teams)}
 
     @app.post("/api/v1/rosters/confirm", dependencies=[Depends(authorized)])
     def confirm_rosters():
@@ -222,6 +231,84 @@ def create_app(
             raise HTTPException(409, "There are no rosters to confirm yet.")
         service.import_snapshot("real", confirmed(snapshot))
         return {"confirmed": True}
+
+    def use(snapshot, **choices):
+        """Save rosters together with whose they are."""
+        service.import_snapshot("real", snapshot)
+        setup = service.setup("real").model_copy(update=choices)
+        service.save_setup("real", setup)
+
+    @app.get("/api/v1/players", dependencies=[Depends(authorized)])
+    def players():
+        table = nba_players()
+        return {
+            "players": [
+                {"id": int(key), "name": row["player"], "team": row["team"]}
+                for key, row in table.sort_values("player").iterrows()
+            ]
+        }
+
+    @app.post("/api/v1/matchup", dependencies=[Depends(authorized)])
+    def save_matchup(payload: Matchup):
+        league_id = service.status("real")["league_id"]
+        names = ("My team", payload.opponent)
+        snapshot = two_teams(payload.mine, payload.theirs, nba_players(), league_id, names)
+        use(snapshot, managed_team_id="matchup-mine", opponent_team_id="matchup-theirs")
+        return {"saved": 2}
+
+    @app.put("/api/v1/taken", dependencies=[Depends(authorized)])
+    def set_taken(payload: Taken):
+        setup = service.setup("real")
+        others = [i for i in setup.taken if i != payload.player_id]
+        taken = [*others, payload.player_id] if payload.taken else others
+        service.save_setup("real", setup.model_copy(update={"taken": taken[-500:]}))
+        return {"taken": len(taken)}
+
+    @app.get("/api/v1/yahoo", dependencies=[Depends(authorized)])
+    def yahoo_status():
+        return {"configured": yahoo.configured, "connected": yahoo.connected}
+
+    @app.post("/api/v1/yahoo/start", dependencies=[Depends(authorized)])
+    def yahoo_start():
+        return {"url": yahoo.start()}
+
+    @app.post("/api/v1/yahoo/finish", dependencies=[Depends(authorized)])
+    def yahoo_finish(payload: YahooAnswer):
+        yahoo.finish(payload.answer)
+        return {"connected": True}
+
+    @app.delete("/api/v1/yahoo", dependencies=[Depends(authorized)])
+    def yahoo_disconnect():
+        yahoo.disconnect()
+        return {"connected": False}
+
+    @app.get("/api/v1/yahoo/leagues", dependencies=[Depends(authorized)])
+    def yahoo_leagues():
+        return {"leagues": yahoo.leagues(), "current": service.status("real")["league_id"]}
+
+    @app.post("/api/v1/yahoo/sync", dependencies=[Depends(authorized)])
+    def yahoo_sync(payload: YahooLeague):
+        table, league_id = nba_players(), payload.league_id
+        league, teams, matchups = yahoo.league(league_id)
+        if league["categories"] and league["categories"] != NINE:
+            raise YahooError("This league does not use the nine standard categories.")
+        mine = next((t["id"] for t in teams if t["mine"]), None)
+        if mine is None:
+            raise YahooError("None of the teams in this league belongs to this Yahoo account.")
+        setup = service.setup("real")
+        if league_id != service.status("real")["league_id"]:
+            url = f"https://basketball.fantasysports.yahoo.com/nba/{league_id}"
+            service.save_setup("real", setup.model_copy(update={"league_url": url}))
+        rules = league["rules"].model_copy(
+            update={"waiver_settings": service.setup("real").rules.waiver_settings}
+        )
+        use(
+            to_snapshot(teams, table, league_id),
+            managed_team_id=mine,
+            opponent_team_id=matchups.get(mine),
+            rules=rules,
+        )
+        return {"saved": len(teams), "opponent": bool(matchups.get(mine))}
 
     @app.put("/api/v1/opponent", dependencies=[Depends(authorized)])
     def set_opponent(payload: Opponent):
