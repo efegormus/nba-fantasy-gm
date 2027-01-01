@@ -2,140 +2,153 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fantasy Board</title>
-<meta name="description" content="A coach's whiteboard for a nine-category fantasy basketball team. Each category is a magnet on the court: the closer to the rim, the better your chance of winning it.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f5fd0'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="A coach for your nine-category fantasy basketball team: who wins each category this week, whom to pick up, and which trades to offer.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23124536'/%3E%3Cpath d='M6 27V15a10 10 0 0 1 20 0v12' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='21' r='4.2' fill='%23eab02c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
 
 <header>
-  <p id="brand">Fantasy Board</p>
-  <nav aria-label="Pages">
-    <div><span>This week</span>
-      <a href="#matchup">Matchup</a><a href="#pickups">Pickups</a><a href="#trades">Trades</a><a href="#team">My team</a></div>
-    <div><span>Season</span>
-      <a href="#standings">Standings</a><a href="#playoffs">Playoffs</a><a href="#categories">Categories</a></div>
-    <div><span>App</span>
-      <a href="#setup">Setup and help</a></div>
+  <a id="brand" href="#matchup"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#124536"/><path d="M6 27V15a10 10 0 0 1 20 0v12" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="16" cy="21" r="4.2" fill="#eab02c"/></svg>Fantasy Board</a>
+  <nav id="sections" aria-label="Sections">
+    <a href="#matchup" data-of="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM12 5v14M7.5 10v4M16.5 10v4"/></svg>This week</a>
+    <a href="#pickups" data-of="moves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Moves</a>
+    <a href="#team" data-of="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-4 3v13h16V7l-4-3c0 5-8 5-8 0z"/></svg>My team</a>
+    <a href="#standings" data-of="league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v6M8 20h8"/></svg>League</a>
   </nav>
+  <a id="gear" href="#setup" data-of="setup">Setup</a>
 </header>
 
+<main>
 <div id="notice" role="status" hidden></div>
+<nav id="tabs" aria-label="Pages in this section" hidden></nav>
 
-<section class="board play" data-on="matchup pickups trades" aria-labelledby="title">
-  <div class="court">
-    <h1 id="title">Fantasy Board</h1>
-    <p id="under"></p>
+<section data-on="matchup">
+  <div id="blank" hidden>
+    <h1 id="blank-title"></h1>
+    <p id="blank-text" class="lead"></p>
     <p id="next"></p>
-    <svg id="court" role="img" aria-labelledby="title"></svg>
-    <div id="deal" hidden></div>
   </div>
+  <div id="game">
+    <h1 id="score"></h1>
+    <p id="tally"></p>
 
-  <div class="plays">
-    <h2 id="plays-title"></h2>
-    <p id="unit"></p>
-    <ol id="list"></ol>
-    <p id="more"></p>
-    <p id="taken" hidden></p>
-    <p id="gone" hidden></p>
-  </div>
+    <div class="call">
+      <div class="coach"><svg viewBox="0 0 340 330" aria-hidden="true">
+    <!-- clipboard arm -->
+    <path d="M262 214c34 20 46 62 40 116h-62z" fill="#1c6a58"/>
+    <!-- blazer -->
+    <path d="M84 330c-4-44-2-84 14-104 14-16 44-22 66-28h42c24 6 52 12 66 28 16 22 20 58 20 104z" fill="#238068"/>
+    <path d="M232 205c20 5 32 11 40 21 16 22 20 58 20 104h-44c6-50 2-92-16-125z" fill="#1c6a58"/>
+    <!-- shirt, tie -->
+    <path d="M152 202l33 20 34-20 6 8-34 120h-10l-36-120z" fill="#fff"/>
+    <path d="M177 224h17l5 14-7 9 9 83h-31l9-83-7-9z" fill="#f2b211"/>
+    <path d="M179 262l15-9M177 284l19-11M175 308l23-13" stroke="#c98a00" stroke-width="5"/>
+    <!-- lapels -->
+    <path d="M150 200l-24 22 8 24 14-4 30 88h-14z" fill="#2d9a7e"/>
+    <path d="M221 200l24 22-8 24-14-4-30 88h14z" fill="#2d9a7e"/>
+    <!-- whistle -->
+    <path d="M150 206c2 34 10 54 24 66M220 206c0 30-10 52-30 66" fill="none" stroke="#e0492f" stroke-width="4"/>
+    <path d="M166 272h26v8c8 2 9 16-2 19-10 3-17-4-17-13h-7z" fill="#dfe6ea" stroke="#22313a" stroke-width="3" stroke-linejoin="round"/>
+    <!-- neck and head -->
+    <path d="M160 168h50v34c-14 18-36 18-50 0z" fill="#7a4a2e"/>
+    <path d="M134 98c0-40 22-58 52-58s52 18 52 58c0 48-22 86-52 86s-52-38-52-86z" fill="#96603c"/>
+    <path d="M214 50c16 10 24 26 24 48 0 46-20 82-48 86 22-22 30-82 24-134z" fill="#7f4f31"/>
+    <path d="M134 100c-12-5-17 4-14 16 3 11 9 17 17 14zM238 100c12-5 17 4 14 16-3 11-9 17-17 14z" fill="#8a5636"/>
+    <!-- hair -->
+    <path d="M130 100c-6-36 2-62 20-70 20-10 52-10 72 0 18 8 26 34 20 70-6-4-8-22-12-32-22 6-66 6-88 0-4 10-6 28-12 32z" fill="#c9d0d3"/>
+    <path d="M222 30c18 8 26 34 20 70-6-4-8-22-12-32 0-14-2-26-8-38z" fill="#a9b3b8"/>
+    <!-- brows, glasses, nose -->
+    <path d="M143 88l32 8M229 86l-32 10" stroke="#aab3b7" stroke-width="8" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#22313a" stroke-width="4"><circle cx="161" cy="112" r="16"/><circle cx="211" cy="112" r="16"/></g>
+    <path d="M177 110c5-4 13-4 18 0M145 108l-12-3M227 108l12-3" fill="none" stroke="#22313a" stroke-width="4"/>
+    <g id="eyes" fill="#22313a"><circle cx="157" cy="113" r="5"/><circle cx="207" cy="113" r="5"/></g>
+    <path d="M185 114c-2 12-10 18-6 24 4 4 12 4 16 0" fill="none" stroke="#6b3f26" stroke-width="4" stroke-linecap="round"/>
+    <!-- moustache, mouth -->
+    <path d="M186 142c-12-4-30 0-36 16 14 4 28 0 36-6 8 6 22 10 36 6-6-16-24-20-36-16z" fill="#c9d0d3"/>
+    <path d="M172 167c9-4 19-4 28 0" stroke="#5b331d" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- pointing arm -->
+    <g id="arm">
+      <path d="M118 236L60 268 34 196" fill="none" stroke="#2d9a7e" stroke-width="46" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M52 176l-32 11" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+      <path d="M18 168c-8-16-6-30 6-36 12-4 24 2 28 16l4 20-28 12z" fill="#96603c"/>
+      <path d="M24 142L10 96" stroke="#96603c" stroke-width="13" stroke-linecap="round"/>
+      <path d="M30 154l18-6M33 165l18-6" stroke="#7a4a2e" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </svg></div>
+      <div>
+        <p id="says" class="hand" aria-live="polite"></p>
+        <h2 id="move"></h2>
+        <p id="move-why"></p>
+        <p id="move-do" class="acts"></p>
+      </div>
+    </div>
 
-  <div class="coach">
-    <p id="says" aria-live="polite"></p>
-    <svg viewBox="0 0 340 330" aria-hidden="true">
-      <!-- clipboard arm -->
-      <path d="M262 214c34 20 46 62 40 116h-62z" fill="#1c6a58"/>
-      <!-- blazer -->
-      <path d="M84 330c-4-44-2-84 14-104 14-16 44-22 66-28h42c24 6 52 12 66 28 16 22 20 58 20 104z" fill="#238068"/>
-      <path d="M232 205c20 5 32 11 40 21 16 22 20 58 20 104h-44c6-50 2-92-16-125z" fill="#1c6a58"/>
-      <!-- shirt, tie -->
-      <path d="M152 202l33 20 34-20 6 8-34 120h-10l-36-120z" fill="#fff"/>
-      <path d="M177 224h17l5 14-7 9 9 83h-31l9-83-7-9z" fill="#f2b211"/>
-      <path d="M179 262l15-9M177 284l19-11M175 308l23-13" stroke="#c98a00" stroke-width="5"/>
-      <!-- lapels -->
-      <path d="M150 200l-24 22 8 24 14-4 30 88h-14z" fill="#2d9a7e"/>
-      <path d="M221 200l24 22-8 24-14-4-30 88h14z" fill="#2d9a7e"/>
-      <!-- whistle -->
-      <path d="M150 206c2 34 10 54 24 66M220 206c0 30-10 52-30 66" fill="none" stroke="#e0492f" stroke-width="4"/>
-      <path d="M166 272h26v8c8 2 9 16-2 19-10 3-17-4-17-13h-7z" fill="#dfe6ea" stroke="#22313a" stroke-width="3" stroke-linejoin="round"/>
-      <!-- neck and head -->
-      <path d="M160 168h50v34c-14 18-36 18-50 0z" fill="#7a4a2e"/>
-      <path d="M134 98c0-40 22-58 52-58s52 18 52 58c0 48-22 86-52 86s-52-38-52-86z" fill="#96603c"/>
-      <path d="M214 50c16 10 24 26 24 48 0 46-20 82-48 86 22-22 30-82 24-134z" fill="#7f4f31"/>
-      <path d="M134 100c-12-5-17 4-14 16 3 11 9 17 17 14zM238 100c12-5 17 4 14 16-3 11-9 17-17 14z" fill="#8a5636"/>
-      <!-- hair -->
-      <path d="M130 100c-6-36 2-62 20-70 20-10 52-10 72 0 18 8 26 34 20 70-6-4-8-22-12-32-22 6-66 6-88 0-4 10-6 28-12 32z" fill="#c9d0d3"/>
-      <path d="M222 30c18 8 26 34 20 70-6-4-8-22-12-32 0-14-2-26-8-38z" fill="#a9b3b8"/>
-      <!-- brows, glasses, nose -->
-      <path d="M143 88l32 8M229 86l-32 10" stroke="#aab3b7" stroke-width="8" stroke-linecap="round"/>
-      <g fill="#fff" stroke="#22313a" stroke-width="4"><circle cx="161" cy="112" r="16"/><circle cx="211" cy="112" r="16"/></g>
-      <path d="M177 110c5-4 13-4 18 0M145 108l-12-3M227 108l12-3" fill="none" stroke="#22313a" stroke-width="4"/>
-      <g id="eyes" fill="#22313a"><circle cx="157" cy="113" r="5"/><circle cx="207" cy="113" r="5"/></g>
-      <path d="M185 114c-2 12-10 18-6 24 4 4 12 4 16 0" fill="none" stroke="#6b3f26" stroke-width="4" stroke-linecap="round"/>
-      <!-- moustache, mouth -->
-      <path d="M186 142c-12-4-30 0-36 16 14 4 28 0 36-6 8 6 22 10 36 6-6-16-24-20-36-16z" fill="#c9d0d3"/>
-      <path d="M172 167c9-4 19-4 28 0" stroke="#5b331d" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <!-- pointing arm -->
-      <g id="arm">
-        <path d="M118 236L60 268 34 196" fill="none" stroke="#2d9a7e" stroke-width="46" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M52 176l-32 11" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
-        <path d="M18 168c-8-16-6-30 6-36 12-4 24 2 28 16l4 20-28 12z" fill="#96603c"/>
-        <path d="M24 142L10 96" stroke="#96603c" stroke-width="13" stroke-linecap="round"/>
-        <path d="M30 154l18-6M33 165l18-6" stroke="#7a4a2e" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-    </svg>
-  </div>
-
-  <div class="tray">
-    <i style="--c:#1f5fd0"></i><i style="--c:#e0492f"></i><i style="--c:#23855f"></i>
-    <button id="wipe">Wipe the board</button>
-    <p id="source"></p>
-  </div>
-</section>
-
-<section class="board page" data-on="matchup pickups trades" id="scores">
-  <h2 id="scores-title">The numbers</h2>
-  <p class="hint" id="scores-hint"></p>
-  <table id="numbers">
-    <thead><tr><th>Category</th><th>You</th><th>Others</th><th>Chance</th></tr></thead>
-    <tbody></tbody>
-  </table>
-</section>
-
-<section class="board page" data-on="team">
-  <h1>My team</h1>
-  <p class="lead">Who plays on which day. Know that somebody is hurt? Set him to Out, and every page changes with it.</p>
-  <div class="tabs" id="whose" hidden>
-    <button id="ours" aria-pressed="true">My team</button>
-    <button id="theirs-tab" aria-pressed="false"></button>
-  </div>
-  <table id="roster"><thead></thead><tbody></tbody></table>
-  <p id="hold" hidden></p>
-</section>
-
-<section class="board page" data-on="team" id="strategy">
-  <h2>Strategy</h2>
-  <p class="lead">All nine categories count until you give one up. Then pickups, trades and the coach's advice stop caring about it. Tap a magnet to take it off the board, two at most.</p>
-  <div id="punts" role="group" aria-label="Categories to give up"></div>
-  <div class="split">
-    <div class="aside"><p id="plan-says" aria-live="polite"></p></div>
-    <div>
-      <table id="plans"><thead><tr><th>Plan</th><th>Categories a week</th></tr></thead><tbody></tbody></table>
-      <p class="hint" id="plans-note"></p>
+    <div class="pair">
+      <div>
+        <h2>Nine categories</h2>
+        <p class="hint" id="scores-hint"></p>
+        <table id="numbers">
+          <thead><tr><th>Category</th><th>You</th><th><span class="sr">Chance, drawn</span></th><th>Them</th><th>Chance</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="floor-plan">
+        <h2>On the court</h2>
+        <p class="hint" id="under"></p>
+        <svg id="court" role="img" aria-label="Every category as a magnet. The closer to the rim, the surer the win."></svg>
+        <button type="button" id="wipe" class="quiet" hidden>Back to my current team</button>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="board page" data-on="standings">
-  <h1>Standings</h1>
+<section data-on="pickups">
+  <h1 class="sr">Pickups</h1>
+  <div class="word"><span class="face"></span><p id="pickups-says" class="hand" aria-live="polite"></p></div>
+  <p class="lead" id="pickups-lead"></p>
+  <ol id="pickups-list" class="moves"></ol>
+  <p id="gone" class="hint" hidden></p>
+  <p id="hold" class="aside" hidden></p>
+</section>
+
+<section data-on="trades">
+  <h1 class="sr">Trades</h1>
+  <div class="word"><span class="face"></span><p id="trades-says" class="hand" aria-live="polite"></p></div>
+  <p class="lead" id="trades-lead"></p>
+  <ol id="trades-list" class="moves"></ol>
+</section>
+
+<section data-on="team">
+  <h1 class="sr">Roster</h1>
+  <p class="lead">Who plays on which day. If you know that somebody is hurt, set him to Out, and every page changes with it.</p>
+  <div class="switch" id="whose" hidden>
+    <button id="ours" aria-pressed="true">My team</button>
+    <button id="theirs-tab" aria-pressed="false"></button>
+  </div>
+  <table id="roster"><thead></thead><tbody></tbody></table>
+  <p class="hint key"><i class="dot"></i> plays <i class="dot maybe"></i> may sit out <i class="dot next"></i> next week</p>
+</section>
+
+<section data-on="strategy">
+  <h1 class="sr">Strategy</h1>
+  <div class="word"><span class="face"></span><p id="plan-says" class="hand" aria-live="polite"></p></div>
+  <p class="lead">All nine categories count until you give one up. Pickups, trades and advice then ignore it. You can give up two at most.</p>
+  <div id="punts" role="group" aria-label="Categories to give up"></div>
+  <table id="plans"><thead><tr><th>Plan</th><th>Categories won a week</th></tr></thead><tbody></tbody></table>
+  <p class="hint" id="plans-note"></p>
+</section>
+
+<section data-on="standings">
+  <h1 class="sr">Standings</h1>
   <p class="lead" id="standings-lead"></p>
-  <div class="split">
+  <div class="pair">
     <div>
       <h2>How the table should end</h2>
-      <table id="standings"><thead><tr><th>Team</th><th class="narrow">Now</th><th>At the end</th><th>Playoffs</th><th>Title</th></tr></thead><tbody></tbody></table>
+      <table id="final"><thead><tr><th>Team</th><th class="narrow">Now</th><th>At the end</th><th>Playoffs</th><th>Title</th></tr></thead><tbody></tbody></table>
     </div>
     <div>
       <h2 id="matchups-title">This week</h2>
@@ -144,36 +157,35 @@
   </div>
 </section>
 
-<section class="board page" data-on="playoffs">
+<section data-on="playoffs">
   <h1 id="favourite">Playoffs</h1>
   <p class="lead" id="favourite-why"></p>
   <div id="bracket"></div>
-  <div class="aside"><p id="league-coach"></p></div>
+  <div class="word"><span class="face"></span><p id="league-coach" class="hand" aria-live="polite"></p></div>
 </section>
 
-<section class="board page" data-on="categories">
-  <h1>Categories</h1>
-  <p class="lead">Every team's place in every category, by what its roster should produce over the next four weeks. Blue circles are the top three. First place in TO has the fewest turnovers.</p>
+<section data-on="categories">
+  <h1 class="sr">Categories</h1>
+  <p class="lead">Every team's place in every category, by what its roster should produce over the next four weeks. Green is a top three place, red a bottom three. First in TO has the fewest turnovers.</p>
   <div class="scroll"><table id="leaders"><thead></thead><tbody></tbody></table></div>
   <p class="lead" id="leaders-note"></p>
 </section>
 
-<section class="board page" data-on="setup">
-  <h1>Setup and help</h1>
+<section data-on="setup">
+  <h1>Setup</h1>
   <p class="lead" id="setup-lead"></p>
   <ol id="steps"></ol>
-  <div class="split help">
+  <div class="pair help">
     <div>
       <h2>Where to find what</h2>
       <dl id="guide"></dl>
     </div>
     <div>
-      <h2>How to read the board</h2>
+      <h2>What the numbers mean</h2>
       <dl>
-        <dt>A magnet near the rim</dt><dd>You should win that category. On the three-point line it is a coin toss, far away it is a long shot.</dd>
-        <dt>4.6 of 9</dt><dd>How many of the nine categories you win on average in a week like this.</dd>
-        <dt>+0.29</dt><dd>That many more categories with this move. +1.00 would be one whole category.</dd>
-        <dt>A faint cross</dt><dd>He missed most of his team's last three games, so he may sit out again.</dd>
+        <dt>The score at the top</dt><dd>How many of the nine categories each side wins on average in a week like this.</dd>
+        <dt>Ahead, close, behind</dt><dd>Ahead is a chance of 75% or more, behind is 25% or less. Everything between can still turn.</dd>
+        <dt>Big help, helps, small help</dt><dd>A move that is worth 0.3 extra categories a week or more, 0.1 or more, or less than that.</dd>
       </dl>
       <h2>How sure is this?</h2>
       <p>Over seven weeks this season, categories given 75% were won 75% of the time. In made-up leagues of 2024-25, teams given a 91% chance of the playoffs made them 92% of the time. Title favourites won a little less often than forecast.</p>
@@ -183,13 +195,11 @@
   </div>
 </section>
 
-<footer><p id="about"></p></footer>
-
+<footer><p id="source"></p><p id="about"></p></footer>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div id="clipboard">
-    <div class="clip" aria-hidden="true"></div>
     <h2 id="sheet-title">Who's playing?</h2>
 
     <section id="yahoo" hidden>
@@ -224,7 +234,7 @@
       </div>
       <p class="line name"><label for="rival">Opponent's team name</label><input id="rival" maxlength="60" autocomplete="off" placeholder="Optional"></p>
       <p id="wrong" role="alert"></p>
-      <div class="ends"><button type="button" id="close">Close</button><button id="go">Put it on the board</button></div>
+      <div class="ends"><button type="button" id="close">Close</button><button id="go">Save teams</button></div>
     </form>
   </div>
 </dialog>
