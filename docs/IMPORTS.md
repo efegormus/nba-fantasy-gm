@@ -9,7 +9,7 @@ A JSON snapshot has:
 - `source`: `manual` for real data, `fictional_demo` for demo
 - `effective_at`: actual data timestamp with timezone, not a future timestamp
 - `teams`: objects with stable string `id` and `name`
-- `players`: objects with stable string `id`, `name`, `availability`, optional `team_id`, `positions`, `yahoo_id`, `nba_id`, and `stats`
+- `players`: objects with stable string `id`, `name`, `availability`, optional `team_id`, `positions`, `yahoo_id`, `nba_id`, `espn_id`, and `stats`
 
 Availability is `rostered`, `free_agent` or `waiver`. Only rostered players have `team_id`; it must reference an imported team. IDs must be unique. Display names need not be unique. Team ownership is selected manually in League Setup.
 

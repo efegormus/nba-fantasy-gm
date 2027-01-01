@@ -1,6 +1,6 @@
 # Fantasy NBA GM
 
-A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.**
+A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You import who owns whom; the projections come from real NBA box scores.
 
 The main product is the Streamlit **GM Workspace**, backed by FastAPI and SQLite. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
@@ -11,12 +11,16 @@ The main product is the Streamlit **GM Workspace**, backed by FastAPI and SQLite
 - CSV/JSON import with validation, preview, confirmation and immutable league-scoped snapshots.
 - Strict separation of real data and a fully fictional 12-team demo.
 - Correct aggregate FG% / FT%, turnover direction and missing-stat handling.
-- **Waiver scout:** compares add/drop alternatives using the managed team's three weakest standardized categories.
-- **Trade analyzer:** checks one-for-one swaps for positive heuristic value to both teams.
+- **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
+- **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
+- **Waiver scout:** ranks add/drop moves by the extra categories you should win over the next 7 days. An injured player who is better when healthy is not offered as a drop.
+- **Trade analyzer:** ranks one-for-one swaps by what they add for you. Swaps that help both teams come first, then ones that are about even for the partner. In this format, few swaps help both.
 - **News monitor:** turns fresh, explicitly typed, user-verified reports into source-linked lineup/role checks or waiver monitoring. Conflicting, stale or unverified latest reports withhold follow-ups. It does not fetch live news or infer recovery dates.
 - **GM workflow:** collects evidence, records tool execution, and displays provisional results. A joint decision review consolidates input/news checks, links relevant reports and flags alternatives sharing players across waiver/trade tools. Reports persist with their original snapshot, goal, selected team, rules and workflow version; review them in **Analysis history**. Optional local tool calling cannot execute transactions or change league data.
 
 Move analysis uses imported statistics, not forecasts or win probabilities. It requires fresh data, a selected team, complete player stats and a declared common `stats_horizon`. It checks roster-slot fit for both trade partners and imported acquisition usage within the declared current period. Impossible rosters and exhausted acquisition limits are excluded; unknown eligibility/rules remain unknown. It does not yet validate schedule locks, pending transactions, waiver priority or trade restrictions. All move ideas are provisional alternatives, not a combined executable plan.
+
+With projections, move analysis needs a fresh roster import and a selected team, but no imported statistics. Without them it falls back to comparing imported statistics.
 
 ## Setup (macOS / Windows)
 
@@ -64,6 +68,17 @@ YAHOO_LEAGUE_URL=https://basketball.fantasysports.yahoo.com/nba/210163
 ```
 
 These environment values initialize the target. Saved dashboard settings take precedence. Changing the real target clears the selected team and roster rules; old snapshots stay partitioned under their original league ID.
+
+## NBA data
+
+Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
+
+The projections also work on their own:
+
+```sh
+python -m fantasy_gm --refresh rank
+python -m fantasy_gm trade --give "Jalen Brunson" --get "Wembanyama"
+```
 
 ## Optional local AI
 
@@ -113,6 +128,6 @@ Load `extension/dist` using Chrome's Load unpacked. Its Options page shows the e
 
 No Yahoo credentials, session extraction, DOM scraping, automatic transactions or paid AI APIs. The backend must bind to loopback. Private `.env`, databases and imports are ignored by Git. If the dashboard is offline, check the API process; if authorization fails, check the local token and allowed origins.
 
-The snapshot schema is not yet a normalized historical analytics warehouse. No scheduler, Telegram delivery, live news/NBA feed, matchup simulator or approved Yahoo OAuth integration exists. News follow-ups are source-linked checks and monitoring prompts, not inferred replacements or numerical injury boosts.
+The snapshot schema is not yet a normalized historical analytics warehouse. No scheduler, Telegram delivery, live news feed, live scores or approved Yahoo OAuth integration exists. News follow-ups are source-linked checks and monitoring prompts, not inferred replacements or numerical injury boosts.
 
 See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), and [security notes](docs/SECURITY.md).

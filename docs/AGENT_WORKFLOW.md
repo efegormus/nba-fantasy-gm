@@ -8,6 +8,12 @@ The [official Ollama tool-calling protocol](https://docs.ollama.com/capabilities
 
 ## Numerical methods
 
+With projections, both move tools use one measure: the expected number of categories won per week, averaged over the other teams. A move's gain is that number after the move minus before. [Projections](PROJECTIONS.md) explains how the chances are built and how well they held. Small gains are reported as they are; below 0.02 they are not shown.
+
+An injured player (less than 50% chance to play) is offered as a drop only for somebody who is at least as good when both are healthy. Rostered players without a game this season count as zero and are listed.
+
+The rest of this section describes the fallback for imports with statistics but no projections, such as the demo league.
+
 For each imported team, aggregate all nine categories, including volume-weighted FG% and FT%. Across those team totals, compute each category's population mean and standard deviation. Categories with no variation or undefined percentages are excluded. Reverse the sign for turnovers. Each team's three lowest standardized categories define its current heuristic needs.
 
 For an add/drop pair, recalculate the managed roster and sum category deltas divided by the corresponding population standard deviations over those needs. Positive values become provisional candidates. For a trade, perform the same calculation independently for both teams; retain only swaps with positive gains on both sides. This score is a ranking heuristic, not a probability, projection or guarantee. Team size, punts and accumulated statistical horizons can materially change its usefulness.

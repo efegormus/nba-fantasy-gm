@@ -1,45 +1,6 @@
-# NBA Fantasy GM
+# Projections
 
-[![Test](https://github.com/efegormus/nba-fantasy-gm/actions/workflows/test.yml/badge.svg)](https://github.com/efegormus/nba-fantasy-gm/actions/workflows/test.yml)
-
-**Should I take this trade in my Yahoo 9-category league?** In a category league, points per game is the wrong question. What matters is how many of the nine categories you win each week. This project projects every player's coming games, turns them into categories, and checks the result against weeks that had not been played yet.
-
-It is the first part of a fantasy basketball assistant. The plan is a language model that answers questions in plain words but takes every number from the code here. See the [roadmap](docs/ROADMAP.md).
-
-## Use it
-
-```
-pip install -r requirements.txt
-python -m fantasy_gm --refresh rank                # best players over the next 7 days
-python -m fantasy_gm rank --days 28 --punt FT% TO  # when you have given up on two categories
-python -m fantasy_gm player "Wembanyama"
-python -m fantasy_gm trade --give "Jalen Brunson" --get "Wembanyama"
-python -m fantasy_gm backtest                      # replays past seasons, about two minutes
-pytest
-```
-
-```
-You give
-  Jalen Brunson             14 games, 99% chance to play each
-You get
-  Victor Wembanyama         12 games, 80% chance to play each
-
-Change in your chance of winning each category in an even week
-  FG%     +13%  ++++++
-  FT%      -1%
-  3PTM     -5%  --
-  PTS      -5%  --
-  REB     +13%  ++++++
-  AST     -14%  -------
-  ST       +1%
-  BLK     +27%  +++++++++++++
-  TO       +5%  ++
-
-In all you gain about 0.34 categories per week over the next four weeks.
-Chance that the better side really ends up ahead: 82%.
-```
-
-Projected on 1 January 2027, for a league of 12 teams with 13 players each. To match yours, change `TEAMS` and `ROSTER` in `fantasy_gm/categories.py`.
+In a category league, points per game is the wrong question. What matters is how many of the nine categories you win each week. This part projects every player's coming games, turns them into categories, and checks the result against weeks that had not been played yet.
 
 ## How it works
 
@@ -71,11 +32,24 @@ All settings were chosen on 2025-26. The table is 2026-27, which was not used to
 
 For a one-for-one trade the tool also gives the chance that the better side really ends up ahead. Over four weeks the higher projection was right for 72% of player pairs. So far the stated chances are a little modest: pairs given 75% were right 82% of the time. The test periods overlap, so this needs a full season to settle.
 
-Everything here is in [`results/backtest.json`](results/backtest.json). The numbers change as the season goes on.
+Everything here is in [`results/backtest.json`](../results/backtest.json). The numbers change as the season goes on.
+
+## Win chances for a real roster
+
+The commands judge a trade for an average team. The GM Workspace knows every roster, so it compares projected team totals and turns each gap into a chance of winning. How far such gaps usually miss was measured on 2025-26 and then checked on 2026-27:
+
+| Chance given | How often it was right |
+|---|---|
+| 55% | 55% |
+| 65% | 66% |
+| 75% | 75% |
+| 85% | 85% |
+| 95% | 94% |
+
+**Trades are close to zero-sum.** In a test league drafted from real players, 1.3% of 22,308 one-for-one swaps helped both teams, and the best of them added less than 0.04 categories a week to the side that gained less. The analyzer therefore also lists swaps that cost the partner at most 0.05.
 
 ## Limits
 
-- It does not know your roster yet. Every trade is judged for an average team in an even matchup.
 - There is no injury report. The tool only sees that a player has stopped playing, not when he will be back.
 - Positions, daily lineup limits and opponents are ignored. A bench player's games count in full, which flatters players on busy nights.
 - The backtest uses the final schedule, including games that were moved after the week began.

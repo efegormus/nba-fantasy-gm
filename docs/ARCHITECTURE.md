@@ -17,9 +17,13 @@ API routes:
 - `POST /api/v1/agent/run`: run and persist the bounded read-only GM workflow
 - `GET /api/v1/agent/runs?mode=real|demo&limit=20`: newest saved reports, bounded to 100
 - `GET /api/v1/agent/runs/{id}?mode=real|demo`: historical report and its original evidence, with scoped lookup
+- `GET /api/v1/projections?mode=real|demo`: projection status, unmatched players and the managed roster's next 7 days
+- `POST /api/v1/projections/refresh`: download the latest box scores and schedule
 - `GET /api/v1/recommendations`: compatibility empty state directing users to GM Workspace
 
 All data endpoints require a random local bearer token. Origin headers, when present, must match an explicit allowlist. No wildcard CORS. The Chrome background worker alone holds the local pairing token; content messages have constrained sender and payload checks. The sidebar receives connection metadata, not private rosters or tokens. React escapes displayed text and Shadow DOM isolates styling.
+
+`fantasy_gm` holds the projections and has no knowledge of leagues or the API. `app.projections` connects the two: it links imported players to NBA players and never changes a snapshot. The box scores are public files from GitHub, fetched only on request.
 
 No Yahoo network calls, private API interception, session access or account mutations are implemented. An approved future provider must use user-initiated secure OAuth and permitted read-only scopes. OAuth approval alone must not be assumed to grant API entitlement.
 
