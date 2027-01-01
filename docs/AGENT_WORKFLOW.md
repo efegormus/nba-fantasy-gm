@@ -14,6 +14,8 @@ A healthy player is offered as a drop only if free agency holds somebody about a
 
 An injured player (less than 50% chance to play) is offered as a drop only for somebody who is at least as good when both are healthy. Rostered players without a game this season count as zero and are listed.
 
+The coach's advice uses the same moves. A category is close when its chance is between 25% and 75%. For each, closest first, he names the add/drop that helps it most, if it adds at least 3 points there and also helps the matchup as a whole.
+
 The rest of this section describes the fallback for imports with statistics but no projections, such as the demo league.
 
 For each imported team, aggregate all nine categories, including volume-weighted FG% and FT%. Across those team totals, compute each category's population mean and standard deviation. Categories with no variation or undefined percentages are excluded. Reverse the sign for turnovers. Each team's three lowest standardized categories define its current heuristic needs.
