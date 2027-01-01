@@ -7,6 +7,7 @@ import httpx
 import numpy as np
 from fantasy_gm.categories import CATEGORIES as MODEL_CATEGORIES
 from fantasy_gm.matchup import lines, win_chances
+from fantasy_gm.strategy import ABOUT_EVEN, MOVES, candidates, follow, outcome
 from .analytics import category_totals
 from .schemas import CATEGORIES, Rules, Snapshot
 from .legality import acquisition_check, roster_check
@@ -31,15 +32,13 @@ STAT_ORDER = (
     "turnovers",
 )
 MIN_GAIN = 0.02  # categories per week; smaller gains are noise
-# In a 9-category league a swap is close to zero-sum, so very few help both teams. A loss this
-# small is far inside the week-to-week noise, and is reported as about even for the partner.
-ABOUT_EVEN = 0.05
 LIKELY_OUT = 0.5
 # A category is close while both sides have a real chance. A move for it has to be felt.
 CLOSE = (0.25, 0.75)
 WORTH_IT = 0.03
 TRADE_WORTH_IT = 0.05
 MAX_IDEAS = 8
+FREE_AGENTS = 40  # as many as a strategy looks at
 # A good player is not dropped for a good week. Somebody is replaceable when the free agents
 # hold a healthy player who is about as good in the long run.
 REPLACEABLE = 0.05
@@ -69,6 +68,9 @@ class GMTools:
         self.projected = self.projections["status"] == "ready"
         # The board shows older rosters with their age instead of refusing them.
         self.lenient = lenient
+        # Categories given up do not count when a move is judged. They still count in every total.
+        self.punt = [c for c in ORDER if c in status["setup"].get("punt", [])]
+        self.counts = np.array([c not in self.punt for c in ORDER], dtype=float)
         opponent = status["setup"].get("opponent_team_id")
         teams = {t.id for t in snapshot.teams} if snapshot else set()
         self.opponent_id = opponent if opponent in teams and opponent != self.team_id else None
@@ -223,13 +225,14 @@ class GMTools:
     def chance_changes(before, after):
         return {c: round(float(d), 3) for c, d in zip(ORDER, after - before, strict=True)}
 
-    def projected_waivers(self, rules, acquisitions):
-        horizon, rosters, total, others, days_left = self.week()
-        if not len(others):
-            return {"status": "blocked", "reason": "No opposing roster.", "candidates": []}
-        taken = set(self.status["setup"].get("taken", []))
-        mine, known = rosters[self.team_id], self.projections["players"]
-        available = [
+    def worth(self, player_id):
+        """What a healthy player adds in the categories that still count."""
+        return float(np.dot(self.projections["players"][player_id]["healthy"], self.counts))
+
+    def free_agents(self, horizon):
+        """Who can be picked up and is expected to play."""
+        taken, known = set(self.status["setup"].get("taken", [])), self.projections["players"]
+        found = [
             p
             for p in self.snapshot.players
             if p.availability in ("free_agent", "waiver")
@@ -242,14 +245,22 @@ class GMTools:
         if not self.snapshot.complete:
             ranked = sorted(known, key=lambda key: -known[key]["healthy_value"])
             owned = set(ranked[:USUALLY_OWNED])
-            available = [p for p in available if p.id not in owned]
+            found = [p for p in found if p.id not in owned]
+        return found
+
+    def projected_waivers(self, rules, acquisitions):
+        horizon, rosters, total, others, days_left = self.week()
+        if not len(others):
+            return {"status": "blocked", "reason": "No opposing roster.", "candidates": []}
+        mine, known = rosters[self.team_id], self.projections["players"]
+        available = self.free_agents(horizon)
         before = win_chances(total, others, days_left=days_left)
-        healthy = [known[p.id] for p in available if known[p.id]["week"]["chance"] >= LIKELY_OUT]
-        replacement = max((k["healthy_value"] for k in healthy), default=0.0)
+        healthy = [p.id for p in available if known[p.id]["week"]["chance"] >= LIKELY_OUT]
+        replacement = max((self.worth(i) for i in healthy), default=0.0)
         ideas, held, kept = [], set(), set()
         for drop in mine:
             hurt = drop.id not in known or known[drop.id]["week"]["chance"] < LIKELY_OUT
-            worth = known[drop.id]["healthy_value"] if drop.id in known else None
+            worth = self.worth(drop.id) if drop.id in known else None
             if not hurt and worth > replacement + REPLACEABLE:
                 kept.add(drop.name)
                 continue
@@ -258,7 +269,7 @@ class GMTools:
             options = []
             for add in available:
                 # One bad week is no reason to drop an injured player who is better when he plays.
-                if hurt and (worth is None or worth > known[add.id]["healthy_value"]):
+                if hurt and (worth is None or worth > self.worth(add.id)):
                     continue
                 options.append(add)
             if not options:
@@ -271,7 +282,7 @@ class GMTools:
                 days_left=days_left,
             )
             for add, chances in zip(options, after, strict=True):
-                gain = float((chances - before).sum())
+                gain = float((chances - before) @ self.counts)
                 if gain >= MIN_GAIN:
                     ideas.append((gain, add, drop, chances))
         ideas.sort(key=lambda idea: (-idea[0], idea[1].id, idea[2].id))
@@ -313,7 +324,10 @@ class GMTools:
             "data_through": self.projections["data_through"],
             "expected_categories": round(float(before.sum()), 2),
             "win_chances": dict(zip(ORDER, before.round(3).tolist(), strict=True)),
-            "target_categories": [ORDER[i] for i in np.argsort(before)[:3]],
+            "target_categories": [
+                c for i in np.argsort(before) if (c := ORDER[i]) not in self.punt
+            ][:3],
+            "punt": self.punt,
             "advice": self.advice(before, ideas, mine, rules, move),
             "held_injured": sorted(held),
             "too_good_to_drop": sorted(kept),
@@ -335,7 +349,9 @@ class GMTools:
         never costs two other categories.
         """
         found = []
-        close = [n for n in range(len(ORDER)) if CLOSE[0] <= before[n] <= CLOSE[1]]
+        close = [
+            n for n in range(len(ORDER)) if self.counts[n] and CLOSE[0] <= before[n] <= CLOSE[1]
+        ]
         for n in sorted(close, key=lambda n: abs(before[n] - 0.5)):
             for gain, add, drop, chances in sorted(ideas, key=lambda idea: before[n] - idea[3][n]):
                 if chances[n] - before[n] < WORTH_IT:
@@ -359,7 +375,7 @@ class GMTools:
             for team, row in zip(teams, places, strict=True)
         }
         half = len(teams) / 2
-        weak = [c for c in ORDER if place[self.team_id][c] > half]
+        weak = [c for c in ORDER if place[self.team_id][c] > half and c not in self.punt]
         found, used = [], set()
         for category in sorted(weak, key=lambda c: -place[self.team_id][c])[:4]:
             options = []
@@ -389,6 +405,37 @@ class GMTools:
                 break
         return sorted(found, key=lambda tip: -tip["your_category_gain"])[:3]
 
+    def strategies(self):
+        """What my next moves could make of this roster, balanced and with a category given up."""
+        reason = self.prerequisites() or (None if self.projected else self.projections["reason"])
+        if reason is None and not self.snapshot.complete:
+            reason = "Comparing strategies needs every team in the league. It comes with Yahoo."
+        rosters, totals = self.projected_teams("month") if reason is None else ({}, {})
+        if reason is None and len(totals) < 3:
+            reason = "Comparing strategies needs at least three teams."
+        if reason:
+            return {"status": "blocked", "reason": reason, "punt": self.punt}
+        teams = [self.team_id, *(t for t in rosters if t != self.team_id)]
+        table = [np.array([self.line(p, "month") for p in rosters[t]]) for t in teams]
+        free = sorted(self.free_agents("month"), key=lambda p: (-self.worth(p.id), p.id))
+        free = np.array([self.line(p, "month") for p in free[:FREE_AGENTS]])
+        now = outcome(table, 0)
+        plans = [(), *([SHOWN.get(c, c)] for (c,) in candidates(now))]
+        if self.punt and self.punt not in plans:
+            plans.append(self.punt)
+        model = {shown: name for shown, name in zip(ORDER, MODEL_CATEGORIES, strict=True)}
+        found = []
+        for plan in plans:
+            after = outcome(follow(table, free, 0, [model[c] for c in plan]), 0)
+            found.append({"punt": list(plan), "expected": round(float(after.sum()), 2)})
+        return {
+            "status": "ready",
+            "punt": self.punt,
+            "moves": MOVES,
+            "now": round(float(now.sum()), 2),
+            "plans": found,
+        }
+
     def projected_trades(self, rules):
         rosters, totals = self.projected_teams("month")
         results, ideas, examined, rejected = [], [], 0, 0
@@ -406,7 +453,7 @@ class GMTools:
             )
             mine_after = win_chances(totals[self.team_id] + swap, rest)
             theirs_after = win_chances(totals[team] - swap, rest)
-            my_gain = (mine_after - mine_before).sum(axis=-1)
+            my_gain = (mine_after - mine_before) @ self.counts
             their_gain = (theirs_after - theirs_before).sum(axis=-1)
             examined += my_gain.size
             for i, j in np.argwhere((my_gain >= MIN_GAIN) & (their_gain >= -ABOUT_EVEN)):

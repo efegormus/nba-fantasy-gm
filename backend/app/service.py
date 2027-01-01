@@ -42,6 +42,7 @@ class LeagueService:
                     "opponent_team_id": None,
                     "availability": {},
                     "taken": [],
+                    "punt": [],
                     "rules": Rules(),
                 }
             )

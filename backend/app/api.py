@@ -46,6 +46,10 @@ class Taken(BaseModel):
     taken: bool = True
 
 
+class Strategy(BaseModel):
+    punt: list[str] = Field(max_length=9)
+
+
 class YahooLeague(BaseModel):
     league_id: str = Field(pattern=r"^[1-9][0-9]{0,11}$")
 
@@ -323,6 +327,21 @@ def create_app(
         setup = service.setup("real").model_copy(update={"opponent_team_id": payload.team_id})
         service.save_setup("real", setup)
         return {"opponent_id": payload.team_id}
+
+    @app.get("/api/v1/strategy", dependencies=[Depends(authorized)])
+    def strategy():
+        record = service.latest("real")
+        snapshot = Snapshot.model_validate(record.data) if record else None
+        status = service.status("real", record=record)
+        return GMTools(status, snapshot, projected("real", snapshot), lenient=True).strategies()
+
+    @app.put("/api/v1/strategy", dependencies=[Depends(authorized)])
+    def set_strategy(payload: Strategy):
+        setup = LeagueSetup.model_validate(
+            {**service.setup("real").model_dump(), "punt": payload.punt}
+        )
+        service.save_setup("real", setup)
+        return {"punt": setup.punt}
 
     @app.put("/api/v1/availability", dependencies=[Depends(authorized)])
     def set_availability(payload: Mark):

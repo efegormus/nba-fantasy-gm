@@ -1,8 +1,8 @@
 # Fantasy Board
 
-![Fantasy Board: nine categories as magnets on a half court, a list of pickups, and the coach](docs/board.png)
+![Fantasy Board: the expected score of the week, the coach's best move, and nine categories from ahead to behind](docs/board.png)
 
-*Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
+*The week opens with its expected score and the one move that helps most. Try it, and the score, the nine categories and the court change with it. Sample league, real players and box scores.*
 
 ![The playoffs page: the bracket up to the champion](docs/league.png)
 
@@ -20,7 +20,8 @@ The **board** is the website for everyday use: add this week's players or connec
 - **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
 - **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
 - **Coach's trades:** for your weakest categories in the league, whom to offer, to which team and for whom, with the reason they may agree and a message to copy.
-- **Eight pages, one job each:** Matchup, Pickups, Trades and My team for this week; Standings, Playoffs and Categories for the season; Setup and help.
+- **Strategy:** give up one or two categories, and pickups, trades and advice stop counting them. The coach compares it with a balanced plan. In replays of two seasons, giving up a category [did not win more](docs/PROJECTIONS.md#giving-up-a-category).
+- **Four sections:** This week; Moves with pickups and trades; My team with roster and strategy; League with standings, playoffs and categories. Setup holds the first steps and explains the numbers.
 - **Season:** where every team stands in all nine categories, how the table should end, and the playoffs up to the champion, from 10,000 simulated seasons. Needs the whole league, which comes with Yahoo.
 - **Coach:** finds the categories that are still close against this week's opponent and names one move for each: whom to drop, whom to add, and how your chance changes. Plain rules on top of the projections, no language model.
 - **Waiver scout:** says whom to drop and whom to add to beat this week's opponent. It counts what both rosters produced since Monday and the games left until Sunday, so it ignores categories that are already decided. Injured players who are better when healthy, and players better than anyone in free agency, are not offered as drops.
@@ -43,7 +44,7 @@ You need [Python 3.12 or newer](https://www.python.org/downloads/). Download thi
 The first start installs everything in the project's own folder and takes a minute or two. Every start gets the latest NBA games if they are more than six hours old, and opens the board in your browser. Keep the window open while you use it.
 
 1. Press **Add players** and type your team and your opponent's. Initials work too: "sga".
-2. Read the coach under **Matchup**, then look at **Pickups**: whom to add, whom to drop, and what it changes.
+2. Read the coach under **This week**, then look at **Moves**: whom to add, whom to drop, and what it changes.
 3. Know that somebody is hurt? Mark him under **My team**.
 
 To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app. From then on there is nothing to type.
@@ -86,9 +87,9 @@ python scripts/open_site.py
 
 Without a token, http://127.0.0.1:8000 shows a sample league.
 
-Under **Who plays when** you can mark any player, yours or the opponent's, as out, out until a date, or playing. That replaces the model's guess until you change it.
+Under **My team** you can mark any player, yours or the opponent's, as out, out until a date, or playing. That replaces the model's guess until you change it.
 
-Under **Setup and help**, press **Add players** to type your team and your opponent's, a few letters each. Or [connect Yahoo](docs/YAHOO.md) to read your whole league, private ones included, once Yahoo has approved your app. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
+Under **Setup**, press **Add players** to type your team and your opponent's, a few letters each. Or [connect Yahoo](docs/YAHOO.md) to read your whole league, private ones included, once Yahoo has approved your app. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
 
 ```sh
 python -m streamlit run dashboard/main.py --server.address 127.0.0.1

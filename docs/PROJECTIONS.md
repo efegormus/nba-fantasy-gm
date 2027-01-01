@@ -72,6 +72,17 @@ Checked on 2024-25, which was not used for any setting, with 160 made-up leagues
 
 A player who is out without a date is taken to be back after four weeks. Once the playoffs have begun, only the places in each category are shown.
 
+## Giving up a category
+
+Many managers "punt": they give up a category to be stronger in the others. To see whether it pays, made-up teams were followed through two real seasons. Each made its best three moves (trades the partner comes out about even in, or pickups), once with all nine categories in mind and once for each of its four weakest given up. The plan that looked best was compared with the balanced one in what both rosters did over the next eight weeks.
+
+| Season | Teams | Gained when balanced | Gained when giving one up | Difference |
+|---|---|---|---|---|
+| 2025-26 | 384 | 0.14 | 0.15 | +0.01 (standard error 0.02) |
+| 2024-25 | 382 | 0.30 | 0.26 | -0.05 (standard error 0.02) |
+
+Gains are categories a week. **Giving up a category did not win more than staying balanced**, so the coach never recommends it. He shows what it costs and leaves the choice to you. Two things this test cannot show: rosters drafted for a punt from the start, and leagues where only winning the week counts.
+
 **Trades are close to zero-sum.** In a test league drafted from real players, 1.3% of 22,308 one-for-one swaps helped both teams, and the best of them added less than 0.04 categories a week to the side that gained less. The analyzer therefore also lists swaps that cost the partner at most 0.05.
 
 ## Limits

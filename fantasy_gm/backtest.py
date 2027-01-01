@@ -5,6 +5,7 @@ Settings are chosen on 2025-26 and scored on 2026-27, which played no part in ch
 
 import itertools
 import json
+import math
 from dataclasses import asdict
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from .data import STATS, load
 from .matchup import ERROR, LEFT, normal_cdf, lines
 from .project import COLUMNS, Params, project
 from .season import SEASON, League, round_robin, simulate
+from .strategy import candidates, follow, outcome
 from .trade import GAP_SLOPE, TRADE_DAYS
 
 RESULTS = Path(__file__).parent.parent / "results" / "backtest.json"
@@ -261,6 +263,61 @@ def made_up_seasons(games, schedule, season, leagues=40, seed=0):
     return result
 
 
+def giving_up(games, schedule, season, params, leagues=8, weeks=8, seed=1):
+    """Would a team win more by giving up a category?
+
+    Twelve random rosters, from four points in the season. Every team makes its best moves once
+    with all nine categories in mind and once for every weak category given up. The plan that
+    looks best is compared with the balanced one in what both rosters really did afterwards.
+    """
+    rng = np.random.default_rng(seed)
+    dates = games.loc[games["season"] == season, "date"]
+    first = dates.min() + pd.Timedelta(days=(7 - dates.min().weekday()) % 7)
+    gains = []
+    for start in (4, 7, 10, 13):
+        now = first + pd.Timedelta(days=7 * start)
+        table = project(games, schedule, now, TRADE_DAYS, params)
+        value = categories_won(plain(table, "_avg")).sum(axis=1)
+        best = value.nlargest(POOL + 60).index  # the last ones are free agents
+        line = table.loc[best, COLUMNS].to_numpy(dtype=float) * 7 / TRADE_DAYS
+        who = {row.tobytes(): n for n, row in enumerate(line)}
+        real = []
+        for monday in (now + pd.Timedelta(days=7 * n) for n in range(weeks)):
+            inside = (games["date"] >= monday) & (games["date"] < monday + pd.Timedelta(days=7))
+            done = games[inside].groupby("player_id")[COLUMNS].sum()
+            real.append(done.reindex(best).fillna(0).to_numpy(dtype=float))
+        real = np.array(real)
+
+        def won(rosters, me):
+            teams = [[who[row.tobytes()] for row in roster] for roster in rosters]
+            scored = lines(np.array([real[:, team].sum(axis=1) for team in teams]))
+            gap = scored[me] - np.delete(scored, me, axis=0)
+            return float(((gap > 0) + 0.5 * (gap == 0)).mean(axis=(0, 1)).sum())
+
+        for _ in range(leagues):
+            teams = rng.permutation(POOL).reshape(TEAMS, -1)
+            rosters, free = [line[t] for t in teams], line[POOL:]
+            for me in range(TEAMS):
+                balanced = follow(rosters, free, me)
+                plans = [
+                    follow(rosters, free, me, punt) for punt in candidates(outcome(rosters, me))
+                ]
+                if not plans:
+                    continue
+                other = max(plans, key=lambda plan: outcome(plan, me).sum())
+                before, kept, gave = (won(r, me) for r in (rosters, balanced, other))
+                gains.append((kept - before, gave - before))
+    gains = np.array(gains)
+    gap = gains[:, 1] - gains[:, 0]
+    return {
+        "teams": len(gains),
+        "gained_balanced": round(float(gains[:, 0].mean()), 3),
+        "gained_giving_one_up": round(float(gains[:, 1].mean()), 3),
+        "difference": round(float(gap.mean()), 3),
+        "standard_error": round(float(gap.std() / math.sqrt(len(gap))), 3),
+    }
+
+
 def measure_league(rows, seed=0):
     """Average percentages, and how far apart two random teams end up in a week."""
     real = plain(rows, "_real")
@@ -399,6 +456,10 @@ def run():
         "made_up_seasons": {
             "2025_26": made_up_seasons(games, schedule, TUNE),
             "2024_25": made_up_seasons(*load((TUNE - 2, TUNE - 1)), TUNE - 1),
+        },
+        "giving_up_a_category": {
+            "2025_26": giving_up(games, schedule, TUNE, month),
+            "2024_25": giving_up(*load((TUNE - 2, TUNE - 1)), TUNE - 1, month),
         },
         "four_week_pairs_right": round(float(sign.mean()), 3),
         "calibration": calibration(gap, sign, slope),

@@ -27,7 +27,13 @@ ERROR = {
 # Share of that miss left when this many days of a Monday to Sunday week are still to be played,
 # today included. Measured by backtest.py on 2025-26.
 LEFT = {7: 1.0, 6: 0.9, 5: 0.8, 4: 0.69, 3: 0.58, 2: 0.44, 1: 0.33}
-normal_cdf = np.vectorize(lambda z: 0.5 * math.erfc(-z / math.sqrt(2)), otypes=[float])
+# The normal curve as a table: a league asks for it a million times. Exact to seven digits.
+STEPS = np.linspace(-8, 8, 16_001)
+CURVE = np.array([0.5 * math.erfc(-z / math.sqrt(2)) for z in STEPS])
+
+
+def normal_cdf(z):
+    return np.interp(z, STEPS, CURVE)
 
 
 def lines(totals):

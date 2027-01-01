@@ -378,6 +378,22 @@
       }
     }
   },
+  "giving_up_a_category": {
+    "2025_26": {
+      "teams": 384,
+      "gained_balanced": 0.141,
+      "gained_giving_one_up": 0.149,
+      "difference": 0.008,
+      "standard_error": 0.017
+    },
+    "2024_25": {
+      "teams": 382,
+      "gained_balanced": 0.304,
+      "gained_giving_one_up": 0.255,
+      "difference": -0.049,
+      "standard_error": 0.017
+    }
+  },
   "four_week_pairs_right": 0.72,
   "calibration": [
     {
