@@ -4,6 +4,8 @@
 
 *Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
 
+![The league view: playoffs drawn on the board, the final table and this week's matchups](docs/league.png)
+
 A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API or browser extension is required, and Yahoo is optional.** You say who owns whom, or Yahoo does; the projections come from real NBA box scores.
 
 The **board** is the website for everyday use: add this week's players or connect Yahoo, try pickups and trades. The Streamlit **GM Workspace** holds the league rules, file imports and saved evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
@@ -17,6 +19,7 @@ The **board** is the website for everyday use: add this week's players or connec
 - Correct aggregate FG% / FT%, turnover direction and missing-stat handling.
 - **Projections:** what every player should produce over the next 7 and 28 days, from box scores that are updated daily. Settings were chosen on 2025-26 and checked on 2026-27: see [projections](docs/PROJECTIONS.md).
 - **Win chances:** the chance that your roster wins each category against the other teams. In the 2026-27 check, categories given 75% were won 75% of the time.
+- **League:** where every team stands in all nine categories, how the table should end, and the playoffs up to the champion, from 10,000 simulated seasons. Needs the whole league, which comes with Yahoo.
 - **Waiver scout:** says whom to drop and whom to add to beat this week's opponent. It counts what both rosters produced since Monday and the games left until Sunday, so it ignores categories that are already decided. Injured players who are better when healthy, and players better than anyone in free agency, are not offered as drops.
 - **Trade analyzer:** ranks one-for-one swaps by what they add for you. Swaps that help both teams come first, then ones that are about even for the partner. In this format, few swaps help both.
 - **News monitor:** turns fresh, explicitly typed, user-verified reports into source-linked lineup/role checks or waiver monitoring. Conflicting, stale or unverified latest reports withhold follow-ups. It does not fetch live news or infer recovery dates.
@@ -40,7 +43,7 @@ The first start installs everything in the project's own folder and takes a minu
 2. Look at **Pickups**: whom to add, whom to drop, and what it changes.
 3. Know that somebody is hurt? Mark him under **Who plays when**.
 
-To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app.
+To read your whole league instead of typing, [connect Yahoo](docs/YAHOO.md) once it has approved your app. From then on there is nothing to type.
 
 ## Setup by hand
 
