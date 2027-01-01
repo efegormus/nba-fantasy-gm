@@ -306,7 +306,7 @@ st.write(
 )
 st.write("Data effective at:", status["data_effective_at"] or "Unknown")
 st.info(
-    "Yahoo API is disabled. A league URL does not authorize private data access. Import your own authorized files; no Yahoo login is required."
+    "A league URL does not give access to private data. Connect Yahoo on the board, or import your own files here."
 )
 if mode == "demo" and st.button("Load fictional demo league"):
     if api("POST", "/demo"):

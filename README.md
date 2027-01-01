@@ -4,7 +4,7 @@
 
 *Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
 
-A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You say who owns whom, or Yahoo does; the projections come from real NBA box scores.
+A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API or browser extension is required, and Yahoo is optional.** You say who owns whom, or Yahoo does; the projections come from real NBA box scores.
 
 The **board** is the website for everyday use: add this week's players or connect Yahoo, try pickups and trades. The Streamlit **GM Workspace** holds the league rules, file imports and saved evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
