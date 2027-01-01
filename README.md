@@ -4,9 +4,9 @@
 
 *Each category is a magnet. The closer to the rim, the better your chance of winning it. Pick a player and the magnets run their routes. Sample league, real players and box scores.*
 
-A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You import who owns whom; the projections come from real NBA box scores.
+A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.** You say who owns whom, or Yahoo does; the projections come from real NBA box scores.
 
-The **board** is the website for everyday use: paste rosters, choose an opponent, try pickups and trades. The Streamlit **GM Workspace** holds the league rules, file imports and saved evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
+The **board** is the website for everyday use: add this week's players or connect Yahoo, try pickups and trades. The Streamlit **GM Workspace** holds the league rules, file imports and saved evidence. Both use the same FastAPI and SQLite backend. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
 ## Current capabilities
 
@@ -66,7 +66,7 @@ Without a token, http://127.0.0.1:8000 shows a sample league.
 
 Under **Who plays when** you can mark any player, yours or the opponent's, as out, out until a date, or playing. That replaces the model's guess until you change it.
 
-Press **Rosters** to paste your league's teams and choose this week's opponent. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
+Press **Players** to type your team and your opponent's, a few letters each. Or [connect Yahoo](docs/YAHOO.md) to read your whole league, private ones included, once Yahoo has approved your app. League rules, CSV/JSON imports and the evidence behind each run are in the dashboard:
 
 ```sh
 python -m streamlit run dashboard/main.py --server.address 127.0.0.1
@@ -85,7 +85,7 @@ These environment values initialize the target. Saved dashboard settings take pr
 
 ## NBA data
 
-Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask, except that the first roster check fetches them, because names are checked against them. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
+Open **My Team → Update NBA data** to download the latest box scores and the schedule. Nothing is downloaded until you ask, except that adding players for the first time fetches them, because the names come from there. Players are matched by full name; if a name is not certain, the player is listed as unmatched, and an `espn_id` in the import settles it.
 
 The projections also work on their own:
 
@@ -142,6 +142,6 @@ Load `extension/dist` using Chrome's Load unpacked. Its Options page shows the e
 
 No Yahoo credentials, session extraction, DOM scraping, automatic transactions or paid AI APIs. The backend must bind to loopback. Private `.env`, databases and imports are ignored by Git. If the dashboard is offline, check the API process; if authorization fails, check the local token and allowed origins.
 
-The snapshot schema is not yet a normalized historical analytics warehouse. No scheduler, Telegram delivery, live news feed, live scores or approved Yahoo OAuth integration exists. News follow-ups are source-linked checks and monitoring prompts, not inferred replacements or numerical injury boosts.
+The snapshot schema is not yet a normalized historical analytics warehouse. No scheduler, Telegram delivery, live news feed, live scores or automatic Yahoo sync exists. News follow-ups are source-linked checks and monitoring prompts, not inferred replacements or numerical injury boosts.
 
 See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), and [security notes](docs/SECURITY.md).

@@ -12,7 +12,8 @@ A personal agentic Fantasy GM built around waiver/add-drop analysis, mutually be
 - Nine-category descriptive totals
 - Player projections from daily box scores and the schedule, tuned on 2025-26 and checked on 2026-27
 - A designed website, the coach's board, on the same API
-- Rosters pasted on the website, with names checked against NBA data
+- This week's two teams typed on the website
+- Yahoo sign-in that reads the whole league, its rules, the opponent and reported injuries. Waits for Yahoo's approval
 - Players marked by hand as out, out until a date, or playing
 - Pickups against this week's opponent, including what was already played
 - Win chances per category for each roster, and waiver/trade ranking by expected categories won
