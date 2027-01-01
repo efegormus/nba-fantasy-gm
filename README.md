@@ -1,85 +1,118 @@
-# NBA Fantasy GM
+# Fantasy NBA GM
 
-[![Test](https://github.com/efegormus/nba-fantasy-gm/actions/workflows/test.yml/badge.svg)](https://github.com/efegormus/nba-fantasy-gm/actions/workflows/test.yml)
+A local-first, read-only Fantasy Basketball GM focused on three workflows: waiver opportunities, mutually beneficial trades, and news/injury evidence. **No model training, paid AI API, Yahoo API approval, or browser extension is required.**
 
-**Should I take this trade in my Yahoo 9-category league?** In a category league, points per game is the wrong question. What matters is how many of the nine categories you win each week. This project projects every player's coming games, turns them into categories, and checks the result against weeks that had not been played yet.
+The main product is the Streamlit **GM Workspace**, backed by FastAPI and SQLite. It runs deterministic analysis tools by default. An optional, already-installed local Ollama model can select tools through a bounded agent loop. The UI identifies which execution mode was used; the default is not presented as LLM-powered AI.
 
-It is the first part of a fantasy basketball assistant. The plan is a language model that answers questions in plain words but takes every number from the code here. See the [roadmap](docs/ROADMAP.md).
+## Current capabilities
 
-## Use it
+- Yahoo league **210163** is the default target, using Head-to-Head 9 Categories.
+- League Setup configures URL, scoring, roster rules, acquisition limits, waiver rules and managed team. Unknown settings stay unknown.
+- CSV/JSON import with validation, preview, confirmation and immutable league-scoped snapshots.
+- Strict separation of real data and a fully fictional 12-team demo.
+- Correct aggregate FG% / FT%, turnover direction and missing-stat handling.
+- **Waiver scout:** compares add/drop alternatives using the managed team's three weakest standardized categories.
+- **Trade analyzer:** checks one-for-one swaps for positive heuristic value to both teams.
+- **News monitor:** turns fresh, explicitly typed, user-verified reports into source-linked lineup/role checks or waiver monitoring. Conflicting, stale or unverified latest reports withhold follow-ups. It does not fetch live news or infer recovery dates.
+- **GM workflow:** collects evidence, records tool execution, and displays provisional results. A joint decision review consolidates input/news checks, links relevant reports and flags alternatives sharing players across waiver/trade tools. Reports persist with their original snapshot, goal, selected team, rules and workflow version; review them in **Analysis history**. Optional local tool calling cannot execute transactions or change league data.
 
-```
-pip install -r requirements.txt
-python -m fantasy_gm --refresh rank                # best players over the next 7 days
-python -m fantasy_gm rank --days 28 --punt FT% TO  # when you have given up on two categories
-python -m fantasy_gm player "Wembanyama"
-python -m fantasy_gm trade --give "Jalen Brunson" --get "Wembanyama"
-python -m fantasy_gm backtest                      # replays past seasons, about two minutes
-pytest
-```
+Move analysis uses imported statistics, not forecasts or win probabilities. It requires fresh data, a selected team, complete player stats and a declared common `stats_horizon`. It checks roster-slot fit for both trade partners and imported acquisition usage within the declared current period. Impossible rosters and exhausted acquisition limits are excluded; unknown eligibility/rules remain unknown. It does not yet validate schedule locks, pending transactions, waiver priority or trade restrictions. All move ideas are provisional alternatives, not a combined executable plan.
 
-```
-You give
-  Jalen Brunson             14 games, 99% chance to play each
-You get
-  Victor Wembanyama         12 games, 80% chance to play each
+## Setup (macOS / Windows)
 
-Change in your chance of winning each category in an even week
-  FG%     +13%  ++++++
-  FT%      -1%
-  3PTM     -5%  --
-  PTS      -5%  --
-  REB     +13%  ++++++
-  AST     -14%  -------
-  ST       +1%
-  BLK     +27%  +++++++++++++
-  TO       +5%  ++
+Install Python 3.12+. From the repository root:
 
-In all you gain about 0.34 categories per week over the next four weeks.
-Chance that the better side really ends up ahead: 82%.
+macOS:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+python scripts/setup_local.py
 ```
 
-Projected on 1 January 2027, for a league of 12 teams with 13 players each. To match yours, change `TEAMS` and `ROSTER` in `fantasy_gm/categories.py`.
+Windows PowerShell:
 
-## How it works
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python scripts/setup_local.py
+```
 
-**1. Project the stats.** Stats per game × chance to play × games on the schedule.
+The setup script creates an ignored `.env` with a random local token and applies the database migration. It does not overwrite existing configuration. If you copied `.env.example` manually, set `LOCAL_API_TOKEN` to at least 32 randomly generated characters.
 
-- **Stats per game**: a game 20 games ago counts half as much as the latest one. Last season's average counts as 10 extra games.
-- **Chance to play**: how many of his team's latest games he played. The coming week looks at the last 3 team games. A four-week trade looks at 5 and mixes in last season, so a star with a sore ankle is not worth zero.
+Start the API:
 
-**2. Turn stats into categories.** Ten extra rebounds matter less than ten extra blocks, because teams differ by far more rebounds than blocks in a week. I measured that spread on 2025-26 by drawing random leagues. Dividing by it gives the change in your chance of winning a category in an even matchup, and the nine changes add up to categories per week.
+```sh
+python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
 
-**Percentages depend on volume.** A 90% free throw shooter who takes one a game changes nothing. So FG% and FT% count makes above what an average shooter would make from the same attempts.
+In another terminal, activate the same environment and launch the dashboard:
 
-**Uneven trades** include the best free agent for the roster spot you get back.
+```sh
+python -m streamlit run dashboard/main.py --server.address 127.0.0.1
+```
 
-## Does it beat the season average?
+Open **http://127.0.0.1:8501**. Choose **Demo → Load fictional demo league**, select a team and save. Open **GM Workspace → Run GM analysis**. All demo teams, players and statistics are fictional.
 
-All settings were chosen on 2025-26. The table is 2026-27, which was not used to choose them: seven weeks from November to December 2026. Each week, 50 random leagues of 12 teams are drawn from the 156 best players, and every team meets every other. The question is who wins each category.
+For real data, select **Real league** and import your own authorized data. The URL and ID identify the target; they do not authorize Yahoo access:
 
-| Categories called right | |
-|---|---|
-| Coin toss | 50% |
-| Season average × games | 66.3% |
-| Season average × games × chance to play | 72.1% |
-| This projection | 72.7% |
+```dotenv
+YAHOO_LEAGUE_ID=210163
+YAHOO_LEAGUE_URL=https://basketball.fantasysports.yahoo.com/nba/210163
+```
 
-- **Knowing who is playing is most of the gain.** The projection calls 6.4 points more than the season average (95% interval 5.2 to 7.5), and 5.7 of them come from the chance to play.
-- **Weighting recent games and last season helps only a little**: 0.6 points (0.4 to 0.9).
-- **Some categories are much harder.** Rebounds and assists are called right 79% of the time, FG%, FT% and steals only 66 to 67%.
+These environment values initialize the target. Saved dashboard settings take precedence. Changing the real target clears the selected team and roster rules; old snapshots stay partitioned under their original league ID.
 
-For a one-for-one trade the tool also gives the chance that the better side really ends up ahead. Over four weeks the higher projection was right for 72% of player pairs. So far the stated chances are a little modest: pairs given 75% were right 82% of the time. The test periods overlap, so this needs a full season to settle.
+## Optional local AI
 
-Everything here is in [`results/backtest.json`](results/backtest.json). The numbers change as the season goes on.
+If you already have Ollama running locally with a tool-capable model installed, configure:
 
-## Limits
+```dotenv
+OLLAMA_ENABLED=true
+OLLAMA_MODEL=your-installed-model-name
+```
 
-- It does not know your roster yet. Every trade is judged for an average team in an even matchup.
-- There is no injury report. The tool only sees that a player has stopped playing, not when he will be back.
-- Positions, daily lineup limits and opponents are ignored. A bench player's games count in full, which flatters players on busy nights.
-- The backtest uses the final schedule, including games that were moved after the week began.
+Restart the backend and check **Use my configured local Ollama model** in GM Workspace. The application contacts only `127.0.0.1:11434`; it never downloads models. A run is limited to four model rounds, four calls per round, and four allowlisted read-only tools. Invalid calls or connection errors fall back to deterministic analysis.
 
-## Data
+The model selects tools; all numerical results come from Python calculations. Free-form model prose is not shown as verified advice. Full autonomous planning, learned conversational memory, live monitoring and sophisticated strategy reasoning are future work. Saved run history is an evidence archive, not learned memory. See [agent design](docs/AGENT_WORKFLOW.md).
 
-Box scores and schedules come from [SportsDataverse](https://github.com/sportsdataverse/hoopR-nba-data) (CC BY 4.0), which collects them from ESPN every day.
+## Imports and freshness
+
+Use the dashboard's blank templates or paste JSON. Import a complete snapshot containing teams, rostered players, free agents and waiver players. Confirmation replaces the current view and retains older snapshots. JSON supports stats, empty teams and optional news; CSV supports roster/availability rows only.
+
+See [import schema](docs/IMPORTS.md). Effective timestamps must have timezones and cannot be in the future. Uploading old data does not make it fresh. Current freshness thresholds are 24/48 hours; move tools block any data that is not FRESH. Failed imports do not update the last-success timestamp.
+
+Existing installations: run `python scripts/setup_local.py` after pulling updates to apply database migrations without overwriting `.env` or existing imports. Historical reports retain their original evidence and must not be treated as current recommendations.
+
+## Verification
+
+```sh
+python -m pytest
+```
+
+Tests use fictional fixtures and temporary databases. They cover mode isolation, league changes, validation, authorization, shooting aggregation, tool restrictions, stale/missing inputs and local-model fallback. A live local model is not required for tests.
+
+## Optional legacy sidebar
+
+An early read-only Chrome sidebar remains in `extension/`, but is outside the main product focus. It displays connection metadata and a link to the dashboard. The GM works without it.
+
+To build it with Node 22+:
+
+```sh
+npm --prefix extension ci
+npm --prefix extension test
+npm --prefix extension run build
+python scripts/check_extension.py
+```
+
+Load `extension/dist` using Chrome's Load unpacked. Its Options page shows the extension origin to add to `.env` `ALLOWED_ORIGINS`; restart the API, then enter your **local API token**, never Yahoo credentials. It requests storage and the loopback backend host only. No Yahoo page data, cookies or credentials are collected.
+
+## Boundaries and next work
+
+No Yahoo credentials, session extraction, DOM scraping, automatic transactions or paid AI APIs. The backend must bind to loopback. Private `.env`, databases and imports are ignored by Git. If the dashboard is offline, check the API process; if authorization fails, check the local token and allowed origins.
+
+The snapshot schema is not yet a normalized historical analytics warehouse. No scheduler, Telegram delivery, live news/NBA feed, matchup simulator or approved Yahoo OAuth integration exists. News follow-ups are source-linked checks and monitoring prompts, not inferred replacements or numerical injury boosts.
+
+See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), and [security notes](docs/SECURITY.md).

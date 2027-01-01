@@ -5,6 +5,7 @@ projection = stats per game x chance that he plays x games his team has
 The same function makes today's projections and the ones in the backtest. It drops
 everything from the given date onwards first, so a backtest cannot see the future.
 """
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -58,8 +59,11 @@ def project(games, schedule, date, days=7, params=None):
     old_per_game, old_share, average_player = last_season(games[games["season"] == season - 1])
 
     players = now.groupby("player_id").agg(
-        player=("player", "last"), position=("position", "last"), team=("team", "last"),
-        played=("date", "size"), last_played=("date", "max"),
+        player=("player", "last"),
+        position=("position", "last"),
+        team=("team", "last"),
+        played=("date", "size"),
+        last_played=("date", "max"),
     )
     average = now.groupby("player_id")[COLUMNS].mean()
     if average_player.isna().any():  # no games from last season at all
@@ -77,13 +81,22 @@ def project(games, schedule, date, days=7, params=None):
     recent = team_games[team_games["date"] < date].groupby("team").tail(params.window)
     start = recent.groupby("team")["date"].min().reindex(players["team"]).to_numpy()
     length = recent.groupby("team").size().reindex(players["team"]).fillna(0).to_numpy()
-    in_window = now["date"].to_numpy() >= pd.Series(start, players.index).reindex(now["player_id"]).to_numpy()
+    in_window = (
+        now["date"].to_numpy()
+        >= pd.Series(start, players.index).reindex(now["player_id"]).to_numpy()
+    )
     played = pd.Series(in_window, now.index).groupby(now["player_id"]).sum().reindex(players.index)
     share = old_share.reindex(players.index).fillna(UNKNOWN_SHARE)
-    players["chance"] = (np.minimum(played, length) + params.window_prior * share) / (length + params.window_prior)
+    players["chance"] = (np.minimum(played, length) + params.window_prior * share) / (
+        length + params.window_prior
+    )
 
-    coming = team_games[(team_games["date"] >= date) & (team_games["date"] < date + pd.Timedelta(days=days))]
-    players["games"] = coming.groupby("team").size().reindex(players["team"]).fillna(0).astype(int).to_numpy()
+    coming = team_games[
+        (team_games["date"] >= date) & (team_games["date"] < date + pd.Timedelta(days=days))
+    ]
+    players["games"] = (
+        coming.groupby("team").size().reindex(players["team"]).fillna(0).astype(int).to_numpy()
+    )
     totals = per_game.mul(players["chance"] * players["games"], axis=0)
     return players.join(totals).join(per_game.add_suffix("_pg")).join(average.add_suffix("_avg"))
 

@@ -1,5 +1,0 @@
-pandas>=2.2
-numpy>=1.26
-pyarrow>=17
-pytest>=8
-ruff>=0.8

@@ -2,6 +2,7 @@
 
 Settings are chosen on 2025-26 and scored on 2026-27, which played no part in choosing them.
 """
+
 import itertools
 import json
 from dataclasses import asdict
@@ -10,7 +11,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .categories import AVERAGE, CATEGORIES, POOL, ROSTER, SPREAD, TEAMS, categories_won, contributions
+from .categories import (
+    AVERAGE,
+    CATEGORIES,
+    POOL,
+    ROSTER,
+    SPREAD,
+    TEAMS,
+    categories_won,
+    contributions,
+)
 from .data import STATS, load
 from .project import COLUMNS, Params, project
 from .trade import GAP_SLOPE, TRADE_DAYS
@@ -34,7 +44,9 @@ def replay(games, schedule, season, params, days=7):
         best = categories_won(plain(table, "_avg")).sum(axis=1).nlargest(POOL).index
         table = table.loc[best]
         real = games[(games["date"] >= monday) & (games["date"] < end)].groupby("player_id")
-        table = table.join(real[COLUMNS].sum().add_suffix("_real")).join(real.size().rename("real_games"))
+        table = table.join(real[COLUMNS].sum().add_suffix("_real")).join(
+            real.size().rename("real_games")
+        )
         weeks.append(table.fillna({c: 0 for c in [*REAL, "real_games"]}).assign(week=monday))
     return pd.concat(weeks)
 
@@ -60,10 +72,21 @@ def tune(games, schedule):
 
     Stats per game are settled first, because they do not depend on the window.
     """
+
     def best(error, options, days=7):
         return min(options, key=lambda p: error(replay(games, schedule, TUNE, p, days)))
-    first = best(per_game_error, [Params(h, k, 10, 1) for h, k in itertools.product([5, 10, 20, 40, 1000], [1, 2, 5, 10, 20])])
-    options = [Params(first.half_life, first.prior_games, w, s) for w, s in itertools.product([1, 2, 3, 5, 10, 20], [0, 1, 3, 10])]
+
+    first = best(
+        per_game_error,
+        [
+            Params(h, k, 10, 1)
+            for h, k in itertools.product([5, 10, 20, 40, 1000], [1, 2, 5, 10, 20])
+        ],
+    )
+    options = [
+        Params(first.half_life, first.prior_games, w, s)
+        for w, s in itertools.product([1, 2, 3, 5, 10, 20], [0, 1, 3, 10])
+    ]
     return best(total_error, options), best(total_error, options, TRADE_DAYS)
 
 
@@ -87,7 +110,10 @@ def team_lines(stats, teams):
 def measure_league(rows, seed=0):
     """Average percentages, and how far apart two random teams end up in a week."""
     real = plain(rows, "_real")
-    average = {"FG%": real["fgm"].sum() / real["fga"].sum(), "FT%": real["ftm"].sum() / real["fta"].sum()}
+    average = {
+        "FG%": real["fgm"].sum() / real["fga"].sum(),
+        "FT%": real["ftm"].sum() / real["fta"].sum(),
+    }
     rng = np.random.default_rng(seed)
     i, j = np.triu_indices(TEAMS, 1)
     gaps = []
@@ -166,7 +192,10 @@ def calibration(gap, right, slope):
         inside = (said >= low) & (said < low + 0.1)
         if inside.any():
             means = {"said": said[inside].mean(), "right": right[inside].mean()}
-            table.append({name: round(float(v), 3) for name, v in means.items()} | {"pairs": int(inside.sum())})
+            table.append(
+                {name: round(float(v), 3) for name, v in means.items()}
+                | {"pairs": int(inside.sum())}
+            )
     return table
 
 
@@ -183,16 +212,22 @@ def run():
     mine = by_week["projection"]
     result = {
         "chosen_on_2025_26": {
-            "week": asdict(week), "month": asdict(month), "gap_slope": round(slope, 3),
-            "average": {k: round(v, 4) for k, v in average.items()}, "spread": {k: round(v, 2) for k, v in spread.items()},
+            "week": asdict(week),
+            "month": asdict(month),
+            "gap_slope": round(slope, 3),
+            "average": {k: round(v, 4) for k, v in average.items()},
+            "spread": {k: round(v, 2) for k, v in spread.items()},
         },
         "in_the_code": {"average": AVERAGE, "spread": SPREAD, "gap_slope": GAP_SLOPE},
         "test_weeks": int(rows["week"].nunique()),
         "test_until": str(games["date"].max().date()),
         "categories_called_right": {name: round(float(v.mean()), 4) for name, v in by_week.items()},
-        "gain_95_interval": {name: week_bootstrap(mine - v) for name, v in by_week.items() if name != "projection"},
+        "gain_95_interval": {
+            name: week_bootstrap(mine - v) for name, v in by_week.items() if name != "projection"
+        },
         "by_category": {
-            name: dict(zip(CATEGORIES, table.mean(axis=0).round(3).tolist(), strict=True)) for name, table in right.items()
+            name: dict(zip(CATEGORIES, table.mean(axis=0).round(3).tolist(), strict=True))
+            for name, table in right.items()
         },
         "four_week_pairs_right": round(float(sign.mean()), 3),
         "calibration": calibration(gap, sign, slope),
