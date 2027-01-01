@@ -17,7 +17,7 @@ Since July 2026 Yahoo reviews every app that wants fantasy data. Until it approv
    ```
 
    `oob` makes Yahoo show a code to paste. If your app needs a redirect address, use the same one here, for example `https://localhost:8000`. The browser then lands on a page that does not load; paste its whole address instead of the code.
-4. On the board, press **Players**, then **Connect Yahoo**.
+4. Open **Setup and help** and press **Connect Yahoo**.
 
 ## What is kept
 
