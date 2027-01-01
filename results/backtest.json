@@ -1,0 +1,80 @@
+{
+  "week": {
+    "half_life": 10,
+    "prior_games": 2,
+    "window": 3,
+    "window_prior": 0
+  },
+  "month": {
+    "half_life": 10,
+    "prior_games": 2,
+    "window": 5,
+    "window_prior": 1
+  },
+  "gap_slope": 0.00596,
+  "test_weeks": 7,
+  "test_until": "2026-12-31",
+  "player_weeks": 1050,
+  "errors": {
+    "season average": {
+      "points_per_game": 7.36,
+      "weekly_total": 38.11
+    },
+    "season average x chance to play": {
+      "points_per_game": 7.36,
+      "weekly_total": 26.88
+    },
+    "projection": {
+      "points_per_game": 7.18,
+      "weekly_total": 26.46
+    }
+  },
+  "gain_95_interval": {
+    "points_per_game": [
+      0.09,
+      0.26
+    ],
+    "weekly_total": [
+      9.26,
+      14.63
+    ],
+    "weekly_total_from_ppg_alone": [
+      0.16,
+      0.7
+    ]
+  },
+  "four_week_total": {
+    "season average": 114.5,
+    "season average x chance to play": 84.1,
+    "projection": 83.5
+  },
+  "four_week_starts": 4,
+  "pairs_right": 0.75,
+  "calibration": [
+    {
+      "said": 0.549,
+      "right": 0.587,
+      "pairs": 14291
+    },
+    {
+      "said": 0.648,
+      "right": 0.749,
+      "pairs": 11593
+    },
+    {
+      "said": 0.748,
+      "right": 0.833,
+      "pairs": 8902
+    },
+    {
+      "said": 0.847,
+      "right": 0.899,
+      "pairs": 7117
+    },
+    {
+      "said": 0.933,
+      "right": 0.968,
+      "pairs": 2569
+    }
+  ]
+}
