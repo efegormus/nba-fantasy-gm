@@ -48,6 +48,12 @@ h1 { font: 700 clamp(29px, 3.9vw, 46px)/1.05 Marker, cursive; letter-spacing: -.
 #court .route { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 #court .up { stroke: var(--green); } #court .down { stroke: var(--red); }
 
+#versus { font-size: 15px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+#versus[hidden] { display: none; }
+select { font: 600 18px/1 Marker, cursive; color: var(--blue); background: #f2f6f8; border: 1.5px solid var(--line); border-radius: 6px 9px 7px 8px; min-height: 44px; padding: 0 10px; max-width: 100%; }
+#next:empty { display: none; } #next { margin-top: 18px; }
+.main { background: var(--blue); color: #fff; font-weight: 650; min-height: 44px; padding: 0 20px; border-radius: 6px 10px 7px 9px; }
+
 /* the plays */
 .plays { padding: 18px 24px 0 10px; }
 .tabs { display: flex; gap: 20px; }
@@ -77,7 +83,7 @@ h1 { font: 700 clamp(29px, 3.9vw, 46px)/1.05 Marker, cursive; letter-spacing: -.
 .tray button { font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 16px; }
 #wipe { background: #39474f; color: #fff; border-radius: 5px; border-bottom: 9px solid #f4ead2; }
 #wipe:disabled { background: #87949b; cursor: default; }
-#update { text-decoration: underline; text-underline-offset: 3px; }
+#update, #rosters { text-decoration: underline; text-underline-offset: 3px; }
 #source { font-size: 14px; color: #47555d; }
 
 /* the second board */
@@ -99,6 +105,7 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 #roster th.d { border: 0; font-size: 13px; }
 #roster .g { width: 62px; text-align: right; }
 #roster small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+#roster .later { opacity: .38; }
 #roster svg { display: block; width: 22px; margin: auto; fill: none; stroke: var(--blue); stroke-width: 3.2; stroke-linecap: round; }
 #roster .faint svg { opacity: .32; }
 .gone b { text-decoration: line-through 3px var(--red); } .gone svg { opacity: .2; }
@@ -106,8 +113,24 @@ s::after { content: ""; position: absolute; inset: 48% -4px auto; height: 2.5px;
 
 footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 36px; background: #fff7e6; border-radius: 10px; margin-top: 28px; padding: 18px 26px; font-size: 15px; }
 
+/* rosters, on the coach's clipboard */
+dialog { border: 0; padding: 0; background: none; width: min(680px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); color: var(--ink); overflow: visible; }
+dialog::backdrop { background: #22313a99; }
+#form { background: var(--white); border: 14px solid #b57d43; border-radius: 14px; padding: 34px clamp(14px, 4vw, 30px) 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+.clip { position: absolute; top: -12px; left: 50%; width: 150px; height: 38px; margin-left: -75px; background: #aab5bb; border: 2px solid #7f8c94; border-radius: 20px 20px 6px 6px; }
+#form > p { margin-bottom: 12px; } #form label { font-weight: 600; font-size: 15px; }
+textarea { display: block; width: 100%; font: 16px/1.5 Print, Arial, sans-serif; color: inherit; background: #fff repeating-linear-gradient(#0000 0 23px, #dbe6ec 23px 24px) 0 12px / 100% 24px local; border: 1.5px solid #a9b8c0; border-radius: 6px; padding: 12px; margin: 4px 0 12px; resize: vertical; }
+.fix { border-top: 1.5px solid var(--line); padding: 8px 0; } .fix b { color: var(--red); } .fix small { display: block; font-size: 14px; color: var(--soft); }
+.fix button { font: 600 17px/1 Marker, cursive; color: var(--green); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px 0 0; }
+#choose { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; background: #ffe9a8; border-radius: 4px 12px 5px 9px; padding: 12px 14px; }
+#choose[hidden] { display: none; } #choose select { display: block; width: 100%; background: #fff; margin-top: 2px; }
+.yes { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; min-height: 44px; } .yes input { width: 22px; height: 22px; flex: none; accent-color: var(--blue); }
+#wrong { color: var(--red); font-weight: 600; } #wrong:empty { display: none; }
+.ends { display: flex; justify-content: flex-end; gap: 14px; margin-top: 14px; } .ends button { min-height: 44px; padding: 0 20px; }
+#go { background: var(--blue); color: #fff; font-weight: 650; border-radius: 6px 10px 7px 9px; } #go:disabled { opacity: .5; }
+
 /* nothing to show yet */
-.empty #court, .empty .plays, .empty + .sheet { display: none; }
+.empty #court, .empty .plays, .empty #versus, .empty + .sheet { display: none; }
 .empty { grid-template-columns: minmax(0, 1fr) 330px; }
 .empty .court { padding-bottom: 60px; } .empty #under { max-width: 34em; }
 
@@ -126,6 +149,7 @@ footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1
   footer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 @media (max-width: 560px) {
+  #choose { grid-template-columns: 1fr; } .yes { grid-column: 1; } #form { border-width: 9px; }
   .board { border-width: 7px; }
   #court .name { font-size: 11px; } #court .odds { font-size: 14px; stroke-width: 4px; } #court .tip { font-size: 14px; }
   .tray i { display: none; }
