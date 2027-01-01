@@ -198,6 +198,7 @@ function headline() {
     : "The closer to the rim, the surer the category.";
   $("says").textContent = coachSays();
   $("wipe").disabled = !picked;
+  takenLine();
 }
 
 /* ---------- lists and tables ---------- */
@@ -208,10 +209,22 @@ function list() {
   $("list").innerHTML = data[tab].map((m, i) => `<li><button data-i="${i}" aria-pressed="${m === picked}">
     <b>${esc(m.joins.name)}</b><small>${m.partner ? `give ${esc(surname(names[m.leaves]))} to ${esc(m.partner)}` : `drop ${esc(names[m.leaves])}`}</small>
     <i>+${m.gain.toFixed(2)}</i></button></li>`).join("");
-  const none = tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
+  const none = tab === "trades" && !data.complete && !data.sample ? "Trades need every team in the league, which comes with Yahoo."
+    : tab === "pickups" ? "No free agent helps you this week." : "No fair trade helps you right now.";
   $("unit").textContent = !data[tab].length ? none
     : tab === "pickups" ? (data.opponent ? `Extra categories in this matchup, ${data.days_left === 1 ? "today is the last day" : `${data.days_left} days left`}` : "Extra categories over the next seven days") : "Extra categories a week, over four weeks";
 }
+
+// Without the whole league nobody knows who is free, so the person says it.
+function takenLine() {
+  const ask = picked && tab === "pickups" && !data.sample;
+  $("taken").hidden = !ask;
+  if (ask) $("taken").innerHTML = `${data.complete ? "" : "Check in Yahoo that he is free. Only players who usually are get suggested. "}<button type="button">${esc(surname(picked.joins.name))} is taken</button>`;
+}
+$("taken").addEventListener("click", async (e) => {
+  if (!e.target.closest("button") || !picked) return;
+  try { await call("/api/v1/taken", "PUT", { player_id: picked.joins.id }); await load(); } catch (error) { $("source").textContent = error.message; }
+});
 
 function numbers() {
   const { was, now } = sides();
@@ -259,7 +272,7 @@ function roster() {
   $("theirs-tab").setAttribute("aria-pressed", Boolean(theirs));
   const row = (p, kind, r) => {
     const out = p.chance < 0.5 && !p.marked;
-    const last = p.last_played ? `last played ${short(p.last_played, { month: "short", day: "numeric" })}` : "no game this season";
+    const last = p.reported && !p.marked ? `Yahoo says ${esc(p.reported)}` : p.last_played ? `last played ${short(p.last_played, { month: "short", day: "numeric" })}` : "no game this season";
     return `<tr class="${kind}${out ? " faint" : ""}"><td><b>${esc(p.name)}</b>${out && kind !== "gone" ? `<small>${last}</small>` : ""}${kind === "gone" ? "" : marker(p)}</td>${
       p.days.map((on, i) => `<td class="d${later(i)}">${on ? `<svg viewBox="0 0 26 26" role="img" aria-label="plays"><path d="${CROSS[(r * 3 + i * 5) % 6]}"/></svg>` : ""}</td>`).join("")
     }<td class="g hand">${p.days.filter((on, i) => on && !later(i)).length}</td></tr>`;
@@ -301,12 +314,12 @@ function blank(title, text, says) {
   $("wipe").disabled = true;
 }
 
-function open(loaded) {
+function showBoard(loaded) {
   data = loaded;
   picked = null;
   document.querySelector(".board").classList.remove("empty");
   $("next").replaceChildren();
-  $("versus").hidden = Boolean(data.sample);
+  $("versus").hidden = Boolean(data.sample) || !data.complete;
   $("opponent").innerHTML = options(data.teams, data.opponent_id, "Average of the league");
   const through = short(data.data_through, { month: "long", day: "numeric", year: "numeric" });
   $("source").textContent = data.stale ? `Last box score is from ${through}. Update the data.` : `Box scores up to ${through}`;
@@ -337,18 +350,21 @@ async function load() {
   } else {
     try { token = sessionStorage.getItem("token") || ""; } catch { /* private window: show the sample */ }
   }
-  if (!token) return open(await (await fetch("sample.json")).json());
+  if (!token) return showBoard(await (await fetch("sample.json")).json());
   $("update").hidden = $("rosters").hidden = false;
   try {
     const board = await call("/api/v1/board");
-    if (board.status === "ready") open(board);
+    if (board.status === "ready") showBoard(board);
     else if (board.confirm) {
-      blank("Are these still your rosters?", "They are more than a day old. If nobody was added, dropped or traded, one click is enough.", "Same five? Then let's go.");
+      blank("Are these still your rosters?", "They are more than a day old. If nobody was added, dropped or traded, one click is enough.", "Same guys? Then let's go.");
+      if (board.source === "yahoo") {
+        button("Read from Yahoo", async () => { await readLeague(board.league_id); await load(); });
+      }
       button("Nothing changed", async () => { await call("/api/v1/rosters/confirm", "POST"); await load(); });
-      button("Edit rosters", openSheet);
+      button("Edit players", sheetButton);
     } else {
-      blank("Nothing on the board yet", board.reason, "No roster, no game plan.");
-      button("Add rosters", openSheet);
+      blank("Nothing on the board yet", board.source ? board.reason : "Add your players and your opponent's, and the coach will have a plan.", "No roster, no game plan.");
+      button("Add players", sheetButton);
     }
   } catch (error) {
     if (error.status === 401) {
@@ -363,6 +379,7 @@ $("update").addEventListener("click", async () => {
   $("update").textContent = "Downloading box scores";
   try {
     await call("/api/v1/projections/refresh", "POST");
+    if (data?.source === "yahoo" && (await call("/api/v1/yahoo")).connected) await readLeague(data.league_id);
     await load();
   } catch (error) {
     $("source").textContent = error.message;
@@ -425,82 +442,163 @@ function button(text, action) {
   $("next").append(b);
 }
 
-let checked = "", saved = {};
+const SIDES = ["mine", "theirs"];
+let people = [], teams = { mine: [], theirs: [] };
 
-// After any change the names have to be checked again before saving.
-function step() {
-  const ready = checked !== "" && checked === $("text").value;
-  $("choose").hidden = !ready;
-  if (!ready) $("problems").replaceChildren();
-  $("go").textContent = ready ? "Put it on the board" : "Check names";
+function wrong(text) { $("wrong").textContent = text; }
+
+// Runs a button's work with the button off, and shows what went wrong next to it.
+async function work(b, label, action) {
+  const before = b.textContent;
+  b.disabled = true;
+  b.textContent = label;
+  wrong("");
+  try { await action(); } catch (error) { wrong(error.message); }
+  b.disabled = false;
+  b.textContent = before;
+}
+
+async function getPeople() {
+  const ask = () => call("/api/v1/players");
+  return (await ask().catch(async (error) => {
+    if (error.status !== 409) throw error;
+    await call("/api/v1/projections/refresh", "POST"); // first use: names come from the box scores
+    return ask();
+  })).players;
 }
 
 async function openSheet() {
-  saved = await call("/api/v1/rosters");
-  $("text").value = saved.text;
-  checked = "";
-  $("wrong").textContent = "";
-  $("complete").checked = false;
-  step();
   $("sheet").showModal();
+  wrong("");
+  const fields = [$("add-mine"), $("add-theirs"), $("go")];
+  for (const f of fields) f.disabled = true; // a name typed before the list is here would be lost
+  $("lead").textContent = "Getting the players. The first time this takes up to a minute.";
+  const [saved, yahoo] = await Promise.all([call("/api/v1/rosters"), call("/api/v1/yahoo")]);
+  showYahoo(yahoo).catch((error) => wrong(error.message));
+  people = await getPeople();
+  teams = { mine: [...saved.matchup.mine], theirs: [...saved.matchup.theirs] };
+  $("lead").textContent = yahoo.configured
+    ? "Or enter just this matchup. Type a few letters and press Enter."
+    : "Just this matchup: your players and your opponent's. Type a few letters and press Enter.";
+  for (const side of SIDES) drawTeam(side);
+  for (const f of fields) f.disabled = false;
+  $("add-mine").focus();
+}
+const sheetButton = () => openSheet().catch((error) => { $("lead").textContent = ""; wrong(error.message); });
+
+/* typing a name */
+
+const plainText = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f.'’]/g, "").replace(/-/g, " ").toLowerCase();
+
+function matches(query) {
+  const words = plainText(query).split(/\s+/).filter(Boolean);
+  const used = new Set([...teams.mine, ...teams.theirs]);
+  if (!words.length) return [];
+  return people
+    .filter((p) => !used.has(p.id))
+    .map((p) => ({ p, parts: plainText(p.name).split(" ") }))
+    .filter(({ parts }) => words.every((w) => parts.some((part) => part.startsWith(w))))
+    .slice(0, 6).map(({ p }) => p);
 }
 
-function problems(teams) {
-  const bad = teams.flatMap((t) => t.players.filter((p) => p.problem).map((p) => ({ ...p, team: t.name })));
-  const count = teams.reduce((n, t) => n + t.players.length, 0);
-  $("problems").innerHTML = `<p>${teams.length} teams, ${count} players. ${bad.length
-    ? `${bad.length} without a match. Fix a name, or leave it if he has not played this season.` : "Every name fits."}</p>`
-    + bad.map((p) => `<div class="fix"><b>${esc(p.name)}</b>, ${esc(p.team)}<small>${esc(p.problem)}</small>${
-      p.suggestions.map((s) => `<button type="button" data-from="${esc(p.name)}" data-to="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("");
+function drawTeam(side) {
+  const names = Object.fromEntries(people.map((p) => [p.id, p.name]));
+  const box = document.querySelector(`.team[data-side=${side}]`);
+  box.querySelector("label").textContent = `${side === "mine" ? "My team" : "Opponent"}${teams[side].length ? `, ${teams[side].length} players` : ""}`;
+  box.querySelector("ol").innerHTML = teams[side].map((id) =>
+    `<li>${esc(names[id] ?? id)}<button type="button" data-id="${id}" aria-label="Remove ${esc(names[id] ?? id)}">×</button></li>`).join("");
 }
 
-async function check() {
-  const text = $("text").value;
-  const ask = () => call("/api/v1/rosters/check", "POST", { text });
-  const { teams } = await ask().catch(async (error) => {
-    if (error.status !== 409) throw error;
-    // First use: names are checked against the box scores, so those have to be here.
-    $("wrong").textContent = "Downloading NBA data first. This happens once and takes up to a minute.";
-    await call("/api/v1/projections/refresh", "POST");
-    $("wrong").textContent = "";
-    return ask();
+for (const side of SIDES) {
+  const input = $(`add-${side}`), found = $(`found-${side}`);
+  let options = [], at = 0;
+  const draw = () => {
+    found.hidden = !options.length;
+    input.setAttribute("aria-expanded", options.length > 0);
+    found.innerHTML = options.map((p, i) => `<li role="option" id="${side}-${i}" data-i="${i}" aria-selected="${i === at}">${esc(p.name)}<small>${esc(p.team)}</small></li>`).join("");
+    if (options.length) input.setAttribute("aria-activedescendant", `${side}-${at}`);
+    else input.removeAttribute("aria-activedescendant");
+  };
+  const look = () => { options = matches(input.value); at = 0; draw(); };
+  const add = (p) => { teams[side].unshift(p.id); input.value = ""; look(); drawTeam(side); input.focus(); };
+  input.addEventListener("input", look);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (options.length) at = (at + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length;
+      draw();
+    } else if (e.key === "Enter") {
+      e.preventDefault(); // Enter adds a player, it never sends the form
+      if (options[at]) add(options[at]);
+    } else if (e.key === "Escape" && options.length) { e.preventDefault(); options = []; draw(); }
   });
-  checked = text;
-  const mine = $("mine").value || saved.team_id, theirs = $("theirs").value || saved.opponent_id;
-  $("mine").innerHTML = options(teams, mine, "Choose");
-  $("theirs").innerHTML = options(teams, theirs, "Average of the league");
-  step();
-  problems(teams);
+  input.addEventListener("blur", () => { options = []; draw(); });
+  found.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); // keeps the cursor in the field
+    const li = e.target.closest("li");
+    if (li) add(options[li.dataset.i]);
+  });
+  document.querySelector(`.team[data-side=${side}] ol`).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    teams[side] = teams[side].filter((id) => id !== Number(b.dataset.id));
+    drawTeam(side);
+  });
 }
 
-$("problems").addEventListener("click", async (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  // Only whole names at the start of a line, so that "Williams" never changes "Jalen Williams".
-  const from = b.dataset.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  $("text").value = $("text").value.replace(new RegExp(`^(\\s*(?:\\d+[.)]\\s+|[-*•]\\s+)?)${from}(?=\\s*$|\\s+[A-Za-z]{2,4}\\s*-)`, "m"), (_, start) => start + b.dataset.to);
-  try { await check(); } catch (error) { $("wrong").textContent = error.message; }
-});
-$("text").addEventListener("input", step);
-$("rosters").addEventListener("click", () => openSheet().catch((error) => { $("source").textContent = error.message; }));
-$("close").addEventListener("click", () => $("sheet").close());
-$("form").addEventListener("submit", async (e) => {
+$("pair").addEventListener("submit", (e) => {
   e.preventDefault();
-  $("wrong").textContent = "";
-  $("go").disabled = true;
-  try {
-    if (checked !== $("text").value || !checked) await check();
-    else if (!$("mine").value) $("wrong").textContent = "Choose your team.";
-    else if (!$("complete").checked) $("wrong").textContent = "Confirm that every team is here. Otherwise players on a missing team look like free agents.";
-    else {
-      await call("/api/v1/rosters", "POST", {
-        text: checked, team_id: $("mine").value, opponent_id: $("theirs").value || null, complete: true,
-      });
-      $("sheet").close();
-      await load();
-    }
-  } catch (error) { $("wrong").textContent = error.message; }
-  $("go").disabled = false;
+  work($("go"), "Saving", async () => {
+    await call("/api/v1/matchup", "POST", teams);
+    $("sheet").close();
+    await load();
+  });
 });
+$("rosters").addEventListener("click", sheetButton);
+$("close").addEventListener("click", () => $("sheet").close());
+
+/* Yahoo */
+
+async function showYahoo(state) {
+  $("yahoo").hidden = !state.configured;
+  $("yahoo-off").hidden = state.connected;
+  $("yahoo-on").hidden = !state.connected;
+  $("yahoo-code").hidden = true;
+  if (!state.connected) return;
+  const { leagues, current } = await call("/api/v1/yahoo/leagues");
+  if (!leagues.length) throw new Error("This Yahoo account has no NBA league this season.");
+  $("league").innerHTML = options(leagues, current);
+}
+
+$("connect").addEventListener("click", () => {
+  const page = window.open("", "_blank"); // has to open in the click itself, or it is blocked
+  work($("connect"), "Opening Yahoo", async () => {
+    try {
+      const { url } = await call("/api/v1/yahoo/start", "POST");
+      if (page) { page.opener = null; page.location = url; } else location.href = url;
+      $("yahoo-code").hidden = false;
+      $("answer").focus();
+    } catch (error) { page?.close(); throw error; }
+  });
+});
+$("yahoo-code").addEventListener("submit", (e) => {
+  e.preventDefault();
+  work(e.submitter, "Checking", async () => {
+    await call("/api/v1/yahoo/finish", "POST", { answer: $("answer").value });
+    $("answer").value = "";
+    await showYahoo(await call("/api/v1/yahoo"));
+  });
+});
+const readLeague = (id) => call("/api/v1/yahoo/sync", "POST", { league_id: id });
+$("sync").addEventListener("click", () => work($("sync"), "Reading your league", async () => {
+  await getPeople();
+  await readLeague($("league").value);
+  $("sheet").close();
+  await load();
+}));
+$("leave").addEventListener("click", () => work($("leave"), "Disconnecting", async () => {
+  await call("/api/v1/yahoo", "DELETE");
+  await showYahoo({ configured: true, connected: false });
+}));
 
 load().catch(() => blank("The board could not load", "Reload the page to try again.", "Shake it off."));
