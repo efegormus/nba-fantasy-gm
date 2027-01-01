@@ -80,18 +80,20 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
     month_others = np.array([total for team, total in month.items() if team != me])
     if not len(against) or not len(month_others):
         return {"status": "blocked", "reason": "No opposing roster."}
-    waivers, pickups, trades = tools.waiver_scout(), [], []
-    for c in waivers["candidates"]:
+    waivers, trades = tools.waiver_scout(), []
+
+    def pickup(c):
         after = mine - tools.line(people[c["drop"]], horizon)
         after = after + tools.line(people[c["add"]], horizon)
-        pickups.append(
-            {
-                "joins": card(c["add"]),
-                "leaves": c["drop"],
-                "gain": c["category_gain"],
-                "after": side(after, against, days_left),
-            }
-        )
+        return {
+            "joins": card(c["add"]),
+            "leaves": c["drop"],
+            "gain": c["category_gain"],
+            "after": side(after, against, days_left),
+        }
+
+    pickups = [pickup(c) for c in waivers["candidates"]]
+    advice = [{"category": c["category"], **pickup(c)} for c in waivers.get("advice", [])]
     for c in tools.trade_analyzer()["candidates"]:
         partner = c["partner_team_id"]
         rest = np.array([total for team, total in month.items() if team not in (me, partner)])
@@ -134,6 +136,7 @@ def board(tools: GMTools, now: datetime | None = None) -> dict:
         "opponent_roster": [card(p.id) for p in rosters.get(tools.opponent_id, [])],
         "week": side(mine, against, days_left),
         "month": side(month[me], month_others),
+        "advice": advice,
         "pickups": pickups,
         "trades": trades,
     }
