@@ -98,6 +98,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-31"
   },
   {
@@ -114,6 +115,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-30"
   },
   {
@@ -130,6 +132,7 @@
     false
    ],
    "chance": 0.3333333333333333,
+   "marked": null,
    "last_played": "2026-12-29"
   },
   {
@@ -146,6 +149,7 @@
     false
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-31"
   },
   {
@@ -162,6 +166,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-30"
   },
   {
@@ -178,6 +183,7 @@
     true
    ],
    "chance": 0.6666666666666666,
+   "marked": null,
    "last_played": "2026-12-29"
   },
   {
@@ -194,6 +200,7 @@
     true
    ],
    "chance": 0.3333333333333333,
+   "marked": null,
    "last_played": "2026-12-27"
   },
   {
@@ -210,6 +217,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-30"
   },
   {
@@ -226,6 +234,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-31"
   },
   {
@@ -242,6 +251,7 @@
     true
    ],
    "chance": 1.0,
+   "marked": null,
    "last_played": "2026-12-31"
   },
   {
@@ -258,6 +268,7 @@
     true
    ],
    "chance": 0.0,
+   "marked": null,
    "last_played": "2026-12-23"
   },
   {
@@ -274,6 +285,7 @@
     true
    ],
    "chance": 0.6666666666666666,
+   "marked": null,
    "last_played": "2026-12-31"
   },
   {
@@ -290,7 +302,231 @@
     true
    ],
    "chance": 0.0,
+   "marked": null,
    "last_played": "2026-12-02"
+  }
+ ],
+ "opponent_roster": [
+  {
+   "id": "3136195",
+   "name": "Karl-Anthony Towns",
+   "nba_team": "NY",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4869342",
+   "name": "Dyson Daniels",
+   "nba_team": "ATL",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "3059318",
+   "name": "Joel Embiid",
+   "nba_team": "PHI",
+   "days": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "chance": 0.6666666666666666,
+   "marked": null,
+   "last_played": "2026-12-29"
+  },
+  {
+   "id": "6442",
+   "name": "Kyrie Irving",
+   "nba_team": "DAL",
+   "days": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "chance": 0.0,
+   "marked": null,
+   "last_played": "2026-12-16"
+  },
+  {
+   "id": "4432573",
+   "name": "Paolo Banchero",
+   "nba_team": "ORL",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.0,
+   "marked": null,
+   "last_played": "2026-10-23"
+  },
+  {
+   "id": "4431767",
+   "name": "Christian Braun",
+   "nba_team": "DEN",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4701230",
+   "name": "Jalen Johnson",
+   "nba_team": "ATL",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "chance": 0.0,
+   "marked": null,
+   "last_played": "2026-12-12"
+  },
+  {
+   "id": "4684740",
+   "name": "Amen Thompson",
+   "nba_team": "HOU",
+   "days": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-30"
+  },
+  {
+   "id": "3934672",
+   "name": "Jalen Brunson",
+   "nba_team": "NY",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "2991139",
+   "name": "Kris Dunn",
+   "nba_team": "DEN",
+   "days": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4278585",
+   "name": "Collin Gillespie",
+   "nba_team": "PHX",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4278402",
+   "name": "Jordan Goodwin",
+   "nba_team": "PHX",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "chance": 1.0,
+   "marked": null,
+   "last_played": "2026-12-31"
+  },
+  {
+   "id": "4396909",
+   "name": "Aaron Nesmith",
+   "nba_team": "IND",
+   "days": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "chance": 0.6666666666666666,
+   "marked": null,
+   "last_played": "2026-12-31"
   }
  ],
  "week": {
@@ -379,6 +615,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4592829",
@@ -434,6 +671,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4592492",
@@ -489,6 +727,7 @@
      false
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-30"
    },
    "leaves": "4592492",
@@ -544,6 +783,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4592829",
@@ -599,6 +839,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4592829",
@@ -656,6 +897,7 @@
      false
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4277905",
@@ -748,6 +990,7 @@
      false
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "2991230",
@@ -840,6 +1083,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-30"
    },
    "leaves": "4065648",
@@ -932,6 +1176,7 @@
      true
     ],
     "chance": 1.0,
+    "marked": null,
     "last_played": "2026-12-31"
    },
    "leaves": "4065648",
@@ -1024,6 +1269,7 @@
      false
     ],
     "chance": 0.6666666666666666,
+    "marked": null,
     "last_played": "2026-12-30"
    },
    "leaves": "3157465",
